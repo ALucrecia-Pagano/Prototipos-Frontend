@@ -341,10 +341,10 @@ Convención técnica para todas las animaciones:
 
 ### 3.11 Páginas fuera de la landing
 
-- **Checkout** (`checkout.html`, abierta): resumen editable del carrito, modo de entrega (delivery / retiro), datos (nombre, teléfono, dirección, barrio — select con las zonas), método de pago **simulado** (efectivo / tarjeta / transferencia: solo un radio, **sin campos de tarjeta**), nota. Botón **"Confirmar pedido · $ X"**. Sin sesión → guarda el borrador del formulario y va a `login?volver=checkout`; al volver, el formulario se rellena y el carrito sigue intacto; la persona confirma de nuevo (no se confirma solo, ver D7). Con sesión admin → aviso "Para pedir, ingresá con una cuenta de cliente".
-- **Seguimiento** (`client/pedido/pedido.html?id=…`, cliente): número de pedido, hora estimada, **stepper de 4 pasos** (Recibido → En la plancha → En camino / Listo para retirar → Entregado) con ícono + texto + color por paso, barra de progreso, frase del estado actual en `aria-live`, resumen del pedido. Animación: el paso actual late suave (scale), la barra se llena con transición, en "En camino" una moto SVG recorre un camino ilustrado. Botón **"Adelantar (demo)"** que pasa al estado siguiente (D8). Reduced-motion: sin latido ni moto en movimiento. Si el pedido no es del usuario → "No encontramos ese pedido".
-- **Mis pedidos** (`client/home`): lista de pedidos del usuario (más nuevo primero) con mini estado y link al seguimiento; vacío → "Todavía no pediste nada" + link a la carta.
-- **Panel admin** (`admin/home`): KPIs (pedidos de hoy, facturación, ticket promedio, en curso), filtros por estado (chips), lista de pedidos (tarjetas en mobile, tabla desde 1024) con número, hora, cliente, ítems, total, badge de estado y acciones "Avanzar a: En camino" + menú "Cancelar". Se actualiza en vivo si entra un pedido desde otra pestaña (evento `storage`) con resaltado + toast. Botones "Cargar pedidos de ejemplo" y "Vaciar pedidos" (con confirmación).
+- **Checkout** (`checkout.html`, abierta): resumen editable del carrito, modo de entrega con **tres opciones (D19)**: **delivery** (nombre, teléfono, dirección, barrio — select con las zonas), **retiro** (nombre, teléfono) y **comer en el local** (solo nombre y **número de mesa**, entero 1 a 40; envío 0). Método de pago **simulado** (efectivo / tarjeta / transferencia: solo un radio, **sin campos de tarjeta**), nota. Botón **"Confirmar pedido · $ X"**. **QR de mesa simulado**: si la landing o el checkout se abren con `?mesa=N` válido (`resolverMesa`), el checkout arranca en modo local con esa mesa cargada; la mesa se guarda en `sessionStorage` (`fs:mesa:v1`, `mesaActiva`) para que sobreviva la ida y vuelta al login. Sin sesión → guarda el borrador del formulario y va a `login?volver=checkout`; al volver, el formulario se rellena y el carrito sigue intacto; la persona confirma de nuevo (no se confirma solo, ver D7). Con sesión admin → aviso "Para pedir, ingresá con una cuenta de cliente".
+- **Seguimiento** (`client/pedido/pedido.html?id=…`, cliente): número de pedido, hora estimada, **stepper de 4 pasos** (Recibido → En la plancha → *tercer paso según el modo* → Entregado) con ícono + texto + color por paso, barra de progreso, frase del estado actual en `aria-live`, resumen del pedido. El texto de cada paso sale de `etiquetaEstado(estado, modo)` (D19): `en_camino` = **"En camino"** (delivery), **"Listo para retirar"** (retiro) o **"Te lo llevamos a la mesa"** (local). Animación: el paso actual late suave (scale), la barra se llena con transición; **solo en delivery** y en "En camino" una moto SVG recorre un camino ilustrado. Botón **"Adelantar (demo)"** que pasa al estado siguiente (D8). Reduced-motion: sin latido ni moto en movimiento. Si el pedido no es del usuario → "No encontramos ese pedido".
+- **Mis pedidos** (`client/home`): lista de pedidos del usuario (más nuevo primero) con mini estado (`etiquetaEstado`), link al seguimiento y botón **"Repetir pedido"** (D20: `repetirPedido` arma el carrito con los precios actuales y avisa qué líneas ya no existen); vacío → "Todavía no pediste nada" + link a la carta.
+- **Panel admin** (`admin/home`): KPIs (pedidos de hoy, facturación, ticket promedio, en curso), filtros por estado (chips), lista de pedidos (tarjetas en mobile, tabla desde 1024) con número, hora, cliente, modo (y mesa si es local), ítems, total, badge de estado con el mismo texto que ve el cliente (`etiquetaEstado`) y acciones "Avanzar a: En camino" + menú "Cancelar". Se actualiza en vivo si entra un pedido desde otra pestaña (evento `storage`) con resaltado + toast. Botones "Cargar pedidos de ejemplo" y "Vaciar pedidos" (con confirmación).
 
 ---
 
@@ -444,12 +444,14 @@ export interface ResumenCarrito {
 ```ts
 // src/types/Pedido.ts
 export type EstadoPedido = "recibido" | "en_plancha" | "en_camino" | "entregado" | "cancelado";
-export type ModoEntrega = "delivery" | "retiro";
+export type ModoEntrega = "delivery" | "retiro" | "local";   // D19
 export type MetodoPago = "efectivo" | "tarjeta" | "transferencia"; // simulado
 
 export interface LineaPedido {                 // copia congelada al confirmar
-  readonly productoId: string;
-  readonly nombre: string;
+  readonly productoId: string;                 // ids: para "Repetir pedido" (D20)
+  readonly tamanioId: string;
+  readonly extrasIds: readonly string[];
+  readonly nombre: string;                     // nombres congelados: para mostrar
   readonly tamanio: string;
   readonly extras: readonly string[];
   readonly precioUnitario: number;
@@ -475,7 +477,8 @@ export interface Pedido {
   readonly entrega:
     | { readonly modo: "delivery"; readonly nombre: string; readonly telefono: string;
         readonly direccion: string; readonly zona: string }
-    | { readonly modo: "retiro"; readonly nombre: string; readonly telefono: string };
+    | { readonly modo: "retiro"; readonly nombre: string; readonly telefono: string }
+    | { readonly modo: "local"; readonly nombre: string; readonly mesa: number };  // mesa 1…40
   readonly pago: MetodoPago;
   readonly estado: EstadoPedido;               // último estado guardado
   readonly historial: readonly CambioEstado[];
@@ -493,7 +496,7 @@ recibido ──► en_plancha ──► en_camino ──► entregado
     └───────────┴──────────────┴──► cancelado   (solo admin; entregado y cancelado son finales)
 ```
 
-En retiro, `en_camino` se muestra como "Listo para retirar".
+El texto de cada estado depende del modo y sale de una sola función pura, `etiquetaEstado(estado, modo)` (D19), que usan seguimiento, "Mis pedidos" y panel: `en_camino` = "En camino" (delivery), "Listo para retirar" (retiro), "Te lo llevamos a la mesa" (local).
 
 ### 4.2 Carta de ejemplo (ficticia)
 
@@ -504,7 +507,7 @@ Precios ficticios en pesos de fines de 2026; se ajustan en un solo archivo (`src
 | id | Nombre | Base | Ingredientes clave | Etiquetas | Rueda |
 |---|---|---|---|---|---|
 | `smash-clasica` | La Clásica *Smash* | 13.900 | medallón smash, cheddar, cebolla brunoise, pepinos, salsa de la casa, pan de papa | — | ✅ 01 |
-| `ahumada` | La *Ahumada* | 16.900 | bacon crocante, cheddar, cebolla caramelizada, barbacoa casera | — | ✅ 05 |
+| `ahumada` | La *Ahumada* | 16.900 | bacon crocante, cheddar, cebolla caramelizada, **huevo frito**, barbacoa casera (alérgeno **huevo**, D23: la foto lo muestra) | — | ✅ 05 |
 | `cuyana` | La *Cuyana* | 17.500 | provoleta grillada, chimichurri, tomate asado, rúcula | nuevo | — |
 | `brasa-picante` | Brasa *Picante* | 16.500 | danbo, jalapeños, mayo chipotle, cebolla crispy | picante | — |
 | `huerta` | La *Huerta* | 15.900 | medallón de garbanzos y remolacha, palta, tomate, lechuga, mayo de ajo asado | veggie | — |
@@ -515,7 +518,8 @@ Precios ficticios en pesos de fines de 2026; se ajustan en un solo archivo (`src
 | id | Nombre | Base | Rueda |
 |---|---|---|---|
 | `muzza-casa` | Muzza de la *casa* | 15.500 | — |
-| `fugazzeta` | Fugazzeta *rellena* | 18.500 | ✅ 02 |
+| `especial-casa` | Especial *de la casa* (pepperoni, champiñones, cebolla morada, muzzarella) | 19.500 | ✅ 02 (D23; usa la foto `fugazzeta.webp`) |
+| `fugazzeta` | Fugazzeta *rellena* | 18.500 | — (sin foto por ahora: placeholder) |
 | `napo-albahaca` | Napo con *albahaca* | 17.000 | — |
 
 **Nachos** (tamaños: Individual $0 · Para compartir +$ 4.500)
@@ -543,7 +547,7 @@ Precios ficticios en pesos de fines de 2026; se ajustan en un solo archivo (`src
 **Postres**: `volcan-ddl` Volcán de *dulce de leche* 7.900 · `brownie-helado` Brownie con *helado* 7.500
 **Bebidas** (tamaños 500 ml / 1 L +$ 2.000): `limonada` Limonada de *menta y jengibre* 4.900 · `gaseosa` Gaseosa 3.900 · `agua` Agua con o sin gas 2.900
 
-Total: 21 productos, 6 en la rueda (dos hamburguesas, pizza, nachos, hot dog, papas).
+Total: **22 productos** (los 21 originales + Especial de la casa, D23), 6 en la rueda (dos hamburguesas, pizza, nachos, hot dog, papas).
 
 ### 4.3 Datos del local (`src/data/local.ts`)
 
@@ -551,7 +555,8 @@ Total: 21 productos, 6 en la rueda (dos hamburguesas, pizza, nachos, hot dog, pa
 - Dirección: "Pasaje Los Olivos 1450, Ciudad de Mendoza" (ficticia).
 - Teléfono: "+54 261 000-0000". Email: `hola@foodstore.demo` (dominio `.demo`, no existe).
 - Horario: martes a domingo, 19:30 a 00:30.
-- Envío: $ 2.900; gratis desde $ 45.000; retiro sin costo.
+- Envío: $ 2.900; gratis desde $ 45.000; retiro y comer en el local sin costo.
+- Mesas del salón: 1 a 40 (D19).
 
 ---
 
@@ -564,17 +569,21 @@ src/
   main.ts                    guard (adaptado)
   types/                     Rol, IUser, Producto, Carrito, Pedido
   data/
-    catalogo.ts              21 productos + categorías (fuente única)
-    local.ts                 datos del local, envío
+    catalogo.ts              22 productos + categorías (fuente única)
+    local.ts                 datos del local, envío, zonas, mesas
   domain/                    lógica pura, sin DOM ni storage → 100 % testeable
     dinero.ts                formatearARS, precioUnitario
-    carrito.ts               agregar, cambiarCantidad, quitar, resumir, lineaId
-    pedido.ts                crearPedido, transiciones, estadoSimulado, siguienteNumero
+    carrito.ts               agregar, cambiarCantidad, quitar, resumir, lineaId, sanear
+    entrega.ts               resolverMesa, esMesaValida, validarEntrega (D19)
+    pedido.ts                crearPedido, transiciones, estadoVisible, adelantar, etiquetaEstado, repetirPedido, siguienteId
     rutas.ts                 obtenerZona, resolverVolver
   store/
     persistencia.ts          leerJSON/escribirJSON con validador y StorageLike inyectable
+    canal.ts                 CanalCambios: emitir eventos fs:* y escuchar `storage` (inyectable)
     carritoStore.ts          estado + suscripción + eventos + sync entre pestañas
     pedidosStore.ts          lista de pedidos + suscripción + sync entre pestañas
+    mesa.ts                  mesa activa en sessionStorage (fs:mesa:v1)
+    instancias.ts            singletons `carrito` y `pedidos` sobre localStorage/window
   ui/
     iconos.ts, toast.ts, header.ts, fichaProducto.ts, drawerCarrito.ts, tarjetaProducto.ts
   motion/
@@ -621,20 +630,21 @@ export const crearCarritoStore = (deps: {
   ahora?: () => Date;
 }): CarritoStore => { … };
 
-export const carrito = crearCarritoStore({ storage: localStorage, catalogo: CATALOGO }); // singleton
+// store/instancias.ts (separado para que los tests no toquen window/localStorage al importar)
+export const carrito = crearCarritoStore({ storage: localStorage, catalogo: CATALOGO, canal: canalVentana(window) });
 ```
 
 - **Persistencia**: clave `fs:carrito:v1`. Al leer se valida con type guards (como ya hace `localStorage.ts`); se descartan líneas cuyo producto, tamaño o extra ya no existen en el catálogo y se limitan cantidades a 1…20. JSON corrupto → carrito vacío (sin romper).
 - **Precios**: el carrito guarda **solo ids y cantidades**; los precios se calculan siempre desde el catálogo (no se pueden "editar" desde DevTools y no quedan viejos). El pedido, en cambio, congela los precios al confirmar.
 - **Eventos**: cada cambio (1) notifica a los suscriptores, (2) despacha `window.dispatchEvent(new CustomEvent("fs:carrito", { detail }))` para componentes sueltos, y (3) escucha el evento `storage` de otras pestañas para recargar y re-notificar. Header, drawer, botón flotante y checkout se suscriben; nadie lee `localStorage` directo.
 - **Anuncios**: `ui/toast.ts` expone `anunciar(texto)` sobre una región `aria-live="polite"` única por página.
-- **Totales** (`domain/carrito.ts`, puros): `precioUnitario = precioBase + tamanio.precioExtra + Σ extras`; `subtotal = Σ precioUnitario × cantidad`; `envio = modo === "retiro" || subtotal >= 45000 || subtotal === 0 ? 0 : 2900`; `total = subtotal + envio`.
+- **Totales** (`domain/carrito.ts`, puros): `precioUnitario = precioBase + tamanio.precioExtra + Σ extras`; `subtotal = Σ precioUnitario × cantidad`; `envio = modo !== "delivery" || subtotal >= 45000 || subtotal === 0 ? 0 : 2900` (retiro y local no pagan envío, D19); `total = subtotal + envio`.
 
 ### 5.3 Pedidos y su asociación con el usuario
 
-- **Store**: `fs:pedidos:v1` (array de `Pedido`) y `fs:pedidos:secuencia` (último número, arranca en 1000 → primer pedido `FS-1001`). Mismo patrón: validación al leer, suscripción, sync con `storage`.
+- **Store**: `fs:pedidos:v1` (array de `Pedido`) y `fs:pedidos:secuencia:v1` (último número, arranca en 1000 → primer pedido `FS-1001`). Mismo patrón: validación al leer, suscripción, sync con `storage`.
 - **Confirmar pedido** (checkout):
-  1. `getSession()`. Sin sesión → guardar borrador del formulario en `sessionStorage` (`fs:checkout:borrador`) y `navigate(login + "?volver=checkout")`. El carrito ya está en `localStorage`, queda intacto.
+  1. `getSession()`. Sin sesión → guardar borrador del formulario en `sessionStorage` (`fs:checkout:borrador:v1`) y `navigate(login + "?volver=checkout")`. El carrito ya está en `localStorage`, queda intacto. Para crear el pedido: `id = pedidos.reservarId()` → `crearPedido({ id, items: carrito.estado().items, … })`; si `ok`, `pedidos.agregar(pedido)`.
   2. Sesión con rol `admin` → aviso, no se crea el pedido.
   3. Rol `client` → `crearPedido({ carrito, catalogo, entrega, pago, clienteEmail: sesion.email.toLowerCase(), ahora })` (pura) → `pedidosStore.agregar(pedido)` → `carrito.vaciar()` → borrar borrador → `navigate(RUTAS.seguimiento(pedido.id))`.
 - **Lectura**: "Mis pedidos" y el seguimiento filtran por `clienteEmail === sesion.email`; el admin ve todos. (Es una simulación de backend en el navegador: cualquiera puede leer `localStorage`; se aclara en el README.)
@@ -642,6 +652,8 @@ export const carrito = crearCarritoStore({ storage: localStorage, catalogo: CATA
   `estadoVisible(pedido, ahora): EstadoPedido` → si `simulacion` es `null` o el estado es final, devuelve `pedido.estado`; si no, avanza desde `simulacion.estadoInicial` según el tiempo transcurrido desde `simulacion.desde`, con duraciones por paso **recibido 6 s · en la plancha 9 s · en camino 15 s** (acumulado desde un pedido nuevo: **6 s / 15 s / 30 s**, D8). El seguimiento re-renderiza cada segundo y con cada evento de pedidos. Ventajas: funciona en cualquier pestaña, sobrevive a recargas, y no hay dos "relojes" peleando.
 - **"Adelantar (demo)"**: `adelantar(pedido, ahora)` (pura) toma el `estadoVisible`, pasa al siguiente, lo agrega al `historial` con `por: "demo"` y reinicia `simulacion = { desde: ahora, estadoInicial: siguiente }`, así el reloj sigue desde ahí con los mismos tiempos por paso. En estados finales no hace nada.
 - **Admin cambia el estado**: `pedidosStore.cambiarEstado(id, nuevo)` valida la transición, agrega al `historial` con `por: "admin"` y pone `simulacion: null`. La pestaña del cliente se entera por el evento `storage` y el stepper se actualiza en vivo (lindo para mostrar en un video: dos pestañas lado a lado).
+- **Mesa (D19)**: `resolverMesa(search)` (pura, `domain/entrega.ts`) acepta solo enteros 1…40 escritos tal cual (rechaza `0`, `41`, `12abc`, `-3`, `+5`, `07`, decimales, vacío, espacios). `mesaActiva(search, sessionStorage)` (`store/mesa.ts`): si la URL trae una mesa válida la guarda en `fs:mesa:v1` y la devuelve; si no, devuelve la guardada. Así el "QR" sobrevive la ida y vuelta al login.
+- **Repetir pedido (D20)**: `repetirPedido(pedido, catalogo)` (pura) devuelve `{ items, descartadas }`: `items` son entradas para `carrito.agregar` (solo ids, cantidad y nota: el precio sale del catálogo **actual**), `descartadas` son las líneas cuyo producto, tamaño o algún extra ya no existe, para avisarle al usuario.
 
 ---
 
@@ -651,33 +663,38 @@ Todas de **Unsplash** (licencia permite modificar; el crédito no es obligatorio
 
 **Consistencia (lo más importante para que se vea premium)**: productos fotografiados en ángulo similar (3/4 frontal, ~30° desde arriba), luz cálida lateral, sin cubiertos ni manos, el producto ocupando ~85 % del lienzo cuadrado y centrado, sombra de contacto **eliminada** (la sombra la pone el CSS). Si una foto queda más fría, corregí temperatura antes de exportar.
 
-### 6.1 Productos — `src/assets/productos/` (21)
+### 6.1 Productos — `src/assets/productos/` (22)
 
 Recortadas, fondo transparente, **800 × 800 px**, WebP ≤ 90 KB (las 6 de la rueda pueden llegar a 120 KB).
 
-| Archivo | Qué muestra | Prioridad |
-|---|---|---|
-| `smash-clasica.webp` | Hamburguesa doble smash con cheddar derretido, pan de papa brilloso | Rueda |
-| `ahumada.webp` | Hamburguesa con bacon visible y cebolla caramelizada | Rueda |
-| `cuyana.webp` | Hamburguesa con queso grillado/provoleta y verdes | Carta |
-| `brasa-picante.webp` | Hamburguesa con jalapeños a la vista | Carta |
-| `huerta.webp` | Hamburguesa veggie (medallón rojizo/verde, palta) | Carta |
-| `doble-malbec.webp` | Hamburguesa doble alta en pan brioche | Carta |
-| `muzza-casa.webp` | Pizza de muzzarella entera vista desde arriba | Carta |
-| `fugazzeta.webp` | Pizza con mucha cebolla, entera, desde arriba | Rueda |
-| `napo-albahaca.webp` | Pizza con tomate en rodajas y albahaca | Carta |
-| `nachos-cheddar.webp` | Bowl/plato de nachos con queso fundido | Carta |
-| `nachos-cargados.webp` | Nachos con carne, guacamole y pico de gallo | Rueda |
-| `hotdog-aleman.webp` | Hot dog con chucrut y mostaza | Carta |
-| `hotdog-crispy.webp` | Hot dog con toppings crocantes | Rueda |
-| `papas-rusticas.webp` | Papas en bastones gruesos con romero (en cono o canasta) | Carta |
-| `papas-cheddar-bacon.webp` | Papas con cheddar fundido y bacon | Rueda |
-| `batatas-alioli.webp` | Batatas fritas con salsa | Carta |
-| `volcan-ddl.webp` | Volcán/coulant abierto | Carta |
-| `brownie-helado.webp` | Brownie con bocha de helado | Carta |
-| `limonada.webp` | Vaso alto de limonada con menta | Carta |
-| `gaseosa.webp` | Vaso con hielo y gaseosa oscura, **sin marca** | Carta |
-| `agua.webp` | Botella de vidrio **sin etiqueta** | Carta |
+**Estado (D23, 2026-11-26)**: ✅ **ya están las 6 de la rueda** (WebP 800 × 800 recortadas, créditos en `CREDITOS-FOTOS.md`; no se modifican): `smash-clasica`, `ahumada`, `fugazzeta` (es la foto de la **Especial de la casa**), `nachos-cargados`, `hotdog-crispy`, `papas-cheddar-bacon`. ⏳ **Faltan 16** (usan placeholder SVG mientras tanto, D15): las 4 hamburguesas de carta, `muzza-casa`, `fugazzeta-rellena` (foto nueva de la Fugazzeta rellena), `napo-albahaca`, `nachos-cheddar`, `hotdog-aleman`, `papas-rusticas`, `batatas-alioli`, los 2 postres y las 3 bebidas.
+
+**Mapeo de imágenes (`src/assets/imagenes.ts`)**: el archivo `fugazzeta.webp` muestra una pizza de pepperoni, champiñones y cebolla morada, así que se asigna al producto `especial-casa` y **no** al producto `fugazzeta` (que queda con placeholder). Cuando llegue la foto real de la Fugazzeta rellena se guarda como `fugazzeta-rellena.webp` y se mapea en ese mismo archivo.
+
+| Archivo | Qué muestra | Prioridad | Estado |
+|---|---|---|---|
+| `smash-clasica.webp` | Hamburguesa doble smash con cheddar derretido, pan de papa brilloso | Rueda | ✅ |
+| `ahumada.webp` | Hamburguesa con bacon visible, cebolla caramelizada y huevo frito | Rueda | ✅ |
+| `cuyana.webp` | Hamburguesa con queso grillado/provoleta y verdes | Carta | ⏳ placeholder |
+| `brasa-picante.webp` | Hamburguesa con jalapeños a la vista | Carta | ⏳ placeholder |
+| `huerta.webp` | Hamburguesa veggie (medallón rojizo/verde, palta) | Carta | ⏳ placeholder |
+| `doble-malbec.webp` | Hamburguesa doble alta en pan brioche | Carta | ⏳ placeholder |
+| `muzza-casa.webp` | Pizza de muzzarella entera vista desde arriba | Carta | ⏳ placeholder |
+| `fugazzeta.webp` | Pizza de pepperoni, champiñones y cebolla morada → producto **`especial-casa`** (el nombre del archivo quedó de antes, D23) | Rueda | ✅ |
+| `fugazzeta-rellena.webp` | Fugazzeta rellena: mucha cebolla, entera, desde arriba → producto `fugazzeta` | Carta | ⏳ placeholder |
+| `napo-albahaca.webp` | Pizza con tomate en rodajas y albahaca | Carta | ⏳ placeholder |
+| `nachos-cheddar.webp` | Bowl/plato de nachos con queso fundido | Carta | ⏳ placeholder |
+| `nachos-cargados.webp` | Nachos con carne, guacamole y pico de gallo | Rueda | ✅ |
+| `hotdog-aleman.webp` | Hot dog con chucrut y mostaza | Carta | ⏳ placeholder |
+| `hotdog-crispy.webp` | Hot dog con toppings crocantes | Rueda | ✅ |
+| `papas-rusticas.webp` | Papas en bastones gruesos con romero (en cono o canasta) | Carta | ⏳ placeholder |
+| `papas-cheddar-bacon.webp` | Papas con cheddar fundido y bacon | Rueda | ✅ |
+| `batatas-alioli.webp` | Batatas fritas con salsa | Carta | ⏳ placeholder |
+| `volcan-ddl.webp` | Volcán/coulant abierto | Carta | ⏳ placeholder |
+| `brownie-helado.webp` | Brownie con bocha de helado | Carta | ⏳ placeholder |
+| `limonada.webp` | Vaso alto de limonada con menta | Carta | ⏳ placeholder |
+| `gaseosa.webp` | Vaso con hielo y gaseosa oscura, **sin marca** | Carta | ⏳ placeholder |
+| `agua.webp` | Botella de vidrio **sin etiqueta** | Carta | ⏳ placeholder |
 
 Si hace falta recortar alcance: las 6 de la rueda + las 6 hamburguesas son imprescindibles; el resto puede salir en una segunda tanda (mientras tanto se usa un placeholder SVG de plato).
 
@@ -688,12 +705,12 @@ Recortados, transparentes, **400 × 400 px**, WebP ≤ 30 KB. Se reutilizan entr
 | Archivo | Qué muestra | Lo usan |
 |---|---|---|
 | `tomate-rodaja.webp` | Una rodaja de tomate | nachos-cargados |
-| `cebolla-morada.webp` | Aros de cebolla morada | fugazzeta, ahumada |
+| `cebolla-morada.webp` | Aros de cebolla morada | especial-casa, ahumada |
 | `pepinos.webp` | 2–3 rodajas de pepino encurtido | smash-clasica |
 | `jalapeno.webp` | Jalapeño entero o rodajas | nachos-cargados |
 | `palta.webp` | Media palta con carozo | nachos-cargados |
-| `albahaca.webp` | Ramita de albahaca | fugazzeta |
-| `aceituna.webp` | 2 aceitunas verdes | fugazzeta |
+| `champinon.webp` | 2 champiñones laminados (reemplaza a `albahaca.webp`, D23) | especial-casa |
+| `pepperoni.webp` | 2–3 rodajas de pepperoni (reemplaza a `aceituna.webp`, D23) | especial-casa |
 | `bacon.webp` | Tira de bacon crocante | ahumada, hotdog-crispy, papas-cheddar-bacon |
 | `cheddar.webp` | Lámina de cheddar | smash-clasica, papas-cheddar-bacon |
 | `lima.webp` | Rodaja de lima | nachos-cargados (alternativo) |
@@ -727,7 +744,7 @@ Convenciones para **todas** las etapas:
 
 - **Rama**: todo se trabaja en `feat/foodstore-experiencia`. GitHub Pages publica desde `main`, así que los commits de la rama no cambian lo publicado.
 - **Build de verificación**: siempre `npm run build -- --outDir dist` (sale a `foodstore-auth/dist/`, ignorado por git) y `npx vite preview --outDir dist`, navegando bajo `/Prototipos-Frontend/foodstore-demo/`. **`foodstore-demo/` no se toca hasta E12** (D2).
-- **Verificación base** (se repite en cada "Cómo probar"): `npm test` en verde · `npm run build -- --outDir dist` sin errores (`tsc` estricto) · checklist de humo **H1–H8** en el preview · revisión visual en **390, 768 y 1440 px** (DevTools, modo dispositivo) · emulación de `prefers-reduced-motion: reduce` (DevTools → Rendering) · recorrido solo con teclado (Tab/Shift+Tab/Enter/Esc) con foco siempre visible.
+- **Verificación base** (se repite en cada "Cómo probar"): `npm test` en verde · `npm run build -- --outDir dist` sin errores (`tsc` estricto) · **en el preview, para cada página: el `<title>` es el de esa página y sus CSS/JS responden con `Content-Type` `text/css` / `text/javascript`** (D21: un 200 solo no prueba nada, el preview devuelve la landing cuando falta un archivo; p. ej. `curl -sI <url-del-asset>` y `curl -s <url-de-la-página> | grep -o "<title>.*</title>"`) · checklist de humo **H1–H8** en el preview · revisión visual en **390, 768 y 1440 px** (DevTools, modo dispositivo) · emulación de `prefers-reduced-motion: reduce` (DevTools → Rendering) · recorrido solo con teclado (Tab/Shift+Tab/Enter/Esc) con foco siempre visible.
 - **Lógica pura** (`domain/`, `store/`): TDD, test primero. La UI y las animaciones se verifican a mano con los pasos de cada etapa.
 - **No tocar fuera de la lista de archivos de la etapa** salvo que un criterio lo exija; si pasa, se anota como desvío en el resumen de la etapa.
 - Cada etapa trae **Archivos**, **Criterios de aceptación** y **Cómo probar**: los prompts para Antigravity salen de ahí (D17).
@@ -801,20 +818,25 @@ Luego E11 → E12. El único archivo compartido es `index.html`: cada sección t
 ### E3 — Dominio: catálogo, carrito y pedidos
 
 - **Complejidad**: ALTA · **Agente**: Claude Code (TDD)
-- **Qué incluye**: tipos de la sección 4, `data/catalogo.ts` (21 productos), `data/local.ts`, `domain/dinero.ts`, `domain/carrito.ts`, `domain/pedido.ts` (transiciones, `estadoVisible`, `adelantar`, `crearPedido`, numeración), `store/persistencia.ts` (`StorageLike`, lectura validada), `store/carritoStore.ts`, `store/pedidosStore.ts`, `assets/imagenes.ts` con `import.meta.glob` y fallback a placeholder SVG.
-- **Archivos**: `src/types/{Producto,Carrito,Pedido}.ts`, `src/data/*`, `src/domain/{dinero,carrito,pedido}.ts` + tests, `src/store/*` + tests, `src/assets/imagenes.ts`, `src/assets/placeholder.svg`, `src/utils/navigate.ts` (helper `asset()`).
+- **Qué incluye**: tipos de la sección 4 (con `ModoEntrega` de 3 modos y `LineaPedido` con ids, D19/D20), `data/catalogo.ts` (22 productos, D23), `data/local.ts`, `domain/dinero.ts`, `domain/carrito.ts`, `domain/entrega.ts` (`resolverMesa`, `esMesaValida`, `validarEntrega`), `domain/pedido.ts` (transiciones, `estadoVisible`, `adelantar`, `cambiarEstado`, `crearPedido`, `etiquetaEstado`, `repetirPedido`, numeración), `store/persistencia.ts` (`StorageLike`, lectura validada), `store/canal.ts`, `store/carritoStore.ts`, `store/pedidosStore.ts`, `store/mesa.ts` (`mesaActiva`), `store/instancias.ts` (singletons), `assets/imagenes.ts` con `import.meta.glob`, mapeo `especial-casa → fugazzeta.webp` y fallback a placeholder SVG. `@vitest/coverage-v8` como devDependency para medir cobertura.
+- **Archivos**: `package.json`, `package-lock.json` (coverage), `src/types/{Producto,Carrito,Pedido}.ts`, `src/data/*`, `src/domain/{dinero,carrito,entrega,pedido}.ts` + tests, `src/store/*` + tests, `src/assets/imagenes.ts` + test, `src/assets/placeholder.svg`.
 - **Criterios de aceptación**:
   - [ ] `formatearARS(14900)` → `"$ 14.900"` (con el espacio que use `Intl` en es-AR, fijado en el test).
   - [ ] Misma configuración dos veces suma cantidad; distinta configuración crea otra línea; extras en distinto orden = misma línea.
   - [ ] Cantidad limitada a 1…20; 0 quita la línea.
-  - [ ] Envío: 2.900 bajo 45.000, 0 desde 45.000, 0 en retiro, 0 con carrito vacío.
+  - [ ] Envío: 2.900 bajo 45.000, 0 desde 45.000, 0 en retiro, 0 en el local, 0 con carrito vacío.
   - [ ] Producto inexistente o JSON corrupto en storage → se limpia sin romper.
   - [ ] Transiciones inválidas (p. ej. `entregado → en_plancha`) se rechazan.
   - [ ] `estadoVisible`: 0 s recibido, 6 s en la plancha, 15 s en camino, 30 s entregado; sin simulación (admin) devuelve el estado guardado.
   - [ ] `adelantar` pasa al estado siguiente y la simulación sigue desde ahí con los mismos tiempos por paso; en estados finales no hace nada.
+  - [ ] `etiquetaEstado("en_camino", modo)`: "En camino" / "Listo para retirar" / "Te lo llevamos a la mesa" (D19).
+  - [ ] `resolverMesa`: acepta `?mesa=1` y `?mesa=40`; rechaza `0`, `41`, `12abc`, `-3`, `1.5`, vacío y espacios; `mesaActiva` conserva la mesa en `fs:mesa:v1` (D19).
+  - [ ] `repetirPedido` devuelve las líneas vigentes (precio actual del catálogo) y lista aparte las descartadas por producto, tamaño o extra inexistente (D20).
+  - [ ] Catálogo: 22 productos, categoría "Hot dogs", 6 destacados; La Ahumada con huevo frito y alérgeno huevo; `especial-casa` en la rueda y `fugazzeta` fuera de ella (D23).
+  - [ ] `imagenes.ts`: los 6 de la rueda resuelven a su foto (Especial de la casa → `fugazzeta.webp`); el resto, incluida la Fugazzeta rellena, al placeholder.
   - [ ] Dos stores sobre el mismo storage falso se sincronizan al recibir el evento `storage`.
   - [ ] Cobertura de `domain/` ≥ 90 %.
-- **Cómo probar**: `npm test` (y `npx vitest run --coverage` para la cobertura) · verificación base (la UI no cambia en esta etapa).
+- **Cómo probar**: `npm test` (y `npx vitest run --coverage` para la cobertura) · verificación base, incluida la de `<title>` y `Content-Type` (D21; la UI no cambia en esta etapa).
 
 ### E4 — Landing estática: header, carta completa y ficha de producto
 
@@ -833,7 +855,7 @@ Luego E11 → E12. El único archivo compartido es `index.html`: cada sección t
 ### E5 — Drawer del carrito y checkout con login
 
 - **Complejidad**: MEDIA · **Agente**: Antigravity
-- **Qué incluye**: drawer (3.8) con stepper, quitar + deshacer, barra de envío gratis. Checkout completo (3.11) reemplazando el placeholder de E1: resumen editable, entrega, datos, pago simulado, validación accesible (`aria-describedby`, foco al primer error), borrador en `sessionStorage` (`fs:checkout:borrador`), ida y vuelta al login con `conVolver(RUTAS.login, "checkout")`, creación del pedido con `crearPedido` y redirección a `RUTAS.seguimiento(id)`.
+- **Qué incluye**: drawer (3.8) con stepper, quitar + deshacer, barra de envío gratis. Checkout completo (3.11) reemplazando el placeholder de E1: resumen editable, entrega con **tres modos** (delivery / retiro / comer en el local, D19; el resumen usa `carrito.resumen(modo)` y la validación `validarEntrega`), **mesa por QR simulado** (`mesaActiva(location.search, sessionStorage)` en landing y checkout: con mesa activa el checkout arranca en modo local con la mesa cargada), datos, pago simulado, validación accesible (`aria-describedby`, foco al primer error), borrador en `sessionStorage` (`fs:checkout:borrador:v1`), ida y vuelta al login con `conVolver(RUTAS.login, "checkout")`, creación del pedido con `crearPedido` y redirección a `RUTAS.seguimiento(id)`.
 - **Archivos**: `src/ui/drawerCarrito.ts`, `src/pages/checkout/{checkout.html,checkout.ts}`, `src/pages/landing/landing.ts` (montar el drawer), `src/styles/{componentes,checkout}.css`.
 - **Criterios de aceptación**:
   - [ ] Sin sesión: agregar 2 productos → checkout → completar → Confirmar → login → vuelve al checkout con carrito y formulario intactos → Confirmar → seguimiento de `FS-1001`.
@@ -842,9 +864,10 @@ Luego E11 → E12. El único archivo compartido es `index.html`: cada sección t
   - [ ] Admin logueado en el checkout → aviso, no se crea pedido.
   - [ ] Carrito vacío en checkout → estado vacío con link a la carta.
   - [ ] Delivery exige dirección y zona; retiro no. Teléfono con validación simple.
+  - [ ] Comer en el local pide solo nombre y mesa (entero 1–40), envío $ 0. Abrir `index.html?mesa=12` (o `checkout.html?mesa=12`) → el checkout arranca en modo local con la mesa 12; sigue cargada después de pasar por el login. `?mesa=41` o `?mesa=12abc` → se ignora.
   - [ ] No existe ningún campo de número de tarjeta, vencimiento ni CVV.
   - [ ] Drawer usable con teclado y lector (nombres de botones como "Sumar una Fugazzeta rellena").
-- **Cómo probar**: verificación base · los tres recorridos en ventana privada · revisar en Local Storage que `fs:pedidos:v1` tenga el pedido con `clienteEmail` correcto y que `fs:carrito:v1` quede vacío.
+- **Cómo probar**: verificación base · los tres recorridos en ventana privada · el recorrido con `?mesa=12` (revisar `fs:mesa:v1` en Session Storage) · revisar en Local Storage que `fs:pedidos:v1` tenga el pedido con `clienteEmail` correcto, `entrega.modo` correcto y líneas con `productoId`/`tamanioId`/`extrasIds`, y que `fs:carrito:v1` quede vacío.
 
 ### E6 — Motor de movimiento + Rueda del hero
 
@@ -891,7 +914,7 @@ Luego E11 → E12. El único archivo compartido es `index.html`: cada sección t
 ### E9 — Seguimiento animado y Mis pedidos
 
 - **Complejidad**: MEDIA · **Agente**: Antigravity
-- **Qué incluye**: página de seguimiento (3.11) reemplazando el placeholder de E1, usando `estadoVisible`, `adelantar` y `pedidosStore`; stepper con íconos + texto + color, barra de progreso, frase en `aria-live`, resumen del pedido, moto SVG en "En camino" (animación CSS, no scroll). Botón **"Adelantar (demo)"** que pasa al estado siguiente (oculto en estados finales). Nota visible "Seguimiento simulado". "Mis pedidos" en `client/home`.
+- **Qué incluye**: página de seguimiento (3.11) reemplazando el placeholder de E1, usando `estadoVisible`, `adelantar`, `etiquetaEstado` y `pedidosStore`; stepper con íconos + texto + color (textos según el modo, D19), barra de progreso, frase en `aria-live`, resumen del pedido (en local, "Mesa N"), moto SVG en "En camino" **solo en delivery** (animación CSS, no scroll). Botón **"Adelantar (demo)"** que pasa al estado siguiente (oculto en estados finales). Nota visible "Seguimiento simulado". "Mis pedidos" en `client/home` con botón **"Repetir pedido"** (D20): `repetirPedido(pedido, CATALOGO)` → `carrito.agregar` por cada ítem → toast con lo descartado (si hay) → abre el checkout.
 - **Archivos**: `src/pages/client/pedido/{pedido.html,pedido.ts}`, `src/pages/client/home/{home.html,home.ts}`, `src/styles/pedido.css`.
 - **Criterios de aceptación**:
   - [ ] Recién creado: "Recibido"; a los 6 s "En la plancha"; a los 15 s "En camino"; a los 30 s "Entregado", sin recargar.
@@ -901,17 +924,19 @@ Luego E11 → E12. El único archivo compartido es `index.html`: cada sección t
   - [ ] Pedido de otro cliente o id inexistente → "No encontramos ese pedido".
   - [ ] Cancelado se muestra con ícono y texto, no solo en rojo. Reduced-motion: sin latido ni moto en movimiento.
   - [ ] "Mis pedidos" lista solo los del usuario, más nuevo primero, con link al seguimiento.
-- **Cómo probar**: verificación base · crear un pedido (o cargarlo a mano en Local Storage) y cronometrar · dos pestañas lado a lado (cliente y admin) · NVDA o Narrador: confirmar que se anuncia cada cambio de estado.
+  - [ ] El tercer paso dice "En camino" (delivery, con moto), "Listo para retirar" (retiro) o "Te lo llevamos a la mesa" (local, sin moto).
+  - [ ] "Repetir pedido" carga el carrito con los precios actuales; si una línea ya no existe en la carta se avisa cuál y el resto se agrega igual.
+- **Cómo probar**: verificación base · crear un pedido de cada modo (o cargarlo a mano en Local Storage) y cronometrar · repetir un pedido después de editar a mano en Local Storage el `productoId` de una línea a uno inexistente · dos pestañas lado a lado (cliente y admin) · NVDA o Narrador: confirmar que se anuncia cada cambio de estado.
 
 ### E10 — Panel admin de pedidos
 
 - **Complejidad**: MEDIA · **Agente**: Antigravity
-- **Qué incluye**: panel (3.11) con KPIs, filtros por estado, lista/tabla responsive, acciones de estado validadas por `domain/pedido.ts` (que apagan la simulación), actualización en vivo con `storage`, "Cargar pedidos de ejemplo" (6 pedidos de clientes ficticios en distintos estados) y "Vaciar pedidos" con confirmación.
+- **Qué incluye**: panel (3.11) con KPIs, filtros por estado, lista/tabla responsive con columna de modo (delivery / retiro / mesa N), badges con `etiquetaEstado(estado, modo)` (D19, mismo texto que ve el cliente), acciones de estado validadas por `domain/pedido.ts` (`transicionesPosibles`, `pedidos.cambiarEstado`; apagan la simulación), actualización en vivo con `storage`, "Cargar pedidos de ejemplo" (6 pedidos de clientes ficticios en distintos estados y en los tres modos) y "Vaciar pedidos" con confirmación.
 - **Archivos**: `src/pages/admin/home/{home.html,home.ts}`, `src/styles/panel.css`. Si hace falta un generador de pedidos de ejemplo, va en `src/data/pedidosEjemplo.ts` (nuevo), no en `domain/`.
 - **Criterios de aceptación**:
   - [ ] Un pedido creado en otra pestaña aparece sin recargar, resaltado y anunciado.
   - [ ] Solo se ofrecen transiciones válidas; los estados finales no tienen acciones.
-  - [ ] El estado mostrado es siempre `estadoVisible` (coincide con lo que ve el cliente).
+  - [ ] El estado mostrado es siempre `estadoVisible` (coincide con lo que ve el cliente) y su texto sale de `etiquetaEstado` según el modo.
   - [ ] Tabla con `<caption>` y `<th scope>` desde 1024 px; tarjetas en 390 px.
   - [ ] KPIs coinciden con los pedidos cargados (verificar con los de ejemplo).
 - **Cómo probar**: verificación base · entrar con "Entrar como admin demo" · cargar ejemplos y recalcular los KPIs a mano · dos pestañas (cliente creando un pedido, admin mirando).
@@ -968,7 +993,11 @@ Respondidas por Amanda el 2026-11-25.
 | D17 | Prompts para Antigravity | Los arma Amanda con otra herramienta **a partir de este plan**; por eso cada etapa tiene Archivos, Criterios y Cómo probar. |
 | D18 | E12 | **Claude Code.** |
 | Extra | E8 | Pasa a **MEDIA** y la hace **Antigravity** (después de E6). |
+| D19 | Modos de entrega (2026-11-26) | **Tres modos: `delivery`, `retiro` y `local`** (comer en el local). Local pide solo nombre y **mesa** (entero 1–40), envío 0. El texto de `en_camino` depende del modo y sale de la función pura `etiquetaEstado` (seguimiento, Mis pedidos y panel usan la misma): "En camino" (con moto) / "Listo para retirar" / "Te lo llevamos a la mesa". **QR simulado**: `?mesa=N` en la landing o el checkout arranca el checkout en modo local con esa mesa; `resolverMesa(search)` acepta solo enteros 1–40 y la mesa se conserva en `sessionStorage` (`fs:mesa:v1`) para sobrevivir el login. |
+| D20 | Repetir pedido (2026-11-26) | Botón en "Mis pedidos" (E9). Función pura `repetirPedido(pedido, catalogo)` → ítems para el carrito con **precios actuales** (el carrito nunca guarda precios) + lista de líneas descartadas (producto, tamaño o extra que ya no existe) para avisar. Por eso `LineaPedido` guarda `productoId`, `tamanioId` y `extrasIds` además de los nombres congelados. |
+| D21 | Verificación de builds (2026-11-26) | Un 200 del preview no prueba nada (devuelve la landing cuando falta un archivo). En **todas** las etapas se verifica el `<title>` de cada página y el `Content-Type` de sus CSS/JS (agregado a la verificación base, sección 7). |
 | D22 | Identidad visual | Se vuelve a la identidad original (negro y caramelo) por decisión de Amanda; el naranja brasa queda descartado. |
+| D23 | Fotos reales (2026-11-26) | Ya están las 6 fotos de la rueda en `src/assets/productos/` (WebP 800 × 800) con créditos en `CREDITOS-FOTOS.md`; no se modifican. Catálogo ajustado a las fotos: **La Ahumada** suma huevo frito (alérgeno huevo); la pizza de la rueda pasa a ser **"Especial de la casa"** (id `especial-casa`, acento "de la casa": pepperoni, champiñones, cebolla morada y muzzarella), que en `imagenes.ts` usa el archivo `fugazzeta.webp`; la **Fugazzeta rellena** sigue en la carta, fuera de la rueda y con placeholder. Carta: 22 productos. Estado de fotos en la sección 6. |
 
 Riesgos técnicos que no requieren decisión pero hay que vigilar (ya contemplados en las etapas):
 

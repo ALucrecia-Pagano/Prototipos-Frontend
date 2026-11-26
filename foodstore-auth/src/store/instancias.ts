@@ -1,0 +1,24 @@
+import { CATALOGO } from "../data/catalogo";
+import { canalVentana } from "./canal";
+import { crearCarritoStore } from "./carritoStore";
+import { crearPedidosStore } from "./pedidosStore";
+import { storageSeguro } from "./persistencia";
+
+// Instancias únicas para las páginas. Viven separadas de las fábricas para que
+// los tests importen los stores sin tocar window ni localStorage.
+
+const canal = canalVentana(window);
+
+export const carrito = crearCarritoStore({
+  storage: storageSeguro(() => window.localStorage),
+  catalogo: CATALOGO,
+  canal,
+});
+
+export const pedidos = crearPedidosStore({
+  storage: storageSeguro(() => window.localStorage),
+  canal,
+});
+
+// Para la mesa del QR simulado (store/mesa.ts) y el borrador del checkout.
+export const sesion = storageSeguro(() => window.sessionStorage);

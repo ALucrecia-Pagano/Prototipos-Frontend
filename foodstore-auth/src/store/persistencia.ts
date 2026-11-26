@@ -1,0 +1,80 @@
+// Lo mínimo de Web Storage que usan los stores; inyectable para testear.
+export interface StorageLike {
+  getItem(clave: string): string | null;
+  setItem(clave: string, valor: string): void;
+  removeItem(clave: string): void;
+}
+
+// Claves propias: prefijo fs: y versión (D10: users y userData no se tocan).
+export const CLAVES = {
+  carrito: "fs:carrito:v1",
+  pedidos: "fs:pedidos:v1",
+  secuencia: "fs:pedidos:secuencia:v1",
+  mesa: "fs:mesa:v1",
+} as const;
+
+export const crearStorageMemoria = (): StorageLike => {
+  const datos = new Map<string, string>();
+  return {
+    getItem: (clave) => datos.get(clave) ?? null,
+    setItem: (clave, valor) => {
+      datos.set(clave, valor);
+    },
+    removeItem: (clave) => {
+      datos.delete(clave);
+    },
+  };
+};
+
+// Acceder a localStorage puede tirar (modo privado estricto, cookies bloqueadas):
+// en ese caso la demo sigue funcionando en memoria.
+export const storageSeguro = (obtener: () => StorageLike): StorageLike => {
+  try {
+    return obtener();
+  } catch {
+    return crearStorageMemoria();
+  }
+};
+
+const borrarSinRomper = (storage: StorageLike, clave: string): void => {
+  try {
+    storage.removeItem(clave);
+  } catch {
+    // Si ni siquiera se puede borrar, se ignora: la próxima lectura vuelve a validar.
+  }
+};
+
+// Lee y valida. `validar` devuelve el valor (posiblemente saneado) o null si la
+// forma no sirve. JSON corrupto o forma inválida → se limpia la clave y null.
+export const leerJSON = <T>(
+  storage: StorageLike,
+  clave: string,
+  validar: (valor: unknown) => T | null
+): T | null => {
+  let crudo: string | null;
+  try {
+    crudo = storage.getItem(clave);
+  } catch {
+    return null;
+  }
+  if (crudo === null) return null;
+
+  try {
+    const valido = validar(JSON.parse(crudo));
+    if (valido === null) borrarSinRomper(storage, clave);
+    return valido;
+  } catch {
+    borrarSinRomper(storage, clave);
+    return null;
+  }
+};
+
+// false si no se pudo guardar (cuota llena, storage bloqueado).
+export const escribirJSON = (storage: StorageLike, clave: string, valor: unknown): boolean => {
+  try {
+    storage.setItem(clave, JSON.stringify(valor));
+    return true;
+  } catch {
+    return false;
+  }
+};
