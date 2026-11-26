@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/src/style.css">
+    <title>Seguimiento del pedido | Food Store</title>
+    <script type="module" src="/src/main.ts"></script>
+    <style>body { visibility: hidden; }</style>
+</head>
+
+<body>
+    <!-- Seguimiento provisorio (E1): página protegida para clientes. El seguimiento real llega en E9. -->
+    <main class="panel">
+        <section class="panel__card">
+            <span class="panel__badge">Cliente</span>
+            <p class="panel__brand">Food Store</p>
+            <h1 class="panel__title">Seguimiento</h1>
+            <p id="numero-pedido" class="panel__text">No se indicó ningún pedido.</p>
+            <div class="panel__actions">
+                <a id="link-mis-pedidos" class="panel__button" href="../home/home.html">Mis pedidos</a>
+                <a id="link-landing" class="panel__button" href="../../../../index.html">Volver al inicio</a>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="./pedido.ts"></script>
+</body>
+
+</html>

@@ -77,12 +77,50 @@ export const clearSession = (): void => {
   localStorage.removeItem(SESSION_KEY);
 };
 
-export const seedAdmin = (): void => {
-  if (findUserByEmail("admin@foodstore.com")) return;
-  const admin: IUser = {
+// Cuentas demo ficticias, visibles en el login para quien prueba la demo.
+export const USUARIOS_DEMO = {
+  admin: {
     email: "admin@foodstore.com",
     password: "admin123",
     role: Rol.ADMIN,
-  };
-  saveUsers([...getUsers(), admin]);
+  },
+  cliente: {
+    email: "cliente@foodstore.demo",
+    password: "cliente123",
+    role: Rol.CLIENT,
+  },
+} as const satisfies Record<string, IUser>;
+
+export type CuentaDemo = keyof typeof USUARIOS_DEMO;
+
+const seedUsuario = (usuario: IUser): void => {
+  if (findUserByEmail(usuario.email)) return;
+  saveUsers([...getUsers(), usuario]);
+};
+
+export const seedUsuariosDemo = (): void => {
+  seedUsuario(USUARIOS_DEMO.admin);
+  seedUsuario(USUARIOS_DEMO.cliente);
+};
+
+// Email recién registrado: se pasa al login por sessionStorage (no por la URL)
+// para dejarlo prellenado. Se lee una sola vez.
+const EMAIL_PENDIENTE_KEY = "fs:login:email";
+
+export const guardarEmailPendiente = (email: string): void => {
+  try {
+    sessionStorage.setItem(EMAIL_PENDIENTE_KEY, email);
+  } catch {
+    // Sin sessionStorage (modo privado estricto): simplemente no se prellena.
+  }
+};
+
+export const tomarEmailPendiente = (): string | null => {
+  try {
+    const email = sessionStorage.getItem(EMAIL_PENDIENTE_KEY);
+    sessionStorage.removeItem(EMAIL_PENDIENTE_KEY);
+    return email;
+  } catch {
+    return null;
+  }
 };

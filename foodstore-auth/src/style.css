@@ -313,6 +313,79 @@ p {
   border-radius: 4px;
 }
 
+/* ---------- Cuentas demo (provisorio: se rediseña en E2) ---------- */
+
+.auth__demo {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  text-align: left;
+}
+
+.auth__demo-title {
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.auth__demo-text {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.auth__demo-cred {
+  color: var(--text);
+  word-break: break-all;
+}
+
+.auth__demo-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.auth__demo-button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth__demo-button:hover {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.auth__demo-button:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 3px;
+}
+
+/* Acciones del panel cuando son links (placeholders de landing, checkout y pedido) */
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.panel__actions .panel__button {
+  margin-top: 0;
+}
+
+a.panel__button {
+  display: inline-block;
+  text-decoration: none;
+}
+
 /* ---------- Panel (homes) ---------- */
 
 .panel {

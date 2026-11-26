@@ -1,10 +1,25 @@
-import { findUserByEmail, saveSession } from "../../../utils/localStorage";
-import { HOME_POR_ROL, navigate } from "../../../utils/navigate";
+import { conVolver, destinoTrasLogin, resolverVolver } from "../../../domain/rutas";
+import {
+  findUserByEmail,
+  saveSession,
+  tomarEmailPendiente,
+  USUARIOS_DEMO,
+  type CuentaDemo,
+} from "../../../utils/localStorage";
+import { navigate, rutaDeDestino } from "../../../utils/navigate";
 
 type TipoMensaje = "error" | "exito";
 
 const form = document.querySelector<HTMLFormElement>("#form-login");
 const mensaje = document.querySelector<HTMLParagraphElement>("#mensaje");
+const subtitulo = document.querySelector<HTMLParagraphElement>("#subtitulo");
+const linkRegistro = document.querySelector<HTMLAnchorElement>("#link-registro");
+const inputEmail = document.querySelector<HTMLInputElement>("#email");
+const inputPassword = document.querySelector<HTMLInputElement>("#password");
+const botonesDemo = document.querySelectorAll<HTMLButtonElement>("[data-cuenta-demo]");
+
+// Destino validado contra la lista blanca (null si no hay o no es válido).
+const volver = resolverVolver(window.location.search);
 
 // Muestra un mensaje con el estilo correspondiente al tipo.
 const mostrarMensaje = (texto: string, tipo: TipoMensaje): void => {
@@ -18,6 +33,25 @@ const leerCampo = (formData: FormData, campo: string): string => {
   const valor = formData.get(campo);
   return typeof valor === "string" ? valor.trim() : "";
 };
+
+const esCuentaDemo = (valor: string | undefined): valor is CuentaDemo =>
+  valor !== undefined && Object.hasOwn(USUARIOS_DEMO, valor);
+
+// El link a registro conserva `volver` para no perder el recorrido.
+if (linkRegistro && volver) {
+  linkRegistro.href = conVolver(linkRegistro.href, volver);
+}
+
+if (subtitulo && volver === "checkout") {
+  subtitulo.textContent = "Ingresá para confirmar tu pedido.";
+}
+
+// Email recién registrado: se deja prellenado y el foco va a la contraseña.
+const emailPendiente = tomarEmailPendiente();
+if (emailPendiente && inputEmail) {
+  inputEmail.value = emailPendiente;
+  inputPassword?.focus();
+}
 
 if (form) {
   form.addEventListener("submit", (e: SubmitEvent) => {
@@ -40,8 +74,19 @@ if (form) {
       return;
     }
 
-    // c) Sesión y redirección según el rol del usuario guardado.
+    // c) Sesión y redirección: al destino de `volver` (cliente) o al home por rol.
     saveSession({ email: usuario.email, role: usuario.role });
-    navigate(HOME_POR_ROL[usuario.role]);
+    navigate(rutaDeDestino(destinoTrasLogin(usuario.role, volver)));
+  });
+
+  // Acceso rápido con cuentas demo: completa el formulario y usa el mismo flujo.
+  botonesDemo.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      const cuenta = boton.dataset.cuentaDemo;
+      if (!esCuentaDemo(cuenta) || !inputEmail || !inputPassword) return;
+      inputEmail.value = USUARIOS_DEMO[cuenta].email;
+      inputPassword.value = USUARIOS_DEMO[cuenta].password;
+      form.requestSubmit();
+    });
   });
 }

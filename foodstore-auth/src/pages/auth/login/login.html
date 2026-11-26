@@ -26,7 +26,7 @@
         <section class="auth__card">
             <p class="auth__brand">Food <span class="auth__brand-accent">Store</span></p>
             <h1 class="auth__title">Ingresar</h1>
-            <p class="auth__subtitle">Tu comida favorita, a un clic.</p>
+            <p id="subtitulo" class="auth__subtitle">Tu comida favorita, a un clic.</p>
             <form id="form-login" class="auth__form" novalidate>
                 <div class="auth__field">
                     <label class="auth__label" for="email">Email</label>
@@ -40,7 +40,15 @@
                 <p id="mensaje" class="auth__message" aria-live="polite"></p>
                 <button type="submit" class="auth__button">Ingresar</button>
             </form>
-            <p class="auth__footer">¿No tenés cuenta? <a class="auth__link" href="../registro/registro.html">Registrate</a>
+            <section class="auth__demo" aria-labelledby="titulo-demo">
+                <h2 id="titulo-demo" class="auth__demo-title">Probá la demo</h2>
+                <p class="auth__demo-text">Cuentas ficticias: <span class="auth__demo-cred">cliente@foodstore.demo / cliente123</span> y <span class="auth__demo-cred">admin@foodstore.com / admin123</span>.</p>
+                <div class="auth__demo-actions">
+                    <button type="button" class="auth__demo-button" data-cuenta-demo="cliente">Entrar como cliente demo</button>
+                    <button type="button" class="auth__demo-button" data-cuenta-demo="admin">Entrar como admin demo</button>
+                </div>
+            </section>
+            <p class="auth__footer">¿No tenés cuenta? <a id="link-registro" class="auth__link" href="../registro/registro.html">Registrate</a>
             </p>
         </section>
     </main>

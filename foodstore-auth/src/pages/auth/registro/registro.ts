@@ -1,8 +1,10 @@
 import { Rol } from "../../../types/Rol";
 import type { IUser } from "../../../types/IUser";
+import { conVolver, resolverVolver } from "../../../domain/rutas";
 import {
   findUserByEmail,
   getUsers,
+  guardarEmailPendiente,
   saveUsers,
 } from "../../../utils/localStorage";
 import { LOGIN_ROUTE, navigate } from "../../../utils/navigate";
@@ -11,6 +13,14 @@ type TipoMensaje = "error" | "exito";
 
 const form = document.querySelector<HTMLFormElement>("#form-registro");
 const mensaje = document.querySelector<HTMLParagraphElement>("#mensaje");
+const linkLogin = document.querySelector<HTMLAnchorElement>("#link-login");
+
+// Destino validado contra la lista blanca; se conserva hasta volver al login.
+const volver = resolverVolver(window.location.search);
+
+if (linkLogin && volver) {
+  linkLogin.href = conVolver(linkLogin.href, volver);
+}
 
 // Muestra un mensaje con el estilo correspondiente al tipo.
 const mostrarMensaje = (texto: string, tipo: TipoMensaje): void => {
@@ -79,11 +89,12 @@ if (form) {
     };
 
     saveUsers([...getUsers(), nuevoUsuario]);
+    guardarEmailPendiente(nuevoUsuario.email);
     mostrarMensaje("Cuenta creada. Redirigiendo al login...", "exito");
     form.reset();
 
     setTimeout(() => {
-      navigate(LOGIN_ROUTE);
+      navigate(conVolver(LOGIN_ROUTE, volver));
     }, 1500);
   });
 }
