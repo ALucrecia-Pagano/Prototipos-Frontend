@@ -14,28 +14,270 @@
   <link rel="stylesheet" href="/src/styles/tokens.css" />
   <link rel="stylesheet" href="/src/styles/base.css" />
   <link rel="stylesheet" href="/src/styles/componentes.css" />
-  <link rel="stylesheet" href="/src/styles/panel.css" />
+  <link rel="stylesheet" href="/src/styles/landing.css" />
   <title>Food Store · Plancha &amp; Horno</title>
   <script type="module" src="/src/main.ts"></script>
 </head>
 
-<body>
-  <!-- Landing pública provisoria (E1). La landing completa llega en E4. -->
-  <main class="panel">
-    <section class="panel__card">
-      <span class="panel__badge">Muy pronto</span>
-      <p class="panel__brand">Food Store</p>
-      <h1 class="panel__title">Plancha &amp; Horno</h1>
-      <p class="panel__text">Hamburguesas, pizzas, nachos, hot dogs y papas en Mendoza. Estamos armando la carta.</p>
-      <p id="estado-sesion" class="panel__text"></p>
-      <div class="panel__actions">
-        <a id="link-checkout" class="panel__button btn btn--primario" href="src/pages/checkout/checkout.html">Tu pedido</a>
-        <a id="link-cuenta" class="panel__button btn btn--borde" href="src/pages/auth/login/login.html">Ingresar</a>
-        <button id="logoutButton" class="panel__button btn btn--borde" type="button" hidden>Cerrar sesión</button>
+<body class="landing">
+  <a class="saltar" href="#carta">Saltar a la carta</a>
+
+  <!-- Símbolos SVG compartidos: plancha de hierro de la rueda (D5) -->
+  <svg class="visually-hidden" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="plancha-hierro" cx="42%" cy="38%" r="70%">
+        <stop offset="0" stop-color="#3a2c24" />
+        <stop offset="0.55" stop-color="#1b1411" />
+        <stop offset="1" stop-color="#0d0907" />
+      </radialGradient>
+      <linearGradient id="plancha-brillo" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f3ebe1" stop-opacity="0.22" />
+        <stop offset="0.5" stop-color="#f3ebe1" stop-opacity="0" />
+      </linearGradient>
+      <path id="plancha-anillo" d="M200 200m-182 0a182 182 0 1 1 364 0a182 182 0 1 1-364 0" />
+    </defs>
+    <symbol id="svg-plancha" viewBox="0 0 400 400">
+      <text class="plancha-svg__anillo" font-size="15" letter-spacing="5">
+        <textPath href="#plancha-anillo">FOOD STORE · PLANCHA &amp; HORNO · MENDOZA · FOOD STORE · PLANCHA &amp; HORNO · MENDOZA ·</textPath>
+      </text>
+      <circle cx="200" cy="200" r="160" fill="url(#plancha-hierro)" />
+      <circle cx="200" cy="200" r="160" fill="none" stroke="#4a3a30" stroke-width="6" />
+      <g stroke="#2e231d" stroke-width="7" stroke-linecap="round" opacity="0.9">
+        <path d="M110 140h180M90 175h220M84 210h232M90 245h220M110 280h180" />
+      </g>
+      <circle cx="200" cy="200" r="160" fill="url(#plancha-brillo)" />
+    </symbol>
+  </svg>
+
+  <!-- 3.0 Header -->
+  <header id="header" class="header">
+    <div class="header__barra">
+      <a class="header__logo" href="#rueda">Food <em>Store</em></a>
+      <nav class="header__nav" aria-label="Principal">
+        <ul>
+          <li><a href="#carta">Carta</a></li>
+          <li><a href="#armado">Armá tu burger</a></li>
+          <li><a href="#local">El local</a></li>
+        </ul>
+      </nav>
+      <div class="header__acciones">
+        <a class="btn btn--texto header__acceso" data-acceso href="src/pages/auth/login/login.html">Ingresar</a>
+        <button type="button" class="btn btn--texto header__salir" data-salir hidden>Salir</button>
+        <a class="btn btn--borde header__pedido" data-pedido data-ir-checkout href="src/pages/checkout/checkout.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 4.5h2.4l1.9 9.2a1.5 1.5 0 0 0 1.47 1.2h7.9a1.5 1.5 0 0 0 1.45-1.12L20.5 7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>
+          <span class="header__pedido-texto">Tu pedido</span>
+          <span class="header__contador num" data-contador>0</span><span class="visually-hidden" data-contador-texto> productos</span>
+        </a>
+        <button id="abrir-menu" type="button" class="btn btn--icono header__menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-mobile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
       </div>
-      <p class="panel__text">Demo de portfolio: local, precios y pedidos son ficticios.</p>
+    </div>
+  </header>
+
+  <!-- Menú mobile (3.0) -->
+  <dialog id="menu-mobile" class="menu-mobile" aria-label="Menú">
+    <div class="menu-mobile__cabecera">
+      <span class="header__logo" aria-hidden="true">Food <em>Store</em></span>
+      <button type="button" class="btn btn--icono" data-cerrar-menu aria-label="Cerrar menú">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <nav aria-label="Principal (mobile)">
+      <ul class="menu-mobile__nav">
+        <li><a href="#carta">Carta</a></li>
+        <li><a href="#armado">Armá tu burger</a></li>
+        <li><a href="#local">El local</a></li>
+      </ul>
+    </nav>
+    <div class="menu-mobile__acciones">
+      <a class="btn btn--borde" data-acceso href="src/pages/auth/login/login.html">Ingresar</a>
+      <button type="button" class="btn btn--texto" data-salir hidden>Cerrar sesión</button>
+    </div>
+  </dialog>
+
+  <main id="contenido">
+    <!-- 3.1 Hero: la rueda (versión estática, E6 agrega el pin y el giro) -->
+    <section id="rueda" class="rueda" aria-labelledby="rueda-titulo">
+      <div class="contenedor rueda__intro">
+        <p class="eyebrow">Plancha &amp; Horno · Mendoza</p>
+        <h1 id="rueda-titulo" class="rueda__titulo">Los <em>destacados</em> de la casa</h1>
+      </div>
+      <div class="rueda__carrusel">
+        <ol id="rueda-lista" class="rueda__lista" aria-label="Productos destacados"></ol>
+        <div class="contenedor rueda__controles">
+          <button id="rueda-anterior" type="button" class="btn btn--borde rueda__flecha" aria-controls="rueda-lista">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg>
+            <span class="rueda__flecha-texto">Anterior</span>
+          </button>
+          <ol id="rueda-puntos" class="rueda__puntos" aria-label="Elegir producto destacado"></ol>
+          <button id="rueda-siguiente" type="button" class="btn btn--borde rueda__flecha" aria-controls="rueda-lista">
+            <span class="rueda__flecha-texto">Siguiente</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.2 Cinta de texto (versión estática, E8 agrega el loop y la pausa) -->
+    <section id="cinta" class="cinta" aria-label="De nuestra cocina">
+      <p class="cinta__texto">
+        smash <span class="cinta__sep" aria-hidden="true">✦</span>
+        <em>papas rústicas</em> <span class="cinta__sep" aria-hidden="true">✦</span>
+        fugazzeta <span class="cinta__sep" aria-hidden="true">✦</span>
+        <em>nachos</em> <span class="cinta__sep" aria-hidden="true">✦</span>
+        hot dogs <span class="cinta__sep" aria-hidden="true">✦</span>
+        <em>hecho en Mendoza</em>
+      </p>
+    </section>
+
+    <!-- 3.3 Armá tu burger (versión estática, E7 agrega el armado por capas) -->
+    <section id="armado" class="armado" aria-labelledby="armado-titulo">
+      <div class="contenedor armado__grid">
+        <div class="armado__visual">
+          <svg class="armado__burger" viewBox="0 0 320 300" role="img" aria-label="Ilustración de la hamburguesa armada con sus siete capas">
+            <ellipse cx="160" cy="282" rx="128" ry="10" fill="#000" opacity="0.35" />
+            <!-- 01 pan base -->
+            <path d="M44 236h232c0 26-22 40-52 40H96c-30 0-52-14-52-40z" fill="#c68646" />
+            <path d="M52 240h216" stroke="#e0a868" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+            <!-- 02 medallón -->
+            <rect x="36" y="200" width="248" height="38" rx="19" fill="#5b2f1d" />
+            <path d="M56 214c20 4 40-4 60 0s40 6 60 0 40-4 60 0 24 2 28 2" stroke="#7a4128" stroke-width="5" stroke-linecap="round" fill="none" />
+            <!-- 03 cheddar -->
+            <path d="M30 196h260l-16 10-10 22-12-20-22 8-14-10-26 24-18-22-22 12-20-14-24 18-14-20-22 10-14-14z" fill="#f0b030" />
+            <!-- 04 lechuga -->
+            <path d="M28 190c14-14 24 6 38-6s24 8 38-4 24 8 38-4 24 8 38-4 24 8 38-4 22 6 34 2l-4 14H30z" fill="#6c9b3a" />
+            <!-- 05 tomate -->
+            <rect x="48" y="164" width="104" height="18" rx="9" fill="#c4402c" />
+            <rect x="166" y="164" width="106" height="18" rx="9" fill="#d0503a" />
+            <!-- 06 salsa -->
+            <path d="M44 160c18-8 30 6 48 0s30 6 48 0 30 6 48 0 30 6 48 0 24 4 40 0" stroke="#ecc77f" stroke-width="8" stroke-linecap="round" fill="none" />
+            <!-- 07 pan tapa -->
+            <path d="M40 152c0-62 54-104 120-104s120 42 120 104z" fill="#cf8f4c" />
+            <path d="M74 112c14-30 44-50 80-54" stroke="#f3ebe1" stroke-opacity="0.35" stroke-width="8" stroke-linecap="round" fill="none" />
+            <g fill="#f6e6c4">
+              <ellipse cx="120" cy="92" rx="6" ry="3.5" transform="rotate(-20 120 92)" />
+              <ellipse cx="160" cy="78" rx="6" ry="3.5" />
+              <ellipse cx="200" cy="92" rx="6" ry="3.5" transform="rotate(20 200 92)" />
+              <ellipse cx="140" cy="118" rx="6" ry="3.5" transform="rotate(10 140 118)" />
+              <ellipse cx="184" cy="120" rx="6" ry="3.5" transform="rotate(-12 184 120)" />
+              <ellipse cx="96" cy="128" rx="6" ry="3.5" transform="rotate(-30 96 128)" />
+              <ellipse cx="226" cy="126" rx="6" ry="3.5" transform="rotate(28 226 126)" />
+            </g>
+          </svg>
+        </div>
+        <div class="armado__texto">
+          <p class="eyebrow">De abajo hacia arriba</p>
+          <h2 id="armado-titulo" class="titulo-seccion">Armá tu <em>burger</em></h2>
+          <p class="lead">Siete capas, siempre en el mismo orden, para que cada mordida tenga de todo.</p>
+          <ol class="armado__capas">
+            <li class="capa"><span class="capa__num num" aria-hidden="true">01</span><div><h3 class="capa__nombre">Pan de papa <span class="capa__detalle">(base)</span></h3><ul class="capa__chips"><li class="chip chip--ingrediente">Horneado en el día</li><li class="chip chip--ingrediente">Sin TACC opcional</li></ul></div></li>
+            <li class="capa"><span class="capa__num num" aria-hidden="true">02</span><div><h3 class="capa__nombre">Medallón smash</h3><ul class="capa__chips"><li class="chip chip--ingrediente">90 g</li><li class="chip chip--ingrediente">Vacuna</li><li class="chip chip--ingrediente">Picada en el día</li></ul></div></li>
+            <li class="capa"><span class="capa__num num" aria-hidden="true">03</span><div><h3 class="capa__nombre">Cheddar</h3><ul class="capa__chips"><li class="chip chip--ingrediente">Fundido en la plancha</li></ul></div></li>
+            <li class="capa"><span class="capa__num num" aria-hidden="true">04</span><div><h3 class="capa__nombre">Lechuga</h3><ul class="capa__chips"><li class="chip chip--ingrediente">Crocante</li></ul></div></li>
+            <li class="capa"><span class="capa__num num" aria-hidden="true">05</span><div><h3 class="capa__nombre">Tomate</h3><ul class="capa__chips"><li class="chip chip--ingrediente">En rodajas</li></ul></div></li>
+            <li class="capa"><span class="capa__num num" aria-hidden="true">06</span><div><h3 class="capa__nombre">Salsa de la casa</h3><ul class="capa__chips"><li class="chip chip--ingrediente">Receta propia</li></ul></div></li>
+            <li class="capa"><span class="capa__num num" aria-hidden="true">07</span><div><h3 class="capa__nombre">Pan de papa <span class="capa__detalle">(tapa)</span></h3><ul class="capa__chips"><li class="chip chip--ingrediente">Tostado con manteca</li></ul></div></li>
+          </ol>
+        </div>
+      </div>
+      <div class="contenedor">
+        <article id="armado-tarjeta" class="armado__tarjeta" aria-label="La hamburguesa terminada"></article>
+      </div>
+    </section>
+
+    <!-- 3.4 La plancha (versión estática, E8 agrega contadores y orbe con scroll) -->
+    <section id="plancha" class="plancha" aria-labelledby="plancha-titulo">
+      <div class="plancha__orbe" aria-hidden="true"></div>
+      <div class="contenedor plancha__contenido">
+        <h2 id="plancha-titulo" class="plancha__titulo">Hecho en la <em>plancha</em>, no en la góndola</h2>
+        <p class="lead plancha__texto">Pan fermentado despacio, carne picada a la mañana y una plancha de hierro que no se apaga en toda la noche.</p>
+        <dl class="plancha__cifras">
+          <div class="cifra"><dt class="cifra__etiqueta">de plancha</dt><dd class="cifra__valor num">280 °C</dd></div>
+          <div class="cifra"><dt class="cifra__etiqueta">de fermentación del pan</dt><dd class="cifra__valor num">48 h</dd></div>
+          <div class="cifra"><dt class="cifra__etiqueta">carne picada en el día</dt><dd class="cifra__valor num">100 %</dd></div>
+          <div class="cifra"><dt class="cifra__etiqueta">promedio de entrega</dt><dd class="cifra__valor num">25 min</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3.5 Categorías en tarjetas (versión estática, E8 agrega el apilado) -->
+    <section id="categorias" class="categorias" aria-labelledby="categorias-titulo">
+      <div class="contenedor">
+        <h2 id="categorias-titulo" class="titulo-seccion">Elegí por <em>antojo</em></h2>
+        <ol id="categorias-lista" class="apiladas"></ol>
+      </div>
+    </section>
+
+    <!-- 3.6 Carta completa (sección clara) -->
+    <section id="carta" class="carta tema-claro" aria-labelledby="carta-titulo">
+      <div class="contenedor">
+        <h2 id="carta-titulo" class="titulo-seccion" tabindex="-1">La <em>carta</em></h2>
+        <p class="lead">Todo lo que sale de la plancha y del horno. Tocá un producto para elegir tamaño y extras, o sumalo directo con el +.</p>
+        <ul id="carta-filtros" class="carta__filtros" aria-label="Filtrar por categoría"></ul>
+        <p id="carta-estado" class="carta__estado"></p>
+        <ul id="carta-grilla" class="carta__grilla" aria-label="Productos"></ul>
+      </div>
+    </section>
+
+    <!-- 3.8 Drawer del carrito: <dialog id="drawer-carrito"> llega en E5; hasta entonces "Tu pedido" va al checkout -->
+
+    <!-- 3.9 El local -->
+    <section id="local" class="local" aria-labelledby="local-titulo">
+      <div class="contenedor local__grid">
+        <div class="local__info">
+          <h2 id="local-titulo" class="titulo-seccion">El <em>local</em></h2>
+          <dl class="local__datos">
+            <div><dt>Dirección</dt><dd data-local="direccion"></dd></div>
+            <div><dt>Horario</dt><dd data-local="horario"></dd></div>
+            <div><dt>Teléfono</dt><dd data-local="telefono"></dd></div>
+            <div><dt>Envío</dt><dd data-local="envio"></dd></div>
+          </dl>
+          <h3 class="local__subtitulo">Zonas de delivery</h3>
+          <ul class="local__zonas" data-local="zonas"></ul>
+          <a class="btn btn--borde local__cta" href="#carta">Pedí ahora</a>
+        </div>
+        <div class="local__pasos">
+          <h3 class="local__subtitulo">Cómo funciona</h3>
+          <ol class="pasos">
+            <li class="paso"><span class="paso__num num" aria-hidden="true">1</span><p><strong>Elegí</strong> de la carta y ajustá tamaño y extras.</p></li>
+            <li class="paso"><span class="paso__num num" aria-hidden="true">2</span><p><strong>Decidí</strong> si va por delivery, lo retirás o comés en el local.</p></li>
+            <li class="paso"><span class="paso__num num" aria-hidden="true">3</span><p><strong>Confirmá</strong> con tu cuenta (el pago es simulado).</p></li>
+            <li class="paso"><span class="paso__num num" aria-hidden="true">4</span><p><strong>Seguí</strong> tu pedido en vivo hasta que llega.</p></li>
+          </ol>
+        </div>
+      </div>
     </section>
   </main>
+
+  <!-- 3.10 Footer -->
+  <footer id="footer" class="footer">
+    <div class="contenedor footer__grid">
+      <div>
+        <p class="header__logo">Food <em>Store</em></p>
+        <p class="footer__aviso">Demo de portfolio: local, precios y pedidos son ficticios. No se procesan pagos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <ul class="footer__links">
+          <li><a href="#carta">Carta</a></li>
+          <li><a href="#armado">Armá tu burger</a></li>
+          <li><a href="#local">El local</a></li>
+          <li><a href="https://github.com/ALucrecia-Pagano/Prototipos-Frontend/tree/main/foodstore-auth#cr%C3%A9ditos-de-im%C3%A1genes" rel="noopener">Créditos de fotos</a></li>
+          <li><a href="https://github.com/ALucrecia-Pagano/Prototipos-Frontend" rel="noopener">Código en GitHub</a></li>
+        </ul>
+      </nav>
+      <div class="footer__demo">
+        <p class="footer__demo-titulo">Cuentas de prueba</p>
+        <p>Cliente: <span class="footer__cred">cliente@foodstore.demo / cliente123</span></p>
+        <p>Admin: <span class="footer__cred">admin@foodstore.com / admin123</span></p>
+      </div>
+    </div>
+    <p class="contenedor footer__copy">© <span id="footer-anio">2026</span> Food Store · Plancha &amp; Horno (ficticio)</p>
+  </footer>
+
+  <!-- 3.7 Ficha de producto: el contenido lo arma fichaProducto.ts -->
+  <dialog id="ficha" class="ficha" aria-labelledby="ficha-titulo"></dialog>
+
   <script type="module" src="/src/pages/landing/landing.ts"></script>
 </body>
 

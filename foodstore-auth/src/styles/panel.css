@@ -119,19 +119,15 @@
 }
 
 .panel__button.btn--primario {
-  background-color: var(--accent);
-  color: var(--on-accent);
+  background-color: var(--cta);
+  color: var(--on-cta);
   border-color: transparent;
 }
 
 .panel__button.btn--primario:hover:not(:disabled) {
-  background-color: var(--c-caramelo-hover);
+  background-color: var(--cta-hover);
   border-color: transparent;
   box-shadow: var(--sombra-1);
-}
-
-.tema-admin .panel__button.btn--primario:hover:not(:disabled) {
-  background-color: var(--c-dorado-hover);
 }
 
 .panel__button:active:not(:disabled) {

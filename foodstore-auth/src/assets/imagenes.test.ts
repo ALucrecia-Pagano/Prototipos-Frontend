@@ -51,7 +51,7 @@ describe("imágenes de productos (D23)", () => {
   it.each([
     ["smash-clasica", "smash-clasica.webp"],
     ["ahumada", "ahumada.webp"],
-    ["especial-casa", "fugazzeta.webp"],
+    ["especial-casa", "especial-casa.webp"],
     ["nachos-cargados", "nachos-cargados.webp"],
     ["hotdog-crispy", "hotdog-crispy.webp"],
     ["papas-cheddar-bacon", "papas-cheddar-bacon.webp"],
@@ -59,7 +59,7 @@ describe("imágenes de productos (D23)", () => {
     expect(urlProducto(id).endsWith(`/${archivo}`)).toBe(true);
   });
 
-  it("la Fugazzeta rellena NO usa fugazzeta.webp (es la foto de la Especial): placeholder", () => {
+  it("la Fugazzeta rellena no tiene foto todavía (no existe fugazzeta.webp): placeholder", () => {
     expect(tieneFoto("fugazzeta")).toBe(false);
     expect(urlProducto("fugazzeta")).toBe(PLACEHOLDER_PRODUCTO);
   });

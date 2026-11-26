@@ -19,6 +19,8 @@
   --c-caramelo-hover: #bf946b;
   --c-dorado:         #b8973f;  /* acento del panel admin */
   --c-dorado-hover:   #cdae5c;
+  --c-brasa:          #e0662f;  /* D24: solo acción de compra, cursiva del nombre de producto, contador y "Nuevo" */
+  --c-brasa-hover:    #ea7a45;
   --c-exito:          #8fbf8a;  /* éxito / entregado */
   --c-error:          #e07a6b;
 
@@ -34,6 +36,10 @@
   --accent: var(--c-caramelo);
   --on-accent: var(--c-tinta);  /* NUNCA blanco sobre caramelo (3.7:1) */
   --focus: var(--c-caramelo-hover);
+  /* Acción (D24). Contraste: brasa 5.8 / 5.4 / 5.1 sobre carbon / -2 / -3; tinta 5.4 sobre brasa y 6.5 sobre hover */
+  --cta: var(--c-brasa);
+  --cta-hover: var(--c-brasa-hover);
+  --on-cta: var(--c-tinta);
 
   /* Escala tipográfica fluida (mobile → desktop) */
   --fs-xs:   clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
@@ -95,6 +101,10 @@
   --accent: #7a5535;         /* caramelo oscurecido para AA sobre crema */
   --on-accent: #fff8f0;
   --focus: #8a5a2e;
+  /* Acción (D24): #fff8f0 5.6 sobre cta y 7.2 sobre hover; cta 5.0 sobre crema y 5.7 sobre #fffaf2 */
+  --cta: #a8461c;
+  --cta-hover: #8f3a16;
+  --on-cta: #fff8f0;
 
   /* Variantes oscuras que cumplen AA sobre crema y #fffaf2 */
   --c-linea: rgb(26 18 13 / 0.14);

@@ -16,16 +16,6 @@ const FOTOS_INGREDIENTES = import.meta.glob<string>("./ingredientes/*.webp", {
   import: "default",
 });
 
-// Productos cuya foto tiene otro nombre de archivo (D23):
-// - El archivo fugazzeta.webp en realidad muestra la pizza Especial de la casa
-//   (pepperoni, champiñones y cebolla morada): se renombró el producto, no la foto.
-// - Por eso la Fugazzeta rellena no puede usar fugazzeta.webp: apunta a
-//   fugazzeta-rellena.webp, que todavía no existe, y mientras tanto muestra el placeholder.
-const ALIAS_PRODUCTOS: Readonly<Record<ImagenId, string>> = {
-  "especial-casa": "fugazzeta",
-  fugazzeta: "fugazzeta-rellena",
-};
-
 export const PLACEHOLDER_PRODUCTO: string = placeholderUrl;
 
 const nombreDeArchivo = (ruta: string): string =>
@@ -53,7 +43,7 @@ export const crearResolverImagenes = (deps: {
 
 const productos = crearResolverImagenes({
   archivos: FOTOS_PRODUCTOS,
-  alias: ALIAS_PRODUCTOS,
+  alias: {},
   placeholder: PLACEHOLDER_PRODUCTO,
 });
 

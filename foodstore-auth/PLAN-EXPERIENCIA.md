@@ -182,6 +182,13 @@ Dirección: **identidad original de Food Store, negro y caramelo**. Fondos negro
 
 Todos los pares texto/fondo y bordes de controles se verificaron con la fórmula WCAG y pasan **AA** (4.5:1 texto normal, 3:1 texto grande y bordes de controles) en oscuro, admin y `.tema-claro`. Regla dura: **nunca texto blanco sobre `--c-caramelo`** (3.7:1, no pasa); el texto de los botones es `--c-tinta` (5:1).
 
+**Color brasa (D24)**: un único acento de acción, `--c-brasa: #e0662f` (hover `--c-brasa-hover: #ea7a45`), expuesto como `--cta` / `--cta-hover` / `--on-cta` (texto tinta). En `.tema-claro`: `--cta: #a8461c`, `--cta-hover: #8f3a16`, `--on-cta: #fff8f0`. **Regla de uso**: la brasa va **solo** en (a) la palabra en cursiva del **nombre de cada producto** ("La Clásica *Smash*"), (b) los botones de acción de compra (`.btn--primario`: "Agregar al pedido", "Ver y pedir", "Ir a pagar"), (c) el contador del carrito en el header y (d) el chip/etiqueta "Nuevo". Los títulos de sección siguen con la cursiva en caramelo (`--accent`) y los precios en caramelo claro. Nada más usa brasa.
+
+```css
+:root       { --c-brasa: #e0662f; --c-brasa-hover: #ea7a45; --cta: var(--c-brasa); --cta-hover: var(--c-brasa-hover); --on-cta: var(--c-tinta); }
+.tema-claro { --cta: #a8461c; --cta-hover: #8f3a16; --on-cta: #fff8f0; }
+```
+
 Cada producto destacado de la rueda tiene un `tono` (un color de fondo suave) que tiñe el degradé del hero cuando está activo.
 
 ### 2.2 Tipografías (Google Fonts)
@@ -518,7 +525,7 @@ Precios ficticios en pesos de fines de 2026; se ajustan en un solo archivo (`src
 | id | Nombre | Base | Rueda |
 |---|---|---|---|
 | `muzza-casa` | Muzza de la *casa* | 15.500 | — |
-| `especial-casa` | Especial *de la casa* (pepperoni, champiñones, cebolla morada, muzzarella) | 19.500 | ✅ 02 (D23; usa la foto `fugazzeta.webp`) |
+| `especial-casa` | Especial *de la casa* (pepperoni, champiñones, cebolla morada, muzzarella) | 19.500 | ✅ 02 (D23; foto `especial-casa.webp`) |
 | `fugazzeta` | Fugazzeta *rellena* | 18.500 | — (sin foto por ahora: placeholder) |
 | `napo-albahaca` | Napo con *albahaca* | 17.000 | — |
 
@@ -667,9 +674,9 @@ Todas de **Unsplash** (licencia permite modificar; el crédito no es obligatorio
 
 Recortadas, fondo transparente, **800 × 800 px**, WebP ≤ 90 KB (las 6 de la rueda pueden llegar a 120 KB).
 
-**Estado (D23, 2026-11-26)**: ✅ **ya están las 6 de la rueda** (WebP 800 × 800 recortadas, créditos en `CREDITOS-FOTOS.md`; no se modifican): `smash-clasica`, `ahumada`, `fugazzeta` (es la foto de la **Especial de la casa**), `nachos-cargados`, `hotdog-crispy`, `papas-cheddar-bacon`. ⏳ **Faltan 16** (usan placeholder SVG mientras tanto, D15): las 4 hamburguesas de carta, `muzza-casa`, `fugazzeta-rellena` (foto nueva de la Fugazzeta rellena), `napo-albahaca`, `nachos-cheddar`, `hotdog-aleman`, `papas-rusticas`, `batatas-alioli`, los 2 postres y las 3 bebidas.
+**Estado (D23, 2026-11-26)**: ✅ **ya están las 6 de la rueda** (WebP 800 × 800 recortadas, créditos en `CREDITOS-FOTOS.md`; no se modifican): `smash-clasica`, `ahumada`, `especial-casa` (renombrada en E4; antes `fugazzeta.webp`), `nachos-cargados`, `hotdog-crispy`, `papas-cheddar-bacon`. ⏳ **Faltan 16** (usan placeholder SVG mientras tanto, D15): las 4 hamburguesas de carta, `muzza-casa`, `fugazzeta` (foto nueva de la Fugazzeta rellena), `napo-albahaca`, `nachos-cheddar`, `hotdog-aleman`, `papas-rusticas`, `batatas-alioli`, los 2 postres y las 3 bebidas.
 
-**Mapeo de imágenes (`src/assets/imagenes.ts`)**: el archivo `fugazzeta.webp` muestra una pizza de pepperoni, champiñones y cebolla morada, así que se asigna al producto `especial-casa` y **no** al producto `fugazzeta` (que queda con placeholder). Cuando llegue la foto real de la Fugazzeta rellena se guarda como `fugazzeta-rellena.webp` y se mapea en ese mismo archivo.
+**Mapeo de imágenes (`src/assets/imagenes.ts`)**: cada producto usa el archivo con su mismo id, sin alias. En E4 la foto de la pizza de pepperoni, champiñones y cebolla morada se renombró de `fugazzeta.webp` a `especial-casa.webp` (con `git mv`), así que el producto `fugazzeta` (Fugazzeta rellena) queda con placeholder hasta que llegue su foto, que se guarda como `fugazzeta.webp`.
 
 | Archivo | Qué muestra | Prioridad | Estado |
 |---|---|---|---|
@@ -680,8 +687,8 @@ Recortadas, fondo transparente, **800 × 800 px**, WebP ≤ 90 KB (las 6 de la r
 | `huerta.webp` | Hamburguesa veggie (medallón rojizo/verde, palta) | Carta | ⏳ placeholder |
 | `doble-malbec.webp` | Hamburguesa doble alta en pan brioche | Carta | ⏳ placeholder |
 | `muzza-casa.webp` | Pizza de muzzarella entera vista desde arriba | Carta | ⏳ placeholder |
-| `fugazzeta.webp` | Pizza de pepperoni, champiñones y cebolla morada → producto **`especial-casa`** (el nombre del archivo quedó de antes, D23) | Rueda | ✅ |
-| `fugazzeta-rellena.webp` | Fugazzeta rellena: mucha cebolla, entera, desde arriba → producto `fugazzeta` | Carta | ⏳ placeholder |
+| `especial-casa.webp` | Pizza de pepperoni, champiñones y cebolla morada → producto `especial-casa` (renombrada desde `fugazzeta.webp` en E4) | Rueda | ✅ |
+| `fugazzeta.webp` | Fugazzeta rellena: mucha cebolla, entera, desde arriba → producto `fugazzeta` | Carta | ⏳ placeholder |
 | `napo-albahaca.webp` | Pizza con tomate en rodajas y albahaca | Carta | ⏳ placeholder |
 | `nachos-cheddar.webp` | Bowl/plato de nachos con queso fundido | Carta | ⏳ placeholder |
 | `nachos-cargados.webp` | Nachos con carne, guacamole y pico de gallo | Rueda | ✅ |
@@ -998,6 +1005,7 @@ Respondidas por Amanda el 2026-11-25.
 | D21 | Verificación de builds (2026-11-26) | Un 200 del preview no prueba nada (devuelve la landing cuando falta un archivo). En **todas** las etapas se verifica el `<title>` de cada página y el `Content-Type` de sus CSS/JS (agregado a la verificación base, sección 7). |
 | D22 | Identidad visual | Se vuelve a la identidad original (negro y caramelo) por decisión de Amanda; el naranja brasa queda descartado. |
 | D23 | Fotos reales (2026-11-26) | Ya están las 6 fotos de la rueda en `src/assets/productos/` (WebP 800 × 800) con créditos en `CREDITOS-FOTOS.md`; no se modifican. Catálogo ajustado a las fotos: **La Ahumada** suma huevo frito (alérgeno huevo); la pizza de la rueda pasa a ser **"Especial de la casa"** (id `especial-casa`, acento "de la casa": pepperoni, champiñones, cebolla morada y muzzarella), que en `imagenes.ts` usa el archivo `fugazzeta.webp`; la **Fugazzeta rellena** sigue en la carta, fuera de la rueda y con placeholder. Carta: 22 productos. Estado de fotos en la sección 6. |
+| D24 | Color brasa para la acción (2026-11-26) | Se suma **un solo** acento brasa (`--c-brasa: #e0662f`, hover `#ea7a45`; en `.tema-claro` `#a8461c` / `#8f3a16` con texto `#fff8f0`) vía `--cta` / `--cta-hover` / `--on-cta`. Va **solo** en: la cursiva del nombre de cada producto, los botones de compra (`.btn--primario`), el contador del carrito del header y el chip "Nuevo". Títulos de sección: cursiva caramelo (`--accent`); precios: caramelo claro. Matiza D22: la identidad sigue siendo negro y caramelo. En D23 la foto de la Especial se renombró a `especial-casa.webp` (E4). |
 
 Riesgos técnicos que no requieren decisión pero hay que vigilar (ya contemplados en las etapas):
 

@@ -46,22 +46,17 @@
   white-space: nowrap;
 }
 
-/* Primario: fondo acento (caramelo / dorado en admin / caramelo oscuro en claro), texto tinta */
+/* Primario: acción de compra en brasa (D24); texto tinta en oscuro, #fff8f0 en .tema-claro */
 .btn--primario {
-  background-color: var(--accent);
-  color: var(--on-accent);
+  background-color: var(--cta);
+  color: var(--on-cta);
   border-color: transparent;
 }
 
 .btn--primario:hover:not(:disabled):not([aria-disabled="true"]),
 .btn--primario.btn--hover {
-  background-color: var(--c-caramelo-hover);
+  background-color: var(--cta-hover);
   box-shadow: var(--sombra-1);
-}
-
-.tema-admin .btn--primario:hover:not(:disabled):not([aria-disabled="true"]),
-.tema-admin .btn--primario.btn--hover {
-  background-color: var(--c-dorado-hover);
 }
 
 .btn--primario:hover:not(:disabled):not([aria-disabled="true"]) .btn__flecha,
