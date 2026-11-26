@@ -1,34 +1,39 @@
-/* Food Store — Tokens del sistema de diseño ("carbón y brasa") */
+/* Food Store — Tokens del sistema de diseño (identidad original: negro y caramelo) */
 
 :root {
   /* Superficies */
-  --c-carbon:      #0e0b09;  /* fondo principal */
-  --c-carbon-2:    #17120f;  /* superficies (tarjetas, drawer) */
-  --c-carbon-3:    #221a15;  /* superficies elevadas, inputs */
-  --c-linea:       rgb(244 234 220 / 0.12);
-  --c-linea-fuerte:rgb(244 234 220 / 0.38); /* ajustado desde 0.24 para >= 3:1 en bordes de controles */
+  --c-carbon:      #0b0806;  /* fondo principal (negro profundo) */
+  --c-carbon-2:    #18110d;  /* superficies (tarjetas, drawer) */
+  --c-carbon-3:    #221812;  /* superficies elevadas, inputs */
+  --c-linea:       rgb(201 162 122 / 0.14);
+  --c-linea-fuerte:rgb(201 162 122 / 0.53); /* alfa mínimo para >= 3:1 sobre carbon, carbon-2 y carbon-3 */
 
   /* Texto */
-  --c-crema:       #f4eadc;  /* texto principal sobre oscuro / fondo de sección clara */
-  --c-crema-2:     #a89886;  /* texto secundario sobre oscuro (~7:1 sobre carbón) */
-  --c-tinta:       #1a120d;  /* texto sobre crema y sobre brasa */
+  --c-crema:       #f3ebe1;  /* texto principal sobre oscuro / fondo de sección clara */
+  --c-crema-2:     #9c8d7e;  /* texto secundario sobre oscuro (5.4:1 sobre carbon-3) */
+  --c-tinta:       #1a120d;  /* texto sobre crema y sobre caramelo */
   --c-tinta-2:     #5c4a3c;  /* texto secundario sobre crema */
 
   /* Acentos */
-  --c-brasa:       #e8562a;  /* CTA y acentos (≈5.4:1 sobre carbón; texto de botón = tinta, no blanco) */
-  --c-brasa-hover: #f26a3d;
-  --c-mostaza:     #f2b53a;  /* precios, foco, destacados (≈10:1 sobre carbón) */
-  --c-albahaca:    #7fbf6a;  /* éxito / entregado */
-  --c-error:       #f07c6a;
+  --c-caramelo:       #a87c56;  /* CTA, palabras en cursiva, enlaces (texto de botón = tinta, nunca blanco) */
+  --c-caramelo-hover: #bf946b;
+  --c-dorado:         #b8973f;  /* acento del panel admin */
+  --c-dorado-hover:   #cdae5c;
+  --c-exito:          #8fbf8a;  /* éxito / entregado */
+  --c-error:          #e07a6b;
+
+  /* Resplandores del fondo */
+  --glow:       rgb(120 78 45 / 0.16);
+  --glow-admin: rgb(28 64 42 / 0.22);
 
   /* Semánticos */
   --bg: var(--c-carbon);
   --surface: var(--c-carbon-2);
   --text: var(--c-crema);
   --text-muted: var(--c-crema-2);
-  --accent: var(--c-brasa);
-  --on-accent: var(--c-tinta);
-  --focus: var(--c-mostaza);
+  --accent: var(--c-caramelo);
+  --on-accent: var(--c-tinta);  /* NUNCA blanco sobre caramelo (3.7:1) */
+  --focus: var(--c-caramelo-hover);
 
   /* Escala tipográfica fluida (mobile → desktop) */
   --fs-xs:   clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
@@ -87,19 +92,20 @@
   --surface: #fffaf2;
   --text: var(--c-tinta);
   --text-muted: var(--c-tinta-2);
-  --accent: #b8401a;         /* brasa oscurecida para AA sobre crema */
+  --accent: #7a5535;         /* caramelo oscurecido para AA sobre crema */
   --on-accent: #fff8f0;
-  --focus: #9a5b00;
+  --focus: #8a5a2e;
 
-  /* Ajustes mínimos para cumplir contraste AA sobre crema y #fffaf2 */
+  /* Variantes oscuras que cumplen AA sobre crema y #fffaf2 */
   --c-linea: rgb(26 18 13 / 0.14);
-  --c-linea-fuerte: rgb(26 18 13 / 0.48);
-  --c-brasa-hover: #9e3514;
-  --c-mostaza: #8f5700;
-  --c-albahaca: #2f6b22;
-  --c-error: #b83524;
+  --c-linea-fuerte: rgb(26 18 13 / 0.47);
+  --c-caramelo-hover: #62432a;
+  --c-dorado: #7a5c0f;
+  --c-exito: #2f6b22;
+  --c-error: #b03a26;
 }
 
 .tema-admin {
-  --accent: var(--c-mostaza);
+  --accent: var(--c-dorado);
+  --glow: var(--glow-admin);
 }

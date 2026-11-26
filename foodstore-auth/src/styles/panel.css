@@ -6,7 +6,7 @@
   min-height: 100vh;
   min-height: 100svh;
   padding: var(--sp-6) var(--gutter);
-  background-color: var(--bg);
+  background-color: transparent; /* deja ver el fondo de body (resplandores + viñeta) */
   background-image:
     radial-gradient(
       ellipse 65% 45% at 50% 0%,
@@ -38,24 +38,23 @@
   background-color: color-mix(in srgb, var(--accent) 10%, var(--surface));
   color: var(--accent);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .panel__brand {
   margin-top: var(--sp-4);
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-style: italic;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
   font-size: var(--fs-lg);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--accent);
 }
 
 .panel__title {
   margin-top: var(--sp-2);
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-size: var(--fs-xl);
   color: var(--text);
 }
@@ -96,7 +95,7 @@
   border-radius: var(--r-pill);
   background-color: transparent;
   color: var(--text);
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Poppins", system-ui, sans-serif;
   font-size: var(--fs-base);
   font-weight: 600;
   line-height: 1.2;
@@ -126,13 +125,13 @@
 }
 
 .panel__button.btn--primario:hover:not(:disabled) {
-  background-color: var(--c-brasa-hover);
+  background-color: var(--c-caramelo-hover);
   border-color: transparent;
   box-shadow: var(--sombra-1);
 }
 
 .tema-admin .panel__button.btn--primario:hover:not(:disabled) {
-  background-color: #f5c04f;
+  background-color: var(--c-dorado-hover);
 }
 
 .panel__button:active:not(:disabled) {

@@ -121,40 +121,45 @@ La ficha de producto y el carrito **no son páginas**: son `<dialog>` dentro de 
 
 ## 2. Sistema de diseño
 
-Dirección: **"carbón y brasa"**. Evoluciona el marrón oscuro actual hacia algo más contrastado y cálido: fondos casi negros con veta cálida, crema en vez de blanco, un naranja brasa como acento principal y mostaza para precios y destacados. Una sección clara (crema) en la carta completa para cortar la oscuridad y que se vea "editorial".
+Dirección: **identidad original de Food Store, negro y caramelo**. Fondos negro profundo con veta marrón cálida, crema en vez de blanco y un acento caramelo para CTA, palabras en cursiva y enlaces; el panel admin se distingue con dorado. El fondo lleva dos resplandores cálidos en esquinas opuestas, una viñeta oscura hacia los bordes y el grano encima, sutil. Una sección clara (crema) en la carta completa corta la oscuridad y le da aire "editorial".
 
 ### 2.1 Paleta (tokens CSS)
 
 ```css
 :root {
   /* Superficies */
-  --c-carbon:      #0e0b09;  /* fondo principal */
-  --c-carbon-2:    #17120f;  /* superficies (tarjetas, drawer) */
-  --c-carbon-3:    #221a15;  /* superficies elevadas, inputs */
-  --c-linea:       rgb(244 234 220 / 0.12);
-  --c-linea-fuerte:rgb(244 234 220 / 0.24);
+  --c-carbon:      #0b0806;  /* fondo */
+  --c-carbon-2:    #18110d;  /* superficies (tarjetas, drawer) */
+  --c-carbon-3:    #221812;  /* superficies elevadas, inputs */
+  --c-linea:       rgb(201 162 122 / 0.14);
+  --c-linea-fuerte:rgb(201 162 122 / 0.53); /* alfa mínimo para >= 3:1 sobre carbon, carbon-2 y carbon-3 */
 
   /* Texto */
-  --c-crema:       #f4eadc;  /* texto principal sobre oscuro / fondo de sección clara */
-  --c-crema-2:     #a89886;  /* texto secundario sobre oscuro (~7:1 sobre carbón) */
-  --c-tinta:       #1a120d;  /* texto sobre crema y sobre brasa */
+  --c-crema:       #f3ebe1;  /* texto principal */
+  --c-crema-2:     #9c8d7e;  /* texto secundario (5.4:1 sobre carbon-3) */
+  --c-tinta:       #1a120d;  /* texto sobre crema y sobre caramelo */
   --c-tinta-2:     #5c4a3c;  /* texto secundario sobre crema */
 
   /* Acentos */
-  --c-brasa:       #e8562a;  /* CTA y acentos (≈5.4:1 sobre carbón; texto de botón = tinta, no blanco) */
-  --c-brasa-hover: #f26a3d;
-  --c-mostaza:     #f2b53a;  /* precios, foco, destacados (≈10:1 sobre carbón) */
-  --c-albahaca:    #7fbf6a;  /* éxito / entregado */
-  --c-error:       #f07c6a;
+  --c-caramelo:       #a87c56;  /* CTA, palabras en cursiva, enlaces */
+  --c-caramelo-hover: #bf946b;
+  --c-dorado:         #b8973f;  /* acento del panel admin */
+  --c-dorado-hover:   #cdae5c;
+  --c-exito:          #8fbf8a;
+  --c-error:          #e07a6b;
+
+  /* Resplandores del fondo */
+  --glow:       rgb(120 78 45 / 0.16);
+  --glow-admin: rgb(28 64 42 / 0.22);
 
   /* Semánticos */
   --bg: var(--c-carbon);
   --surface: var(--c-carbon-2);
   --text: var(--c-crema);
   --text-muted: var(--c-crema-2);
-  --accent: var(--c-brasa);
+  --accent: var(--c-caramelo);
   --on-accent: var(--c-tinta);
-  --focus: var(--c-mostaza);
+  --focus: var(--c-caramelo-hover);
 }
 
 .tema-claro { /* sección carta completa */
@@ -162,14 +167,20 @@ Dirección: **"carbón y brasa"**. Evoluciona el marrón oscuro actual hacia alg
   --surface: #fffaf2;
   --text: var(--c-tinta);
   --text-muted: var(--c-tinta-2);
-  --accent: #b8401a;         /* brasa oscurecida para AA sobre crema */
+  --accent: #7a5535;
   --on-accent: #fff8f0;
-  --focus: #9a5b00;
+  --focus: #8a5a2e;
+  --c-linea: rgb(26 18 13 / 0.14);
+  --c-linea-fuerte: rgb(26 18 13 / 0.47);
+  --c-caramelo-hover: #62432a;
+  --c-dorado: #7a5c0f;
+  --c-exito: #2f6b22;
+  --c-error: #b03a26;
 }
-.tema-admin { --accent: var(--c-mostaza); } /* el panel se distingue por acento, como hoy */
+.tema-admin { --accent: var(--c-dorado); --glow: var(--glow-admin); } /* el panel se distingue por acento y resplandor */
 ```
 
-Los ratios son estimados a mano; en E2 se verifican todos con una herramienta de contraste y se ajustan si alguno no llega a **AA** (4.5:1 texto normal, 3:1 texto grande y bordes de controles). Regla dura: **nunca texto blanco sobre `--c-brasa`** (≈3.6:1, no pasa).
+Todos los pares texto/fondo y bordes de controles se verificaron con la fórmula WCAG y pasan **AA** (4.5:1 texto normal, 3:1 texto grande y bordes de controles) en oscuro, admin y `.tema-claro`. Regla dura: **nunca texto blanco sobre `--c-caramelo`** (3.7:1, no pasa); el texto de los botones es `--c-tinta` (5:1).
 
 Cada producto destacado de la rueda tiene un `tono` (un color de fondo suave) que tiñe el degradé del hero cuando está activo.
 
@@ -177,10 +188,11 @@ Cada producto destacado de la rueda tiene un `tono` (un color de fondo suave) qu
 
 | Rol | Familia | Uso |
 |---|---|---|
-| Display | **Fraunces** (variable, con cursiva, ejes `opsz`, `SOFT`, `WONK`) | Titulares, precios grandes, números. La palabra acento de cada título va en *Fraunces Italic* con `SOFT 100` y en brasa/mostaza: "Hecho en la *plancha*", "Armá tu *burger*". |
-| Texto / UI | **DM Sans** (variable 400–700) | Cuerpo, botones, chips, formularios, panel admin. |
+| Display | **Playfair Display** (600 y 700, normal e italic) | Titulares, precios grandes, números. La palabra acento de cada título va en *Playfair Display Italic* y en `--accent`: "Hecho en la *plancha*", "Armá tu *burger*". |
+| Texto / UI | **Poppins** (400, 500, 600) | Cuerpo, botones, chips, formularios, panel admin. |
+| Decorativa | **Dancing Script** (500) | Solo frases decorativas cortas ("Hecho con amor" del login). Nunca en párrafos ni en UI. |
 
-Reemplazan a Dancing Script, Playfair Display y Poppins (tres familias → dos; menos peso). Carga con `display=swap`, `preconnect` y solo los rangos de peso usados. Números con `font-variant-numeric: tabular-nums` en precios, contadores y totales.
+Son las tipografías originales de Food Store. Carga con `display=swap`, `preconnect` y solo los pesos usados. Números con `font-variant-numeric: tabular-nums` en precios, contadores y totales.
 
 Escala fluida (mobile → desktop):
 
@@ -219,13 +231,13 @@ Breakpoints (mobile first, `min-width`): **768** (tablet), **1024** (desktop chi
 
 ### 2.4 Botones y chips
 
-- **Primario** (`.btn--primario`): pastilla, fondo brasa, texto tinta, `min-height: 48px`, padding `0 var(--sp-5)`, DM Sans 600. Hover: fondo `--c-brasa-hover` + flecha que se desplaza 4 px. Active: `scale(0.98)`. Variante con precio: `Agregar al pedido · $ 14.900` (el precio separado por un punto medio y en tabular-nums).
+- **Primario** (`.btn--primario`): pastilla, fondo caramelo, texto tinta, `min-height: 48px`, padding `0 var(--sp-5)`, Poppins 600. Hover: fondo `--c-caramelo-hover` + flecha que se desplaza 4 px. Active: `scale(0.98)`. Variante con precio: `Agregar al pedido · $ 14.900` (el precio separado por un punto medio y en tabular-nums).
 - **Secundario** (`.btn--borde`): borde `--c-linea-fuerte`, texto crema; hover: borde crema.
 - **Fantasma** (`.btn--texto`): solo texto subrayado al hover.
 - **Ícono** (`.btn--icono`): 44 × 44 mínimo, `aria-label` obligatorio.
 - **Disabled**: opacidad 0.5 + `cursor: not-allowed` + `aria-disabled`; nunca solo por color.
 - **Chip de ingrediente**: pastilla, borde `--c-linea`, `--fs-sm`, sin interacción.
-- **Chip de alérgeno**: ícono SVG + texto ("Gluten", "Lácteos"), borde mostaza. El ícono es decorativo; el texto siempre está.
+- **Chip de alérgeno**: ícono SVG + texto ("Gluten", "Lácteos"), borde dorado (`--c-dorado`). El ícono es decorativo; el texto siempre está.
 - **Chip de filtro** (carta, panel admin): `button` con `aria-pressed`; seleccionado = fondo crema + texto tinta **+ tilde ✓**, no solo cambio de color.
 - **Badge de estado de pedido**: ícono + texto + color (los tres), p. ej. ícono de llama + "En la plancha".
 - **Foco**: `:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }` en todo lo interactivo, también dentro de diálogos.
@@ -265,7 +277,7 @@ Convención técnica para todas las animaciones:
 
 ### 3.2 Cinta de texto (marquee)
 
-- **Contenido**: "smash · papas rústicas · fugazzeta · nachos · hot dogs · hecho en Mendoza ·" en Fraunces grande, alternando recto y cursiva, con pequeños íconos SVG entre palabras.
+- **Contenido**: "smash · papas rústicas · fugazzeta · nachos · hot dogs · hecho en Mendoza ·" en Playfair Display grande, alternando recto y cursiva, con pequeños íconos SVG entre palabras.
 - **Interacción**: botón pausa/reproducir (ícono + `aria-label`) en el borde. Pausa también al hover y al foco.
 - **Animación**: loop por CSS (`translateX`) con el contenido duplicado `aria-hidden`; GSAP le suma la velocidad/dirección del scroll (se acelera al scrollear y cambia de sentido al subir).
 - **Mobile**: tamaño menor, misma lógica.
@@ -275,14 +287,14 @@ Convención técnica para todas las animaciones:
 
 - **Contenido**: título "Armá tu *burger*", lista numerada de capas **01 Pan de papa (base) · 02 Medallón smash · 03 Cheddar · 04 Lechuga · 05 Tomate · 06 Salsa de la casa · 07 Pan (tapa)**, cada una con chips (p. ej. "90 g", "Vacuna", "Sin TACC opcional"). Al final, tarjeta: "La Clásica Smash · $ 14.900", botones **"Personalizarla"** (abre la ficha con ese producto) y **"Agregar al pedido"**.
 - **Capas: ilustraciones SVG, no fotos** (recomendación, ver D3). Motivos: las capas tienen que encastrar exactas en la misma perspectiva, cosa casi imposible con fotos de stock distintas; el SVG pesa pocos KB, se escala nítido, permite "aplastar" el queso o hacer rebotar el pan con transforms, y usa los tokens de color. Estilo: ilustración plana con degradés suaves, sombras internas y grano, perspectiva 3/4. La tarjeta final sí lleva la **foto real** del producto, para cerrar con apetito.
-- **Animación**: sección fijada `7 × 70svh`. Cada paso: la capa cae desde arriba con un leve squash al apoyarse (y el queso "se derrite" con un `scaleY` + borde ondulado); en la columna de texto la capa activa sube de opacidad y su número se pinta en brasa; las previas quedan atenuadas. Una línea vertical de progreso acompaña. Al terminar, la burger se inclina 8° y aparece la tarjeta final desde abajo.
+- **Animación**: sección fijada `7 × 70svh`. Cada paso: la capa cae desde arriba con un leve squash al apoyarse (y el queso "se derrite" con un `scaleY` + borde ondulado); en la columna de texto la capa activa sube de opacidad y su número se pinta en `--c-caramelo`; las previas quedan atenuadas. Una línea vertical de progreso acompaña. Al terminar, la burger se inclina 8° y aparece la tarjeta final desde abajo.
 - **Mobile**: burger arriba (≈ 50svh, sticky dentro del pin), la capa activa abajo como una sola tarjeta que cambia (no la lista entera). Tarjeta final a ancho completo.
 - **Reduced-motion**: burger armada estática + lista numerada completa + tarjeta final. Sin pin.
 
 ### 3.4 "La plancha" (números + orbe)
 
 - **Contenido**: titular grande "Hecho en la *plancha*, no en la góndola", texto corto y 4 cifras ficticias: **280 °C** de plancha · **48 h** de fermentación del pan · **100 %** carne picada en el día · **25 min** promedio de entrega.
-- **Animación**: contadores de 0 al valor final al entrar en pantalla (una vez). Un **orbe de fuego** detrás del titular (CSS: degradés radiales brasa → mostaza → transparente, desenfoque) que crece y rota levemente atado al scroll (scrub), no en loop.
+- **Animación**: contadores de 0 al valor final al entrar en pantalla (una vez). Un **orbe de fuego** detrás del titular (CSS: degradés radiales `--c-caramelo` → `--c-dorado` → transparente, desenfoque) que crece y rota levemente atado al scroll (scrub), no en loop.
 - **Accesibilidad**: cada cifra tiene el valor final en el DOM (`aria-label` / texto oculto); el número animado es `aria-hidden`.
 - **Mobile**: cifras en grilla 2 × 2, orbe más chico.
 - **Reduced-motion**: cifras finales directas, orbe estático.
@@ -290,7 +302,7 @@ Convención técnica para todas las animaciones:
 ### 3.5 Categorías en tarjetas apiladas (pieza estrella C)
 
 - **Uso propuesto**: **una tarjeta por categoría** (Hamburguesas, Pizzas, Nachos, Hot dogs, Papas), ver D4. Es la sección más visual y funciona como puente hacia la carta. (Alternativa: "Cómo funciona tu pedido"; en ese caso esa información va en el checkout.)
-- **Contenido por tarjeta**: número "01/05", nombre con cursiva ("Hambur*guesas*"), frase, cantidad de opciones ("6 opciones desde $ 13.900"), foto recortada grande del producto insignia, botón **"Ver en la carta"** que baja a la carta con ese filtro aplicado. Cada tarjeta tiene su color de fondo (variaciones de carbón/brasa/mostaza oscura).
+- **Contenido por tarjeta**: número "01/05", nombre con cursiva ("Hambur*guesas*"), frase, cantidad de opciones ("6 opciones desde $ 13.900"), foto recortada grande del producto insignia, botón **"Ver en la carta"** que baja a la carta con ese filtro aplicado. Cada tarjeta tiene su color de fondo (variaciones de `--c-carbon`, `--c-caramelo` y `--c-dorado` oscurecidos).
 - **Animación**: las tarjetas son `position: sticky` con `top` escalonado (`calc(var(--header-h) + i * 14px)`), así se apilan aunque no haya JS. GSAP agrega con scrub: la tarjeta tapada se achica a `scale(0.92)` y se oscurece (`brightness(0.6)`) a medida que sube la siguiente; la foto hace un leve parallax.
 - **Mobile**: tarjetas de `80svh`, foto arriba y texto abajo; offset de apilado 10 px.
 - **Reduced-motion**: lista de tarjetas normales una debajo de otra, sin sticky ni escala.
@@ -776,7 +788,7 @@ Luego E11 → E12. El único archivo compartido es `index.html`: cada sección t
 ### E2 — Sistema de diseño y migración de auth
 
 - **Complejidad**: MEDIA · **Agente**: Antigravity
-- **Qué incluye**: `styles/tokens.css` (sección 2 completa), `base.css` (reset, tipografía, foco, `.visually-hidden`, grano), `componentes.css` (botones, chips, badges, inputs, diálogo base, toast), fuentes Fraunces + DM Sans en todos los HTML, `ui/iconos.ts` (≈ 20 íconos SVG: carrito, más, menos, cerrar, flecha, check, alérgenos, estados del pedido, moto, plancha…). Migrar login, registro, paneles y placeholders de E1 a los tokens nuevos (misma estructura, nuevo look; los botones de cuentas demo con estilo secundario). Página `estilos.html` **solo para dev** (no se agrega a Vite) con todos los componentes.
+- **Qué incluye**: `styles/tokens.css` (sección 2 completa), `base.css` (reset, tipografía, foco, `.visually-hidden`, grano), `componentes.css` (botones, chips, badges, inputs, diálogo base, toast), fuentes Playfair Display + Poppins (+ Dancing Script decorativa) en todos los HTML, `ui/iconos.ts` (≈ 20 íconos SVG: carrito, más, menos, cerrar, flecha, check, alérgenos, estados del pedido, moto, plancha…). Migrar login, registro, paneles y placeholders de E1 a los tokens nuevos (misma estructura, nuevo look; los botones de cuentas demo con estilo secundario). Página `estilos.html` **solo para dev** (no se agrega a Vite) con todos los componentes.
 - **Archivos**: `src/styles/{tokens,base,componentes,auth,panel}.css` (nuevos), `src/style.css` (se reparte y se elimina), `index.html`, `src/pages/**/*.html` (link de fuentes y CSS), `src/ui/iconos.ts`, `estilos.html` (nuevo, raíz de `foodstore-auth/`).
 - **Criterios de aceptación**:
   - [ ] Contraste AA verificado con herramienta para cada par texto/fondo de la sección 2 (tabla de resultados en el mensaje de cierre).
@@ -784,7 +796,7 @@ Luego E11 → E12. El único archivo compartido es `index.html`: cada sección t
   - [ ] Foco visible en todos los controles; ningún estado indicado solo por color.
   - [ ] Ya no se cargan Dancing Script, Playfair Display ni Poppins.
   - [ ] Ningún `.ts` de lógica modificado (solo `ui/iconos.ts` nuevo).
-- **Cómo probar**: verificación base · abrir `estilos.html` en `npm run dev` y revisar cada componente en los 3 anchos · DevTools → Network → Font: solo Fraunces y DM Sans · contraste con la extensión axe DevTools o el selector de color de DevTools.
+- **Cómo probar**: verificación base · abrir `estilos.html` en `npm run dev` y revisar cada componente en los 3 anchos · DevTools → Network → Font: solo Playfair Display, Poppins y Dancing Script · contraste con la extensión axe DevTools o el selector de color de DevTools.
 
 ### E3 — Dominio: catálogo, carrito y pedidos
 
@@ -949,13 +961,14 @@ Respondidas por Amanda el 2026-11-25.
 | D10 | Claves `users` / `userData` | No se tocan; las nuevas llevan prefijo `fs:`. |
 | D11 | Nombre de la categoría | **"Hot dogs"**, id `hot-dogs` (productos `hotdog-aleman`, `hotdog-crispy`). |
 | D12 | Cerrar la ficha deslizando | No por ahora. |
-| D13 | Tipografías | **Fraunces + DM Sans.** |
+| D13 | Tipografías y paleta | **Playfair Display + Poppins (+ Dancing Script decorativa), paleta original de Food Store.** |
 | D14 | Sección crema en la carta | **Sí.** |
 | D15 | Productos sin foto | **Placeholder SVG**; no se bloquea ninguna etapa. |
 | D16 | Bebidas con alcohol | **No.** |
 | D17 | Prompts para Antigravity | Los arma Amanda con otra herramienta **a partir de este plan**; por eso cada etapa tiene Archivos, Criterios y Cómo probar. |
 | D18 | E12 | **Claude Code.** |
 | Extra | E8 | Pasa a **MEDIA** y la hace **Antigravity** (después de E6). |
+| D22 | Identidad visual | Se vuelve a la identidad original (negro y caramelo) por decisión de Amanda; el naranja brasa queda descartado. |
 
 Riesgos técnicos que no requieren decisión pero hay que vigilar (ya contemplados en las etapas):
 

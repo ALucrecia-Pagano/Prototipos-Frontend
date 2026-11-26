@@ -14,6 +14,7 @@ html {
 
 .tema-claro {
   color-scheme: light;
+  background-image: none; /* la viñeta y los resplandores son del tema oscuro */
 }
 
 body {
@@ -23,9 +24,15 @@ body {
   min-height: 100svh;
   overflow-x: clip;
   background-color: var(--bg);
+  /* Fondo original: dos resplandores en esquinas opuestas + viñeta oscura hacia los bordes */
+  background-image:
+    radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55) 100%),
+    radial-gradient(circle at 0% 0%, var(--glow), transparent 55%),
+    radial-gradient(circle at 100% 100%, var(--glow), transparent 55%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--text);
-  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-optical-sizing: auto;
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: var(--fs-base);
   font-weight: 400;
   line-height: 1.5;
@@ -53,9 +60,8 @@ h4,
 h5,
 h6 {
   margin: 0;
-  font-family: "Fraunces", Georgia, serif;
-  font-optical-sizing: auto;
-  font-weight: 650;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.015em;
   color: var(--text);
@@ -66,9 +72,9 @@ h1 em,
 h2 em,
 h3 em,
 .texto-acento {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-style: italic;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-weight: 600;
   color: var(--accent);
 }
 

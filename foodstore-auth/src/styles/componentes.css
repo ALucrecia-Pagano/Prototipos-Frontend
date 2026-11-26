@@ -13,7 +13,7 @@
   border-radius: var(--r-pill);
   background-color: transparent;
   color: var(--text);
-  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: var(--fs-base);
   font-weight: 600;
   line-height: 1.2;
@@ -43,9 +43,10 @@
 
 .btn__precio {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* Primario: fondo acento (brasa / mostaza en admin / brasa oscura en claro), texto tinta */
+/* Primario: fondo acento (caramelo / dorado en admin / caramelo oscuro en claro), texto tinta */
 .btn--primario {
   background-color: var(--accent);
   color: var(--on-accent);
@@ -54,13 +55,13 @@
 
 .btn--primario:hover:not(:disabled):not([aria-disabled="true"]),
 .btn--primario.btn--hover {
-  background-color: var(--c-brasa-hover);
+  background-color: var(--c-caramelo-hover);
   box-shadow: var(--sombra-1);
 }
 
 .tema-admin .btn--primario:hover:not(:disabled):not([aria-disabled="true"]),
 .tema-admin .btn--primario.btn--hover {
-  background-color: #f5c04f;
+  background-color: var(--c-dorado-hover);
 }
 
 .btn--primario:hover:not(:disabled):not([aria-disabled="true"]) .btn__flecha,
@@ -156,7 +157,7 @@
   border: 1px solid var(--c-linea);
   background-color: transparent;
   color: var(--text);
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Poppins", system-ui, sans-serif;
   font-size: var(--fs-sm);
   font-weight: 500;
   line-height: 1.25;
@@ -176,17 +177,17 @@
   color: var(--text-muted);
 }
 
-/* Chip de alérgeno: ícono decorativo + texto siempre visible + borde mostaza */
+/* Chip de alérgeno: ícono decorativo + texto siempre visible + borde dorado */
 .chip--alergeno {
-  border-color: var(--c-mostaza);
-  background-color: color-mix(in srgb, var(--c-mostaza) 9%, var(--surface));
+  border-color: var(--c-dorado);
+  background-color: color-mix(in srgb, var(--c-dorado) 9%, var(--surface));
   color: var(--text);
   font-weight: 600;
 }
 
 .chip--alergeno svg,
 .chip--alergeno .chip__icono {
-  color: var(--c-mostaza);
+  color: var(--c-dorado);
 }
 
 /* Chip de filtro: button con aria-pressed; activo = fondo contrastado + tilde ✓ */
@@ -235,7 +236,7 @@
 
 .chip--filtro[aria-pressed="true"]:not(:has(.chip__check))::before {
   content: "✓";
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -275,13 +276,13 @@
 
 .badge--en-camino,
 .badge--en_camino {
-  border-color: color-mix(in srgb, var(--c-mostaza) 65%, transparent);
-  color: var(--c-mostaza);
+  border-color: color-mix(in srgb, var(--c-dorado) 65%, transparent);
+  color: var(--c-dorado);
 }
 
 .badge--entregado {
-  border-color: color-mix(in srgb, var(--c-albahaca) 65%, transparent);
-  color: var(--c-albahaca);
+  border-color: color-mix(in srgb, var(--c-exito) 65%, transparent);
+  color: var(--c-exito);
 }
 
 .badge--cancelado {
@@ -313,7 +314,7 @@
   border-radius: var(--r-sm);
   background-color: var(--c-carbon-3);
   color: var(--text);
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Poppins", system-ui, sans-serif;
   font-size: var(--fs-base);
   line-height: 1.4;
   transition:
@@ -336,7 +337,7 @@ textarea.input {
 .campo__input::placeholder,
 .input::placeholder {
   color: var(--text-muted);
-  opacity: 0.85;
+  opacity: 1; /* con 0.85 bajaba a 4.26:1 sobre carbon-3 */
 }
 
 .campo__input:hover:not(:disabled),
@@ -411,7 +412,7 @@ dialog:not([open]) {
 }
 
 dialog::backdrop {
-  background-color: rgb(14 11 9 / 0.78);
+  background-color: rgb(11 8 6 / 0.78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -426,9 +427,9 @@ dialog::backdrop {
 }
 
 .dialogo__titulo {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-size: var(--fs-lg);
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -502,9 +503,9 @@ dialog::backdrop {
   border: none;
   border-radius: var(--r-sm);
   background: transparent;
-  color: var(--c-mostaza);
+  color: var(--accent);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
