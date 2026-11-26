@@ -9,9 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/componentes.css" />
+  <link rel="stylesheet" href="/src/styles/panel.css" />
   <title>Food Store · Plancha &amp; Horno</title>
   <script type="module" src="/src/main.ts"></script>
 </head>
@@ -26,9 +29,9 @@
       <p class="panel__text">Hamburguesas, pizzas, nachos, hot dogs y papas en Mendoza. Estamos armando la carta.</p>
       <p id="estado-sesion" class="panel__text"></p>
       <div class="panel__actions">
-        <a id="link-checkout" class="panel__button" href="src/pages/checkout/checkout.html">Tu pedido</a>
-        <a id="link-cuenta" class="panel__button" href="src/pages/auth/login/login.html">Ingresar</a>
-        <button id="logoutButton" class="panel__button" type="button" hidden>Cerrar sesión</button>
+        <a id="link-checkout" class="panel__button btn btn--primario" href="src/pages/checkout/checkout.html">Tu pedido</a>
+        <a id="link-cuenta" class="panel__button btn btn--borde" href="src/pages/auth/login/login.html">Ingresar</a>
+        <button id="logoutButton" class="panel__button btn btn--borde" type="button" hidden>Cerrar sesión</button>
       </div>
       <p class="panel__text">Demo de portfolio: local, precios y pedidos son ficticios.</p>
     </section>

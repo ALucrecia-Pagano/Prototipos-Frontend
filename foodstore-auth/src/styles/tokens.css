@@ -1,0 +1,105 @@
+/* Food Store — Tokens del sistema de diseño ("carbón y brasa") */
+
+:root {
+  /* Superficies */
+  --c-carbon:      #0e0b09;  /* fondo principal */
+  --c-carbon-2:    #17120f;  /* superficies (tarjetas, drawer) */
+  --c-carbon-3:    #221a15;  /* superficies elevadas, inputs */
+  --c-linea:       rgb(244 234 220 / 0.12);
+  --c-linea-fuerte:rgb(244 234 220 / 0.38); /* ajustado desde 0.24 para >= 3:1 en bordes de controles */
+
+  /* Texto */
+  --c-crema:       #f4eadc;  /* texto principal sobre oscuro / fondo de sección clara */
+  --c-crema-2:     #a89886;  /* texto secundario sobre oscuro (~7:1 sobre carbón) */
+  --c-tinta:       #1a120d;  /* texto sobre crema y sobre brasa */
+  --c-tinta-2:     #5c4a3c;  /* texto secundario sobre crema */
+
+  /* Acentos */
+  --c-brasa:       #e8562a;  /* CTA y acentos (≈5.4:1 sobre carbón; texto de botón = tinta, no blanco) */
+  --c-brasa-hover: #f26a3d;
+  --c-mostaza:     #f2b53a;  /* precios, foco, destacados (≈10:1 sobre carbón) */
+  --c-albahaca:    #7fbf6a;  /* éxito / entregado */
+  --c-error:       #f07c6a;
+
+  /* Semánticos */
+  --bg: var(--c-carbon);
+  --surface: var(--c-carbon-2);
+  --text: var(--c-crema);
+  --text-muted: var(--c-crema-2);
+  --accent: var(--c-brasa);
+  --on-accent: var(--c-tinta);
+  --focus: var(--c-mostaza);
+
+  /* Escala tipográfica fluida (mobile → desktop) */
+  --fs-xs:   clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --fs-sm:   clamp(0.875rem, 0.85rem + 0.15vw, 0.9375rem);
+  --fs-base: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --fs-lg:   clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --fs-xl:   clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
+  --fs-2xl:  clamp(2.5rem, 1.9rem + 3vw, 4.5rem);
+  --fs-hero: clamp(3.25rem, 2rem + 6.5vw, 8.5rem);
+
+  /* Espaciado y layout */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  --sp-10: 144px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --max: 1280px;
+
+  /* Radios */
+  --r-sm: 10px;
+  --r-md: 18px;
+  --r-lg: 28px;
+  --r-xl: 40px;
+  --r-pill: 999px;
+
+  /* Sombras y textura */
+  --sombra-1: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px rgb(0 0 0 / 0.35);
+  --sombra-2: 0 24px 64px rgb(0 0 0 / 0.5);
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 150ms;
+  --dur-2: 280ms;
+  --dur-3: 520ms;
+
+  /* Header */
+  --header-h: 64px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 72px;
+  }
+}
+
+.tema-claro { /* sección carta completa */
+  --bg: var(--c-crema);
+  --surface: #fffaf2;
+  --text: var(--c-tinta);
+  --text-muted: var(--c-tinta-2);
+  --accent: #b8401a;         /* brasa oscurecida para AA sobre crema */
+  --on-accent: #fff8f0;
+  --focus: #9a5b00;
+
+  /* Ajustes mínimos para cumplir contraste AA sobre crema y #fffaf2 */
+  --c-linea: rgb(26 18 13 / 0.14);
+  --c-linea-fuerte: rgb(26 18 13 / 0.48);
+  --c-brasa-hover: #9e3514;
+  --c-mostaza: #8f5700;
+  --c-albahaca: #2f6b22;
+  --c-error: #b83524;
+}
+
+.tema-admin {
+  --accent: var(--c-mostaza);
+}

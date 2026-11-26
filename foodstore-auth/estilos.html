@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/componentes.css" />
+  <title>Sistema de diseño (dev) | Food Store</title>
+  <style>
+    .guia {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: var(--sp-7) var(--gutter) var(--sp-9);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-8);
+    }
+
+    .guia__cabecera {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+      padding-bottom: var(--sp-6);
+      border-bottom: 1px solid var(--c-linea);
+    }
+
+    .guia__kicker {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .guia__bloque {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-5);
+    }
+
+    .guia__subtitulo {
+      font-size: var(--fs-xl);
+    }
+
+    .guia__nota {
+      color: var(--text-muted);
+      font-size: var(--fs-sm);
+      max-width: 65ch;
+    }
+
+    .guia__escala {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+      padding: var(--sp-5);
+      background-color: var(--surface);
+      border: 1px solid var(--c-linea);
+      border-radius: var(--r-md);
+    }
+
+    .guia__fila-escala {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+      padding-bottom: var(--sp-3);
+      border-bottom: 1px solid var(--c-linea);
+    }
+
+    .guia__fila-escala:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .guia__token {
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .guia__paleta {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: var(--sp-4);
+    }
+
+    .guia__muestra {
+      border: 1px solid var(--c-linea-fuerte);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background-color: var(--surface);
+    }
+
+    .guia__color {
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      padding: var(--sp-2) var(--sp-3);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+    }
+
+    .guia__meta {
+      padding: var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .guia__fila {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-3);
+    }
+
+    .guia__matriz {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--sp-4);
+    }
+
+    .guia__tarjeta {
+      padding: var(--sp-5);
+      background-color: var(--surface);
+      border: 1px solid var(--c-linea);
+      border-radius: var(--r-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+    }
+
+    .guia__form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--sp-5);
+    }
+
+    .guia__iconos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: var(--sp-3);
+    }
+
+    .guia__icono-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-2);
+      padding: var(--sp-4) var(--sp-2);
+      background-color: var(--surface);
+      border: 1px solid var(--c-linea);
+      border-radius: var(--r-sm);
+      text-align: center;
+    }
+
+    .guia__icono-item svg {
+      width: 24px;
+      height: 24px;
+      color: var(--text);
+    }
+
+    .guia__claro {
+      padding: var(--sp-7) var(--gutter);
+      border-radius: var(--r-lg);
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--c-linea);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-6);
+    }
+
+    .guia__toast-inline {
+      position: static;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="guia">
+    <header class="guia__cabecera">
+      <p class="guia__kicker">Food Store · Etapa E2 (solo desarrollo)</p>
+      <h1 style="font-size: var(--fs-2xl);">Carbón y <em>brasa</em></h1>
+      <p class="guia__nota">
+        Catálogo vivo de tokens, tipografías, botones, chips, badges de pedido, campos de formulario, diálogo modal,
+        toast e íconos SVG propios.
+      </p>
+    </header>
+
+    <!-- 1. Tipografías y escala -->
+    <section class="guia__bloque" aria-labelledby="sec-tipo">
+      <h2 id="sec-tipo" class="guia__subtitulo">1. Tipografías y <em>escala</em></h2>
+      <div class="guia__escala">
+        <div class="guia__fila-escala">
+          <span class="guia__token">--fs-hero · Fraunces Display + Italic SOFT 100</span>
+          <p style="font-family: 'Fraunces', Georgia, serif; font-size: var(--fs-hero); font-weight: 700; line-height: 1.02;">
+            La <em class="texto-acento">plancha</em>
+          </p>
+        </div>
+        <div class="guia__fila-escala">
+          <span class="guia__token">--fs-2xl · Fraunces 650</span>
+          <p style="font-family: 'Fraunces', Georgia, serif; font-size: var(--fs-2xl); font-weight: 650; line-height: 1.08;">
+            Armá tu <em class="texto-acento">burger</em>
+          </p>
+        </div>
+        <div class="guia__fila-escala">
+          <span class="guia__token">--fs-xl · Titular de sección</span>
+          <p style="font-family: 'Fraunces', Georgia, serif; font-size: var(--fs-xl); font-weight: 650;">
+            Hecho en Mendoza, recién salido del fuego
+          </p>
+        </div>
+        <div class="guia__fila-escala">
+          <span class="guia__token">--fs-lg · Subtítulo y precios destacados (.num)</span>
+          <p class="num" style="font-family: 'Fraunces', Georgia, serif; font-size: var(--fs-lg); font-weight: 650;">
+            La Clásica Smash · $ 13.900 · $ 18.100
+          </p>
+        </div>
+        <div class="guia__fila-escala">
+          <span class="guia__token">--fs-base · DM Sans cuerpo (400–700)</span>
+          <p style="font-size: var(--fs-base);">
+            Doble medallón smash en pan de papa fermentado 48 horas, cheddar fundido, pepinos encurtidos y salsa de la casa.
+          </p>
+        </div>
+        <div class="guia__fila-escala">
+          <span class="guia__token">--fs-sm · UI secundaria / chips</span>
+          <p style="font-size: var(--fs-sm); color: var(--text-muted);">
+            Envío $ 2.900 · Gratis desde $ 45.000 · Retiro sin cargo en Ciudad de Mendoza.
+          </p>
+        </div>
+        <div class="guia__fila-escala">
+          <span class="guia__token">--fs-xs · Metadatos y etiquetas</span>
+          <p style="font-size: var(--fs-xs); color: var(--text-muted);">
+            DEMO DE PORTFOLIO · DATOS Y PRECIOS FICTICIOS
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Paleta -->
+    <section class="guia__bloque" aria-labelledby="sec-paleta">
+      <h2 id="sec-paleta" class="guia__subtitulo">2. Paleta de <em>color</em></h2>
+      <div class="guia__paleta">
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-carbon); color: var(--c-crema);">Aa 16.49:1</div>
+          <div class="guia__meta"><strong>Carbón</strong><span class="guia__token">--c-carbon · #0e0b09</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-carbon-2); color: var(--c-crema);">Aa 15.62:1</div>
+          <div class="guia__meta"><strong>Carbón 2</strong><span class="guia__token">--c-carbon-2 · #17120f</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-carbon-3); color: var(--c-crema);">Aa 14.39:1</div>
+          <div class="guia__meta"><strong>Carbón 3</strong><span class="guia__token">--c-carbon-3 · #221a15</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-crema); color: var(--c-tinta);">Aa 15.53:1</div>
+          <div class="guia__meta"><strong>Crema</strong><span class="guia__token">--c-crema · #f4eadc</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-carbon); color: var(--c-crema-2);">Aa 7.01:1</div>
+          <div class="guia__meta"><strong>Crema 2</strong><span class="guia__token">--c-crema-2 · #a89886</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-crema); color: var(--c-tinta-2);">Aa 7.06:1</div>
+          <div class="guia__meta"><strong>Tinta 2</strong><span class="guia__token">--c-tinta-2 · #5c4a3c</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-brasa); color: var(--c-tinta);">Tinta 5.10:1</div>
+          <div class="guia__meta"><strong>Brasa</strong><span class="guia__token">--c-brasa · #e8562a</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-mostaza); color: var(--c-tinta);">Tinta 10.07:1</div>
+          <div class="guia__meta"><strong>Mostaza</strong><span class="guia__token">--c-mostaza · #f2b53a</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-carbon-2); color: var(--c-albahaca);">Aa 8.46:1</div>
+          <div class="guia__meta"><strong>Albahaca</strong><span class="guia__token">--c-albahaca · #7fbf6a</span></div>
+        </article>
+        <article class="guia__muestra">
+          <div class="guia__color" style="background: var(--c-carbon-2); color: var(--c-error);">Aa 6.90:1</div>
+          <div class="guia__meta"><strong>Error</strong><span class="guia__token">--c-error · #f07c6a</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Botones en todos sus estados -->
+    <section class="guia__bloque" aria-labelledby="sec-botones">
+      <h2 id="sec-botones" class="guia__subtitulo">3. Botones y <em>estados</em></h2>
+      <div class="guia__matriz">
+        <div class="guia__tarjeta">
+          <strong>Primario (.btn--primario)</strong>
+          <div class="guia__fila">
+            <button type="button" class="btn btn--primario">
+              <span>Ver y pedir</span>
+              <span class="btn__flecha" data-icono="flecha-derecha"></span>
+            </button>
+            <button type="button" class="btn btn--primario btn--hover">
+              <span>Hover forzado</span>
+              <span class="btn__flecha" data-icono="flecha-derecha"></span>
+            </button>
+            <button type="button" class="btn btn--primario btn--foco">Foco visible</button>
+            <button type="button" class="btn btn--primario" disabled aria-disabled="true">Deshabilitado</button>
+          </div>
+          <div class="guia__fila">
+            <button type="button" class="btn btn--primario">
+              <span>Agregar al pedido</span>
+              <span class="btn__sep" aria-hidden="true">·</span>
+              <span class="btn__precio num">$ 14.900</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="guia__tarjeta">
+          <strong>Secundario (.btn--borde)</strong>
+          <div class="guia__fila">
+            <button type="button" class="btn btn--borde">Personalizarla</button>
+            <button type="button" class="btn btn--borde btn--hover">Hover forzado</button>
+            <button type="button" class="btn btn--borde btn--foco">Foco visible</button>
+            <button type="button" class="btn btn--borde" disabled aria-disabled="true">Deshabilitado</button>
+          </div>
+        </div>
+
+        <div class="guia__tarjeta">
+          <strong>Fantasma (.btn--texto) e Ícono (.btn--icono)</strong>
+          <div class="guia__fila">
+            <button type="button" class="btn btn--texto">Saltar a la carta</button>
+            <button type="button" class="btn btn--texto btn--hover">Hover forzado</button>
+            <button type="button" class="btn btn--texto btn--foco">Foco visible</button>
+            <button type="button" class="btn btn--texto" disabled aria-disabled="true">Deshabilitado</button>
+          </div>
+          <div class="guia__fila">
+            <button type="button" class="btn btn--icono" aria-label="Agregar unidad" data-icono="mas"></button>
+            <button type="button" class="btn btn--icono btn--hover" aria-label="Carrito (hover)" data-icono="carrito"></button>
+            <button type="button" class="btn btn--icono btn--foco" aria-label="Cerrar (foco)" data-icono="cerrar"></button>
+            <button type="button" class="btn btn--icono" aria-label="Restar unidad (deshabilitado)" disabled aria-disabled="true" data-icono="menos"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Chips y Badges -->
+    <section class="guia__bloque" aria-labelledby="sec-chips">
+      <h2 id="sec-chips" class="guia__subtitulo">4. Chips y <em>badges</em></h2>
+      <div class="guia__matriz">
+        <div class="guia__tarjeta">
+          <strong>Chips de ingrediente (informativos)</strong>
+          <div class="guia__fila">
+            <span class="chip chip--ingrediente">Medallón smash 90 g</span>
+            <span class="chip chip--ingrediente">Cheddar doble</span>
+            <span class="chip chip--ingrediente">Pan de papa</span>
+          </div>
+        </div>
+
+        <div class="guia__tarjeta">
+          <strong>Chips de alérgeno (ícono + texto + borde mostaza)</strong>
+          <div class="guia__fila">
+            <span class="chip chip--alergeno"><span class="chip__icono" data-icono="gluten"></span>Gluten</span>
+            <span class="chip chip--alergeno"><span class="chip__icono" data-icono="lacteos"></span>Lácteos</span>
+            <span class="chip chip--alergeno"><span class="chip__icono" data-icono="huevo"></span>Huevo</span>
+          </div>
+        </div>
+
+        <div class="guia__tarjeta">
+          <strong>Chips de filtro (aria-pressed + tilde ✓)</strong>
+          <div class="guia__fila" role="group" aria-label="Filtrar categoría de prueba">
+            <button type="button" class="chip chip--filtro" aria-pressed="true">Todo</button>
+            <button type="button" class="chip chip--filtro" aria-pressed="false">Hamburguesas</button>
+            <button type="button" class="chip chip--filtro" aria-pressed="false">Pizzas</button>
+            <button type="button" class="chip chip--filtro" aria-pressed="false">Hot dogs</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="guia__tarjeta">
+        <strong>Badges de los 5 estados del pedido (ícono + texto + color)</strong>
+        <div class="guia__fila">
+          <span class="badge badge--recibido"><span class="badge__icono" data-icono="recibido"></span>Recibido</span>
+          <span class="badge badge--en-plancha"><span class="badge__icono" data-icono="plancha"></span>En la plancha</span>
+          <span class="badge badge--en-camino"><span class="badge__icono" data-icono="moto"></span>En camino</span>
+          <span class="badge badge--entregado"><span class="badge__icono" data-icono="entregado"></span>Entregado</span>
+          <span class="badge badge--cancelado"><span class="badge__icono" data-icono="cancelado"></span>Cancelado</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Inputs con y sin error -->
+    <section class="guia__bloque" aria-labelledby="sec-inputs">
+      <h2 id="sec-inputs" class="guia__subtitulo">5. Campos de <em>formulario</em></h2>
+      <div class="guia__form-grid">
+        <div class="campo">
+          <label class="campo__label" for="demo-direccion">Dirección de entrega</label>
+          <input class="campo__input" id="demo-direccion" type="text" placeholder="Ej. Pasaje Los Olivos 1450" value="Av. San Martín 840" />
+          <p class="campo__ayuda">Ciudad, Godoy Cruz, Guaymallén o Las Heras.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__label" for="demo-telefono">Teléfono de contacto</label>
+          <input
+            class="campo__input campo__input--error"
+            id="demo-telefono"
+            type="tel"
+            value="123"
+            aria-invalid="true"
+            aria-describedby="demo-telefono-error" />
+          <p id="demo-telefono-error" class="campo__error">
+            <span data-icono="cancelado"></span>
+            <span>Ingresá un teléfono válido de al menos 8 dígitos.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Diálogo y Toast -->
+    <section class="guia__bloque" aria-labelledby="sec-dialogo">
+      <h2 id="sec-dialogo" class="guia__subtitulo">6. Diálogo modal y <em>toast</em></h2>
+      <div class="guia__fila">
+        <button id="abrir-dialogo" type="button" class="btn btn--primario">Abrir diálogo de ejemplo</button>
+      </div>
+
+      <div class="toast guia__toast-inline" role="status" aria-live="polite">
+        <div class="toast__cuerpo">
+          <span data-icono="check"></span>
+          <span>Quitaste Fugazzeta rellena del pedido.</span>
+        </div>
+        <button type="button" class="toast__accion">Deshacer</button>
+      </div>
+
+      <dialog id="dialogo-demo" class="dialogo" aria-labelledby="dialogo-demo-titulo">
+        <div class="dialogo__cabecera">
+          <h3 id="dialogo-demo-titulo" class="dialogo__titulo">Quitar producto</h3>
+          <button id="cerrar-dialogo-icono" type="button" class="btn btn--icono" aria-label="Cerrar diálogo" data-icono="cerrar"></button>
+        </div>
+        <div class="dialogo__cuerpo">
+          <p>¿Querés quitar <strong>La Clásica Smash (Doble)</strong> de tu pedido ficticio?</p>
+        </div>
+        <div class="dialogo__pie">
+          <button id="cerrar-dialogo-sec" type="button" class="btn btn--borde">Cancelar</button>
+          <button id="cerrar-dialogo-pri" type="button" class="btn btn--primario">Sí, quitar</button>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- 7. Sección .tema-claro (sobre crema) -->
+    <section class="tema-claro guia__claro" aria-labelledby="sec-claro">
+      <div>
+        <p class="guia__kicker">Sección editorial clara (.tema-claro)</p>
+        <h2 id="sec-claro" class="guia__subtitulo">7. Componentes sobre <em>crema</em></h2>
+        <p class="guia__nota">Verificación visual y de contraste AA para la sección de la carta completa.</p>
+      </div>
+
+      <div class="guia__fila">
+        <button type="button" class="btn btn--primario">
+          <span>Agregar al pedido</span>
+          <span class="btn__sep" aria-hidden="true">·</span>
+          <span class="btn__precio num">$ 15.500</span>
+        </button>
+        <button type="button" class="btn btn--borde">Ver ingredientes</button>
+        <button type="button" class="btn btn--texto">Limpiar filtros</button>
+        <button type="button" class="btn btn--icono" aria-label="Sumar Muzza de la casa" data-icono="mas"></button>
+        <button type="button" class="btn btn--primario" disabled aria-disabled="true">Sin stock</button>
+      </div>
+
+      <div class="guia__fila" role="group" aria-label="Filtros sobre tema claro">
+        <button type="button" class="chip chip--filtro" aria-pressed="true">Todo</button>
+        <button type="button" class="chip chip--filtro" aria-pressed="false">Hamburguesas</button>
+        <button type="button" class="chip chip--filtro" aria-pressed="false">Papas</button>
+        <span class="chip chip--ingrediente">Provoleta grillada</span>
+        <span class="chip chip--alergeno"><span class="chip__icono" data-icono="lacteos"></span>Lácteos</span>
+      </div>
+
+      <div class="guia__fila">
+        <span class="badge badge--recibido"><span class="badge__icono" data-icono="recibido"></span>Recibido</span>
+        <span class="badge badge--en-plancha"><span class="badge__icono" data-icono="plancha"></span>En la plancha</span>
+        <span class="badge badge--en-camino"><span class="badge__icono" data-icono="moto"></span>En camino</span>
+        <span class="badge badge--entregado"><span class="badge__icono" data-icono="entregado"></span>Entregado</span>
+        <span class="badge badge--cancelado"><span class="badge__icono" data-icono="cancelado"></span>Cancelado</span>
+      </div>
+
+      <div class="guia__form-grid">
+        <div class="campo">
+          <label class="campo__label" for="claro-nota">Aclaración para la cocina</label>
+          <input class="campo__input" id="claro-nota" type="text" placeholder="Ej. Sin pepinos, bien cocida" />
+        </div>
+        <div class="campo">
+          <label class="campo__label" for="claro-error">Código postal</label>
+          <input
+            class="campo__input campo__input--error"
+            id="claro-error"
+            type="text"
+            value="9999"
+            aria-invalid="true"
+            aria-describedby="claro-error-msg" />
+          <p id="claro-error-msg" class="campo__error">
+            <span data-icono="cancelado"></span>
+            <span>Fuera del radio ficticio de entrega en Mendoza.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="toast guia__toast-inline" role="status">
+        <div class="toast__cuerpo">
+          <span data-icono="carrito"></span>
+          <span>Agregaste Papas rústicas con romero.</span>
+        </div>
+        <button type="button" class="toast__accion">Ver pedido</button>
+      </div>
+    </section>
+
+    <!-- 8. Grilla de íconos SVG desde src/ui/iconos.ts -->
+    <section class="guia__bloque" aria-labelledby="sec-iconos">
+      <h2 id="sec-iconos" class="guia__subtitulo">8. Set propio de <em>íconos</em> SVG</h2>
+      <div id="grilla-iconos" class="guia__iconos"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { ICONOS, icono } from "/src/ui/iconos.ts";
+
+    document.querySelectorAll("[data-icono]").forEach((nodo) => {
+      const nombre = nodo.getAttribute("data-icono");
+      if (nombre && nombre in ICONOS) {
+        nodo.innerHTML = icono(nombre);
+      }
+    });
+
+    const grilla = document.querySelector("#grilla-iconos");
+    if (grilla) {
+      for (const nombre of Object.keys(ICONOS)) {
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "guia__icono-item";
+        tarjeta.innerHTML = `${icono(nombre)}<span class="guia__token">${nombre}</span>`;
+        grilla.appendChild(tarjeta);
+      }
+    }
+
+    document.querySelectorAll(".chip--filtro").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        const grupo = boton.parentElement;
+        if (!grupo) return;
+        grupo.querySelectorAll(".chip--filtro").forEach((hermano) => {
+          hermano.setAttribute("aria-pressed", String(hermano === boton));
+        });
+      });
+    });
+
+    const dialogo = document.querySelector("#dialogo-demo");
+    const botonAbrir = document.querySelector("#abrir-dialogo");
+    const botonesCerrar = document.querySelectorAll(
+      "#cerrar-dialogo-icono, #cerrar-dialogo-sec, #cerrar-dialogo-pri"
+    );
+
+    botonAbrir?.addEventListener("click", () => {
+      if (dialogo instanceof HTMLDialogElement) {
+        dialogo.showModal();
+      }
+    });
+
+    botonesCerrar.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (dialogo instanceof HTMLDialogElement) {
+          dialogo.close();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,146 @@
+/* Food Store — Tarjetas centradas para paneles y placeholders (landing E1, checkout, seguimiento, homes) */
+
+.panel {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--sp-6) var(--gutter);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(
+      ellipse 65% 45% at 50% 0%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 72%
+    );
+  background-repeat: no-repeat;
+}
+
+.panel__card {
+  width: 100%;
+  max-width: 480px;
+  padding: var(--sp-6) var(--sp-5);
+  background-color: var(--surface);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sombra-2);
+  text-align: center;
+}
+
+.panel__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 6px var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: var(--r-pill);
+  background-color: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel__brand {
+  margin-top: var(--sp-4);
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.panel__title {
+  margin-top: var(--sp-2);
+  font-family: "Fraunces", Georgia, serif;
+  font-size: var(--fs-xl);
+  color: var(--text);
+}
+
+.panel__text {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+}
+
+.panel__text:empty {
+  display: none;
+}
+
+.panel__email {
+  color: var(--text);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+}
+
+.panel__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-6);
+  min-height: 48px;
+  padding: 0 var(--sp-5);
+  border: 1px solid var(--c-linea-fuerte);
+  border-radius: var(--r-pill);
+  background-color: transparent;
+  color: var(--text);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+
+.panel__actions .panel__button {
+  margin-top: 0;
+}
+
+.panel__button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.panel__button.btn--primario {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.panel__button.btn--primario:hover:not(:disabled) {
+  background-color: var(--c-brasa-hover);
+  border-color: transparent;
+  box-shadow: var(--sombra-1);
+}
+
+.tema-admin .panel__button.btn--primario:hover:not(:disabled) {
+  background-color: #f5c04f;
+}
+
+.panel__button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (min-width: 768px) {
+  .panel__card {
+    padding: var(--sp-7) var(--sp-6);
+  }
+}

@@ -7,9 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/src/style.css">
+    <link rel="stylesheet" href="/src/styles/tokens.css">
+    <link rel="stylesheet" href="/src/styles/base.css">
+    <link rel="stylesheet" href="/src/styles/componentes.css">
+    <link rel="stylesheet" href="/src/styles/panel.css">
     <title>Seguimiento del pedido | Food Store</title>
     <script type="module" src="/src/main.ts"></script>
     <style>body { visibility: hidden; }</style>
@@ -24,8 +27,8 @@
             <h1 class="panel__title">Seguimiento</h1>
             <p id="numero-pedido" class="panel__text">No se indicó ningún pedido.</p>
             <div class="panel__actions">
-                <a id="link-mis-pedidos" class="panel__button" href="../home/home.html">Mis pedidos</a>
-                <a id="link-landing" class="panel__button" href="../../../../index.html">Volver al inicio</a>
+                <a id="link-mis-pedidos" class="panel__button btn btn--primario" href="../home/home.html">Mis pedidos</a>
+                <a id="link-landing" class="panel__button btn btn--borde" href="../../../../index.html">Volver al inicio</a>
             </div>
         </section>
     </main>

@@ -7,9 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/src/style.css">
+    <link rel="stylesheet" href="/src/styles/tokens.css">
+    <link rel="stylesheet" href="/src/styles/base.css">
+    <link rel="stylesheet" href="/src/styles/componentes.css">
+    <link rel="stylesheet" href="/src/styles/auth.css">
     <title>Ingresar | Food Store</title>
     <script type="module" src="/src/main.ts"></script>
 </head>
@@ -38,14 +41,14 @@
                         autocomplete="current-password">
                 </div>
                 <p id="mensaje" class="auth__message" aria-live="polite"></p>
-                <button type="submit" class="auth__button">Ingresar</button>
+                <button type="submit" class="auth__button btn btn--primario">Ingresar</button>
             </form>
             <section class="auth__demo" aria-labelledby="titulo-demo">
                 <h2 id="titulo-demo" class="auth__demo-title">Probá la demo</h2>
                 <p class="auth__demo-text">Cuentas ficticias: <span class="auth__demo-cred">cliente@foodstore.demo / cliente123</span> y <span class="auth__demo-cred">admin@foodstore.com / admin123</span>.</p>
                 <div class="auth__demo-actions">
-                    <button type="button" class="auth__demo-button" data-cuenta-demo="cliente">Entrar como cliente demo</button>
-                    <button type="button" class="auth__demo-button" data-cuenta-demo="admin">Entrar como admin demo</button>
+                    <button type="button" class="auth__demo-button btn btn--borde" data-cuenta-demo="cliente">Entrar como cliente demo</button>
+                    <button type="button" class="auth__demo-button btn btn--borde" data-cuenta-demo="admin">Entrar como admin demo</button>
                 </div>
             </section>
             <p class="auth__footer">¿No tenés cuenta? <a id="link-registro" class="auth__link" href="../registro/registro.html">Registrate</a>
