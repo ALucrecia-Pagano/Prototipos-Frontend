@@ -1,6 +1,8 @@
 import { urlIngrediente } from "../../assets/imagenes";
-import { buscarProducto, CATALOGO, CATEGORIAS, destacados, productosDeCategoria } from "../../data/catalogo";
+import { buscarProducto, CATALOGO, CATEGORIAS, destacados } from "../../data/catalogo";
+import { TARJETAS_CATEGORIAS } from "../../data/apiladas";
 import { LOCAL } from "../../data/local";
+import { armarTarjetasCategorias, textoOpciones } from "../../domain/categoriasApiladas";
 import { formatearARS, precioUnitario } from "../../domain/dinero";
 import { textoBienvenida } from "../../domain/sesion";
 import { tomarAvisoCarrito } from "../../store/avisoPendiente";
@@ -199,40 +201,28 @@ const montarArmado = (): void => {
     </div>`;
 };
 
-// --- 3.5 Categorías (versión estática: tarjetas una debajo de otra) ---
-
-const INSIGNIA: Partial<Record<CategoriaId, string>> = {
-  combos: "combo-familiar",
-  hamburguesas: "smash-clasica",
-  pizzas: "especial-casa",
-  "para-compartir": "nachos-cargados",
-  dips: "provoleta",
-  "hot-dogs": "hotdog-clasico",
-  papas: "papas-clasicas",
-};
+// --- 3.5 Categorías en tarjetas apiladas ---
+// Cantidad y "desde $ X" se calculan del catálogo (domain/categoriasApiladas).
+// El apilado (sticky) es CSS; motion/apiladas.ts suma escala, brillo y parallax.
 
 const montarCategorias = (): void => {
   const lista = $<HTMLOListElement>("#categorias-lista");
   if (!lista) return;
-  const cats = CATEGORIAS.filter((c) => INSIGNIA[c.id] !== undefined);
-  lista.innerHTML = cats
-    .map((c, i) => {
-      const productos = productosDeCategoria(c.id);
-      const minimo = Math.min(
-        ...productos.map((p) => precioUnitario(p, p.tamanios[0].id, []) ?? p.precioBase)
-      );
-      const insignia = buscarProducto(INSIGNIA[c.id] ?? "");
+  const tarjetas = armarTarjetasCategorias(TARJETAS_CATEGORIAS, CATEGORIAS, CATALOGO);
+  lista.innerHTML = tarjetas
+    .map((t, i) => {
+      const c = t.categoria;
       return `
-      <li class="apilada apilada--${c.id}">
-        <article class="apilada__cuerpo">
+      <li class="apilada apilada--${t.tono}" style="--i: ${i}">
+        <article class="apilada__cuerpo" aria-labelledby="apilada-${c.id}">
           <div class="apilada__texto">
-            <p class="apilada__numero num" aria-hidden="true">${dosDigitos(i + 1)}/${dosDigitos(cats.length)}</p>
-            <h3 class="apilada__nombre">${textoConAcento(c.nombre, c.acento, "apilada__acento")}</h3>
-            <p class="apilada__frase">${escapar(c.frase)}</p>
-            <p class="apilada__opciones num">${productos.length} opciones desde ${formatearARS(minimo)}</p>
-            <button type="button" class="btn btn--borde" data-ver-categoria="${c.id}">Ver en la carta${icono("flecha-derecha", "btn__flecha")}</button>
+            <p class="apilada__numero num" aria-hidden="true">${t.numero}</p>
+            <h3 id="apilada-${c.id}" class="apilada__nombre">${textoConAcento(c.nombre, c.acento, "apilada__acento")}</h3>
+            <p class="apilada__frase">${escapar(t.frase)}</p>
+            <p class="apilada__opciones num">${escapar(textoOpciones(t.cantidad, t.desde))}</p>
+            <button type="button" class="btn btn--borde apilada__cta" data-ver-categoria="${c.id}" aria-controls="carta-grilla">Ver en la carta<span class="visually-hidden">: ${escapar(c.nombre)}</span>${icono("flecha-derecha", "btn__flecha")}</button>
           </div>
-          ${insignia ? `<div class="apilada__media">${imagenProducto(insignia, { clase: "apilada__foto", ancho: 800, alto: 800 })}</div>` : ""}
+          <div class="apilada__media"><div class="apilada__marco">${imagenProducto(t.insignia, { clase: "apilada__foto", ancho: 800, alto: 800 })}</div></div>
         </article>
       </li>`;
     })
@@ -426,11 +416,18 @@ let movimientoCargado = false;
 const cargarMovimiento = async (): Promise<void> => {
   if (movimientoCargado) return;
   movimientoCargado = true;
-  const [{ montarRuedaAnimada }, { montarParallaxArmado }] = await Promise.all([
-    import("../../motion/rueda"),
-    import("../../motion/armado"),
-  ]);
+  const [{ montarRuedaAnimada }, { montarParallaxArmado }, { montarCinta }, { montarPlancha }, { montarApiladas }] =
+    await Promise.all([
+      import("../../motion/rueda"),
+      import("../../motion/armado"),
+      import("../../motion/cinta"),
+      import("../../motion/contadores"),
+      import("../../motion/apiladas"),
+    ]);
   montarParallaxArmado();
+  montarCinta();
+  montarPlancha();
+  montarApiladas();
   if (!carruselRueda) return;
   const rueda = montarRuedaAnimada({
     alCambiarPaso: (paso) => carruselRueda.marcar(paso),
