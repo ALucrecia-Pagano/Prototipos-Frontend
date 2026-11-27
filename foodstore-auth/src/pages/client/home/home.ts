@@ -8,7 +8,7 @@ import { carrito, pedidos, sesion } from "../../../store/instancias";
 import type { EstadoPedido, LineaPedido, ModoEntrega, Pedido } from "../../../types/Pedido";
 import { montarDrawerCarrito } from "../../../ui/drawerCarrito";
 import { montarHeader } from "../../../ui/header";
-import { icono, type NombreIcono } from "../../../ui/iconos";
+import { badgeEstado } from "../../../ui/badgeEstado";
 import { escapar, imagenProducto } from "../../../ui/tarjetaProducto";
 import { anunciar, avisar } from "../../../ui/toast";
 import { getSession } from "../../../utils/localStorage";
@@ -40,22 +40,8 @@ montarDrawerCarrito();
 
 // — Pintado —
 
-const ICONO_ESTADO: Readonly<Record<EstadoPedido, NombreIcono>> = {
-  recibido: "recibido",
-  en_plancha: "plancha",
-  en_camino: "moto",
-  entregado: "entregado",
-  cancelado: "cancelado",
-};
-
-const iconoEstado = (estado: EstadoPedido, modo: ModoEntrega): NombreIcono =>
-  estado === "en_camino" && modo !== "delivery" ? "check" : ICONO_ESTADO[estado];
-
 const badgeHtml = (v: VistaPedido, modo: ModoEntrega): string =>
-  `<span class="badge badge--${v.estado} mp-pedido__estado" data-estado="${v.estado}">${icono(
-    iconoEstado(v.estado, modo),
-    "badge__icono"
-  )}<span class="visually-hidden">Estado: </span>${escapar(v.etiqueta)}</span>`;
+  badgeEstado(v.estado, modo, "mp-pedido__estado");
 
 const fotoLinea = (linea: LineaPedido): string => {
   const producto = CATALOGO.find((p) => p.id === linea.productoId);

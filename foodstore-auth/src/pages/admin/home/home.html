@@ -12,22 +12,125 @@
     <link rel="stylesheet" href="/src/styles/tokens.css">
     <link rel="stylesheet" href="/src/styles/base.css">
     <link rel="stylesheet" href="/src/styles/componentes.css">
+    <link rel="stylesheet" href="/src/styles/landing.css">
     <link rel="stylesheet" href="/src/styles/panel.css">
-    <title>Panel de administración | Food Store</title>
+    <title>Panel de pedidos | Food Store</title>
     <script type="module" src="/src/main.ts"></script>
     <style>body { visibility: hidden; }</style>
 </head>
 
-<body class="tema-admin">
-    <main class="panel">
-        <section class="panel__card">
-            <span class="panel__badge">Administrador</span>
-            <p class="panel__brand">Food Store</p>
-            <h1 class="panel__title">Panel de administración</h1>
-            <p class="panel__text">Ingresaste como <span id="userEmail" class="panel__email"></span></p>
-            <button id="logoutButton" class="panel__button btn btn--borde">Cerrar sesión</button>
+<body class="adm-pagina">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="header adm-header">
+        <div class="header__barra">
+            <a class="header__logo" data-ruta="landing" href="../../../../index.html">Food <em>Store</em></a>
+            <span class="adm-header__rol">Admin</span>
+            <div class="adm-header__acciones">
+                <span class="adm-header__usuario" id="adm-usuario"></span>
+                <a class="btn btn--texto adm-header__carta" data-ruta="carta" href="../../../../index.html#carta"><span aria-hidden="true">←</span> Ver la carta</a>
+                <button type="button" class="btn btn--borde adm-header__salir" id="adm-salir">Cerrar sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="contenido" class="adm contenedor">
+        <div class="adm__encabezado">
+            <div class="adm__intro">
+                <p class="eyebrow">Panel de administración</p>
+                <h1 class="adm__titulo">Pedidos <em>en vivo</em></h1>
+                <p class="adm__bajada">Los pedidos nuevos aparecen solos. Cada cambio de estado lo ve el cliente al instante.</p>
+            </div>
+            <div class="adm__demo" role="group" aria-labelledby="adm-demo-titulo">
+                <p class="adm__demo-titulo" id="adm-demo-titulo">Herramientas de demo</p>
+                <div class="adm__demo-botones">
+                    <button type="button" class="btn btn--borde" id="adm-cargar">Cargar pedidos de ejemplo</button>
+                    <button type="button" class="btn btn--texto adm__vaciar" id="adm-vaciar">Vaciar pedidos</button>
+                </div>
+            </div>
+        </div>
+
+        <section class="adm-kpis" aria-labelledby="adm-kpis-titulo">
+            <h2 class="visually-hidden" id="adm-kpis-titulo">Resumen de hoy</h2>
+            <dl class="adm-kpis__lista">
+                <div class="adm-kpi">
+                    <dt class="adm-kpi__nombre">Pedidos de hoy</dt>
+                    <dd class="adm-kpi__valor num" data-kpi="hoy">0</dd>
+                </div>
+                <div class="adm-kpi">
+                    <dt class="adm-kpi__nombre">En curso</dt>
+                    <dd class="adm-kpi__valor num" data-kpi="enCurso">0</dd>
+                </div>
+                <div class="adm-kpi">
+                    <dt class="adm-kpi__nombre">Entregados</dt>
+                    <dd class="adm-kpi__valor num" data-kpi="entregados">0</dd>
+                </div>
+                <div class="adm-kpi">
+                    <dt class="adm-kpi__nombre">Cancelados</dt>
+                    <dd class="adm-kpi__valor num" data-kpi="cancelados">0</dd>
+                </div>
+                <div class="adm-kpi adm-kpi--dinero">
+                    <dt class="adm-kpi__nombre">Facturación del día <span class="adm-kpi__aclaracion">sin cancelados</span></dt>
+                    <dd class="adm-kpi__valor num" data-kpi="facturacion">$ 0</dd>
+                </div>
+            </dl>
         </section>
+
+        <div class="adm__cuerpo">
+            <section class="adm-pedidos" aria-labelledby="adm-pedidos-titulo">
+                <h2 class="adm__subtitulo" id="adm-pedidos-titulo">Pedidos</h2>
+
+                <div class="adm-filtros">
+                    <div class="adm-filtros__grupo" role="group" aria-labelledby="adm-filtro-estado">
+                        <p class="adm-filtros__titulo" id="adm-filtro-estado">Estado</p>
+                        <div class="adm-filtros__chips" data-filtros="estado"></div>
+                    </div>
+                    <div class="adm-filtros__grupo" role="group" aria-labelledby="adm-filtro-modo">
+                        <p class="adm-filtros__titulo" id="adm-filtro-modo">Modo</p>
+                        <div class="adm-filtros__chips" data-filtros="modo"></div>
+                    </div>
+                </div>
+
+                <p class="adm-pedidos__resultado" id="adm-resultado"></p>
+                <div id="adm-lista"></div>
+
+                <div class="vacio adm-pedidos__vacio" id="adm-vacio" hidden>
+                    <span class="vacio__icono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 15h18M5 15V9.5A2.5 2.5 0 0 1 7.5 7h9A2.5 2.5 0 0 1 19 9.5V15M8 19h8"/></svg>
+                    </span>
+                    <h3 class="vacio__titulo" id="adm-vacio-titulo"></h3>
+                    <p class="vacio__texto" id="adm-vacio-texto"></p>
+                    <button type="button" class="btn btn--borde" id="adm-vacio-accion"></button>
+                </div>
+            </section>
+
+            <!-- E11+: el cliente va a poder llamar al mozo y pedir la cuenta desde la mesa. -->
+            <aside class="adm-llamados" aria-labelledby="adm-llamados-titulo">
+                <h2 class="adm__subtitulo" id="adm-llamados-titulo">Llamados de mesa</h2>
+                <ul class="adm-llamados__lista" id="adm-llamados-lista" hidden></ul>
+                <div class="adm-llamados__vacio" id="adm-llamados-vacio">
+                    <p class="adm-llamados__vacio-titulo">Sin llamados</p>
+                    <p class="adm-llamados__vacio-texto">Cuando una mesa llame al mozo o pida la cuenta, va a aparecer acá.</p>
+                </div>
+            </aside>
+        </div>
     </main>
+
+    <dialog class="dialogo adm-confirmar" id="adm-confirmar" aria-labelledby="adm-confirmar-titulo" aria-describedby="adm-confirmar-texto">
+        <form method="dialog">
+            <div class="dialogo__cabecera">
+                <h2 class="dialogo__titulo" id="adm-confirmar-titulo"></h2>
+            </div>
+            <div class="dialogo__cuerpo">
+                <p id="adm-confirmar-texto"></p>
+            </div>
+            <div class="dialogo__pie">
+                <button type="submit" class="btn btn--borde" value="volver" autofocus>Volver</button>
+                <button type="submit" class="btn btn--peligro" value="confirmar" id="adm-confirmar-si"></button>
+            </div>
+        </form>
+    </dialog>
+
     <script type="module" src="./home.ts"></script>
 </body>
 

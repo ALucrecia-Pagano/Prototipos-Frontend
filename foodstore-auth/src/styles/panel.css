@@ -139,3 +139,667 @@
     padding: var(--sp-7) var(--sp-6);
   }
 }
+
+/* ======================================================================
+   Panel admin de pedidos (E10). Mobile primero: tarjetas en una columna;
+   desde 1024 px, tabla; desde 1280 px, "Llamados de mesa" al costado.
+   Paleta caramelo y negro; la brasa queda solo para la acción principal.
+   ====================================================================== */
+
+.adm-pagina [hidden] {
+  display: none !important;
+}
+
+/* — Header — */
+
+/* El header del panel no es fijo: así puede pasar a dos filas en 390 px sin
+   cortar "Cerrar sesión". */
+.adm-header {
+  position: sticky;
+  top: 0;
+  height: auto;
+}
+
+.adm-header .header__barra {
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  min-height: var(--header-h);
+  padding-block: var(--sp-2);
+}
+
+.adm-header__rol {
+  padding: 4px var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: var(--r-pill);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.adm-header__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+.adm-header__usuario {
+  display: none;
+  max-width: 24ch;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-header__carta,
+.adm-header__salir {
+  min-height: 44px;
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .adm-header__usuario {
+    display: inline;
+  }
+
+  .adm-header__acciones {
+    gap: var(--sp-2);
+  }
+
+  .adm-header__carta,
+  .adm-header__salir {
+    padding-inline: var(--sp-4);
+  }
+}
+
+/* — Encabezado — */
+
+.adm {
+  padding-top: var(--sp-5);
+  padding-bottom: var(--sp-9);
+}
+
+.adm__encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-6);
+}
+
+.adm__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.adm__titulo {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.adm__titulo em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.adm__bajada {
+  max-width: 56ch;
+  color: var(--text-muted);
+}
+
+.adm__demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px dashed var(--c-linea-fuerte);
+  border-radius: var(--r-md);
+}
+
+.adm__demo-titulo {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.adm__demo-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.adm__vaciar {
+  color: var(--c-error);
+}
+
+@media (min-width: 1024px) {
+  .adm__encabezado {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.adm__subtitulo {
+  margin-bottom: var(--sp-4);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+/* — KPIs — */
+
+.adm-kpis {
+  margin-bottom: var(--sp-6);
+}
+
+.adm-kpis__lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.adm-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-md);
+  background-color: var(--surface);
+}
+
+.adm-kpi__nombre {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.adm-kpi__aclaracion {
+  display: block;
+  font-size: var(--fs-xs);
+}
+
+.adm-kpi__valor {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.adm-kpi--dinero {
+  grid-column: 1 / -1;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.adm-kpi--dinero .adm-kpi__valor {
+  color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .adm-kpis__lista {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.4fr);
+  }
+
+  .adm-kpi--dinero {
+    grid-column: auto;
+  }
+}
+
+/* — Cuerpo: pedidos + llamados — */
+
+.adm__cuerpo {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+@media (min-width: 1280px) {
+  .adm__cuerpo {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: start;
+  }
+}
+
+/* — Filtros — */
+
+.adm-filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+
+.adm-filtros__titulo {
+  margin-bottom: var(--sp-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.adm-filtros__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.adm-chip__n {
+  min-width: 1.6em;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.adm-pedidos__resultado {
+  margin-bottom: var(--sp-3);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.adm-pedidos__resultado:empty {
+  display: none;
+}
+
+.adm-pedidos__vacio {
+  padding: var(--sp-7) var(--sp-4);
+  border: 1px dashed var(--c-linea-fuerte);
+  border-radius: var(--r-lg);
+}
+
+/* — Piezas compartidas — */
+
+.adm-nuevo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-pill);
+  background-color: var(--cta);
+  color: var(--on-cta);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.adm-desplegar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  margin-left: calc(-1 * var(--sp-2));
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-desplegar:hover {
+  color: var(--c-caramelo-hover);
+}
+
+.adm-chevron {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+
+.adm-desplegar[aria-expanded="true"] .adm-chevron {
+  transform: rotate(180deg);
+}
+
+.adm-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.adm-accion {
+  min-height: 44px;
+  padding-inline: var(--sp-4);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.adm-cancelar {
+  color: var(--c-error);
+}
+
+.adm-cancelar:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--c-error) 12%, transparent);
+  color: var(--c-error);
+}
+
+.adm-sin-acciones {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Botón destructivo del diálogo: borde y texto de error, sin brasa. */
+.btn--peligro {
+  border-color: var(--c-error);
+  color: var(--c-error);
+}
+
+.btn--peligro:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--c-error) 14%, transparent);
+}
+
+/* — Detalle desplegado — */
+
+.adm-detalle__contenido {
+  display: grid;
+  gap: var(--sp-5);
+  padding: var(--sp-4) 0;
+}
+
+.adm-detalle__titulo {
+  margin-bottom: var(--sp-2);
+  color: var(--text-muted);
+  font-family: "Poppins", system-ui, sans-serif;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.adm-lineas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-linea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--sp-3);
+  align-items: baseline;
+}
+
+.adm-linea__cantidad {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.adm-linea__info {
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-linea__nombre {
+  font-weight: 600;
+}
+
+.adm-linea__detalle,
+.adm-dato__extra {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.adm-dato__extra {
+  display: block;
+  word-break: break-word;
+}
+
+.adm-linea__nota {
+  font-style: italic;
+}
+
+.adm-totales {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: var(--sp-3) 0 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--c-linea);
+  font-size: var(--fs-sm);
+}
+
+.adm-totales div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.adm-totales dt {
+  color: var(--text-muted);
+}
+
+.adm-totales dd {
+  margin: 0;
+}
+
+.adm-totales__total {
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.adm-datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.adm-dato {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-dato dt {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.adm-dato dd {
+  margin: 0;
+}
+
+.adm-tel {
+  color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .adm-detalle__contenido {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+/* — Tarjetas (mobile) — */
+
+.adm-tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-tarjeta {
+  padding: var(--sp-4);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-md);
+  background-color: var(--surface);
+}
+
+.adm-tarjeta article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.adm-tarjeta__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.adm-tarjeta__numero {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.adm-tarjeta__estado {
+  margin-left: auto;
+}
+
+.adm-tarjeta__meta,
+.adm-tarjeta__resumen {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.adm-tarjeta__resumen strong {
+  color: var(--text);
+}
+
+.adm-tarjeta__cliente {
+  font-weight: 600;
+}
+
+.adm-desplegar--tarjeta {
+  align-self: flex-start;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+}
+
+.adm-tarjeta .adm-acciones {
+  margin-top: var(--sp-2);
+}
+
+/* — Tabla (desde 1024 px) — */
+
+.adm-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.adm-tabla__caption {
+  padding-bottom: var(--sp-3);
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.adm-tabla thead th {
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--c-linea-fuerte);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.adm-tabla thead .adm-tabla__derecha {
+  text-align: right;
+}
+
+.adm-fila th,
+.adm-fila td {
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--c-linea);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.adm-fila .adm-fila__total {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.adm-fila__numero {
+  white-space: nowrap;
+}
+
+.adm-fila__numero .adm-nuevo {
+  margin-left: var(--sp-1);
+}
+
+.adm-tabla .adm-acciones {
+  flex-wrap: nowrap;
+}
+
+.adm-tabla .badge {
+  white-space: nowrap;
+}
+
+.adm-detalle td {
+  padding: 0 var(--sp-3) var(--sp-3);
+  background-color: color-mix(in srgb, var(--text) 2%, transparent);
+}
+
+.adm-grupo:hover .adm-fila {
+  background-color: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+/* — Resaltado de pedido nuevo: franja + etiqueta "Nuevo" (no solo color) — */
+
+.adm-tarjeta.adm-pedido--nuevo,
+.adm-pedido--nuevo .adm-fila {
+  background-color: color-mix(in srgb, var(--cta) 10%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--cta);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .adm-tarjeta.adm-pedido--nuevo,
+  .adm-pedido--nuevo .adm-fila {
+    animation: adm-llegada var(--dur-3) var(--ease-out);
+  }
+}
+
+@keyframes adm-llegada {
+  from {
+    background-color: color-mix(in srgb, var(--cta) 30%, var(--surface));
+  }
+}
+
+/* — Llamados de mesa (próxima etapa) — */
+
+.adm-llamados {
+  padding: var(--sp-5);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-md);
+  background-color: var(--surface);
+}
+
+.adm-llamados__vacio-titulo {
+  font-weight: 600;
+}
+
+.adm-llamados__vacio-texto {
+  margin-top: var(--sp-1);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
