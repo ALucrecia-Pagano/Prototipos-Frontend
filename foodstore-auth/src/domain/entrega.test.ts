@@ -1,6 +1,59 @@
 import { describe, expect, it } from "vitest";
 import type { Entrega } from "../types/Pedido";
-import { esMesaValida, resolverMesa, validarEntrega } from "./entrega";
+import { erroresEntrega, esMesaValida, resolverMesa, validarEntrega } from "./entrega";
+
+describe("erroresEntrega (mensajes inline por campo)", () => {
+  const deliveryOk: Entrega = {
+    modo: "delivery",
+    nombre: "Ana",
+    telefono: "261 555-1234",
+    direccion: "San Martín 1200",
+    zona: "ciudad",
+  };
+
+  it("sin errores cuando los datos están completos", () => {
+    expect(erroresEntrega(deliveryOk)).toEqual({});
+    expect(erroresEntrega({ modo: "retiro", nombre: "Ana", telefono: "2615551234" })).toEqual({});
+    expect(erroresEntrega({ modo: "local", nombre: "Ana", mesa: 12 })).toEqual({});
+  });
+
+  it("delivery vacío marca nombre, teléfono, dirección y zona con mensajes claros", () => {
+    const e = erroresEntrega({ modo: "delivery", nombre: " ", telefono: "", direccion: "", zona: "" });
+    expect(e.nombre).toBe("Contanos tu nombre.");
+    expect(e.telefono).toBe("Dejanos un teléfono para avisarte.");
+    expect(e.direccion).toBe("Indicá la dirección de entrega.");
+    expect(e.zona).toBe("Elegí tu zona de entrega.");
+  });
+
+  it("distingue un teléfono vacío de uno mal escrito", () => {
+    expect(erroresEntrega({ ...deliveryOk, telefono: "12ab" }).telefono).toBe(
+      "Revisá el teléfono: solo números, con al menos 8 dígitos."
+    );
+    expect(erroresEntrega({ ...deliveryOk, telefono: "1234567" }).telefono).toBeDefined();
+  });
+
+  it("una zona inexistente es un error", () => {
+    expect(erroresEntrega({ ...deliveryOk, zona: "cordoba" }).zona).toBeDefined();
+  });
+
+  it("retiro no pide dirección; local no pide teléfono, pero sí una mesa de 1 a 40", () => {
+    expect(Object.keys(erroresEntrega({ modo: "retiro", nombre: "Ana", telefono: "" }))).toEqual(["telefono"]);
+    expect(erroresEntrega({ modo: "local", nombre: "Ana", mesa: 41 })).toEqual({
+      mesa: "Elegí un número de mesa del 1 al 40.",
+    });
+    expect(erroresEntrega({ modo: "local", nombre: "Ana", mesa: Number.NaN }).mesa).toBeDefined();
+  });
+
+  it("validarEntrega coincide con no tener errores", () => {
+    const casos: Entrega[] = [
+      deliveryOk,
+      { ...deliveryOk, direccion: "" },
+      { modo: "retiro", nombre: "", telefono: "2615551234" },
+      { modo: "local", nombre: "Ana", mesa: 3 },
+    ];
+    for (const c of casos) expect(validarEntrega(c)).toBe(Object.keys(erroresEntrega(c)).length === 0);
+  });
+});
 
 describe("resolverMesa", () => {
   it.each([

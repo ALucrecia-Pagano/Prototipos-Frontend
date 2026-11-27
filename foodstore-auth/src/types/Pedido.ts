@@ -37,6 +37,7 @@ export type Entrega =
       readonly telefono: string;
       readonly direccion: string;
       readonly zona: string;
+      readonly referencia?: string; // "Portón verde, timbre 2" (opcional)
     }
   | { readonly modo: "retiro"; readonly nombre: string; readonly telefono: string }
   | { readonly modo: "local"; readonly nombre: string; readonly mesa: number };
@@ -57,6 +58,7 @@ export interface Pedido {
   readonly total: number;
   readonly entrega: Entrega;
   readonly pago: MetodoPago;
+  readonly nota?: string; // nota para la cocina (opcional, ≤ 200)
   readonly estado: EstadoPedido; // último estado guardado
   readonly historial: readonly CambioEstado[];
   readonly simulacion: Simulacion | null; // null cuando el admin lo tocó

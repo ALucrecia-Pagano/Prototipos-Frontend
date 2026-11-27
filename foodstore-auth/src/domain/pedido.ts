@@ -141,7 +141,15 @@ export interface DatosPedido {
   readonly pago: MetodoPago;
   readonly clienteEmail: string;
   readonly ahora: Date;
+  readonly nota?: string; // para la cocina
 }
+
+export const NOTA_PEDIDO_MAXIMA = 200;
+
+const textoOpcional = (valor: string | undefined, maximo = Infinity): string | undefined => {
+  const limpio = valor?.trim().slice(0, maximo).trim();
+  return limpio ? limpio : undefined;
+};
 
 export type ResultadoPedido =
   | { readonly ok: true; readonly pedido: Pedido }
@@ -149,14 +157,17 @@ export type ResultadoPedido =
 
 const limpiarEntrega = (entrega: Entrega): Entrega => {
   switch (entrega.modo) {
-    case "delivery":
+    case "delivery": {
+      const referencia = textoOpcional(entrega.referencia);
       return {
         modo: "delivery",
         nombre: entrega.nombre.trim(),
         telefono: entrega.telefono.trim(),
         direccion: entrega.direccion.trim(),
         zona: entrega.zona,
+        ...(referencia ? { referencia } : {}),
       };
+    }
     case "retiro":
       return { modo: "retiro", nombre: entrega.nombre.trim(), telefono: entrega.telefono.trim() };
     case "local":
@@ -189,6 +200,7 @@ export const crearPedido = (datos: DatosPedido): ResultadoPedido => {
   const subtotal = lineas.reduce((suma, l) => suma + l.precioUnitario * l.cantidad, 0);
   const envio = calcularEnvio(subtotal, entrega.modo);
   const en = datos.ahora.toISOString();
+  const nota = textoOpcional(datos.nota, NOTA_PEDIDO_MAXIMA);
 
   return {
     ok: true,
@@ -203,6 +215,7 @@ export const crearPedido = (datos: DatosPedido): ResultadoPedido => {
       total: subtotal + envio,
       entrega,
       pago: datos.pago,
+      ...(nota ? { nota } : {}),
       estado: "recibido",
       historial: [{ estado: "recibido", en, por: "sistema" }],
       simulacion: { desde: en, estadoInicial: "recibido" },

@@ -3,10 +3,12 @@ import { buscarProducto, CATALOGO, CATEGORIAS, destacados, productosDeCategoria 
 import { LOCAL } from "../../data/local";
 import { formatearARS, precioUnitario } from "../../domain/dinero";
 import { textoBienvenida } from "../../domain/sesion";
-import { carrito } from "../../store/instancias";
+import { carrito, sesion } from "../../store/instancias";
+import { mesaActiva } from "../../store/mesa";
 import type { NuevoItem } from "../../types/Carrito";
 import type { CategoriaId, Producto } from "../../types/Producto";
 import { montarFicha } from "../../ui/fichaProducto";
+import { montarDrawerCarrito } from "../../ui/drawerCarrito";
 import { montarHeader, textoAgregado } from "../../ui/header";
 import { icono } from "../../ui/iconos";
 import {
@@ -369,7 +371,11 @@ const montarVolverArriba = (): void => {
   actualizar();
 };
 
+// QR de mesa simulado (D19): `?mesa=N` válido queda guardado para el checkout.
+mesaActiva(window.location.search, sesion);
+
 montarHeader();
+montarDrawerCarrito();
 const carruselRueda = montarRueda();
 montarArmado();
 montarCategorias();

@@ -28,19 +28,47 @@ const esTelefonoValido = (telefono: string): boolean =>
 
 const esZonaValida = (zona: string): boolean => LOCAL.zonas.some((z) => z.id === zona);
 
-// Qué pide cada modo (D19): delivery todo; retiro nombre y teléfono; local nombre y mesa.
-export const validarEntrega = (entrega: Entrega): boolean => {
-  if (!tieneTexto(entrega.nombre)) return false;
-  switch (entrega.modo) {
-    case "delivery":
-      return (
-        esTelefonoValido(entrega.telefono) &&
-        tieneTexto(entrega.direccion) &&
-        esZonaValida(entrega.zona)
-      );
-    case "retiro":
-      return esTelefonoValido(entrega.telefono);
-    case "local":
-      return esMesaValida(entrega.mesa);
-  }
+export type CampoEntrega = "nombre" | "telefono" | "direccion" | "zona" | "mesa";
+export type ErroresEntrega = Partial<Record<CampoEntrega, string>>;
+
+export const MENSAJES_ENTREGA = {
+  nombre: "Contanos tu nombre.",
+  telefonoVacio: "Dejanos un teléfono para avisarte.",
+  telefonoInvalido: "Revisá el teléfono: solo números, con al menos 8 dígitos.",
+  direccion: "Indicá la dirección de entrega.",
+  zona: "Elegí tu zona de entrega.",
+  mesa: `Elegí un número de mesa del ${LOCAL.mesas.min} al ${LOCAL.mesas.max}.`,
+} as const;
+
+const errorTelefono = (telefono: string): string | null => {
+  if (!tieneTexto(telefono)) return MENSAJES_ENTREGA.telefonoVacio;
+  return esTelefonoValido(telefono) ? null : MENSAJES_ENTREGA.telefonoInvalido;
 };
+
+// Qué pide cada modo (D19): delivery todo; retiro nombre y teléfono; local
+// nombre y mesa. Devuelve un mensaje por campo con problemas (vacío = válido).
+export const erroresEntrega = (entrega: Entrega): ErroresEntrega => {
+  const errores: ErroresEntrega = {};
+  if (!tieneTexto(entrega.nombre)) errores.nombre = MENSAJES_ENTREGA.nombre;
+  switch (entrega.modo) {
+    case "delivery": {
+      const tel = errorTelefono(entrega.telefono);
+      if (tel) errores.telefono = tel;
+      if (!tieneTexto(entrega.direccion)) errores.direccion = MENSAJES_ENTREGA.direccion;
+      if (!esZonaValida(entrega.zona)) errores.zona = MENSAJES_ENTREGA.zona;
+      break;
+    }
+    case "retiro": {
+      const tel = errorTelefono(entrega.telefono);
+      if (tel) errores.telefono = tel;
+      break;
+    }
+    case "local":
+      if (!esMesaValida(entrega.mesa)) errores.mesa = MENSAJES_ENTREGA.mesa;
+      break;
+  }
+  return errores;
+};
+
+export const validarEntrega = (entrega: Entrega): boolean =>
+  Object.keys(erroresEntrega(entrega)).length === 0;

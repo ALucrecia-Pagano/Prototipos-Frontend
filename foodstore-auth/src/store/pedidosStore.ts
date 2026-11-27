@@ -40,7 +40,12 @@ const esEntrega = (v: unknown): boolean => {
   if (!esObjeto(v) || !esTexto(v.nombre)) return false;
   switch (v.modo) {
     case "delivery":
-      return esTexto(v.telefono) && esTexto(v.direccion) && esTexto(v.zona);
+      return (
+        esTexto(v.telefono) &&
+        esTexto(v.direccion) &&
+        esTexto(v.zona) &&
+        (v.referencia === undefined || esTexto(v.referencia))
+      );
     case "retiro":
       return esTexto(v.telefono);
     case "local":
@@ -70,6 +75,7 @@ export const esPedido = (v: unknown): v is Pedido =>
   esEntrega(v.entrega) &&
   esTexto(v.pago) &&
   PAGOS.includes(v.pago) &&
+  (v.nota === undefined || esTexto(v.nota)) &&
   esEstado(v.estado) &&
   Array.isArray(v.historial) &&
   v.historial.every(esCambio) &&

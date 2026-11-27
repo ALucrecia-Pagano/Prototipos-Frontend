@@ -11,6 +11,7 @@ export const CLAVES = {
   pedidos: "fs:pedidos:v1",
   secuencia: "fs:pedidos:secuencia:v1",
   mesa: "fs:mesa:v1",
+  borrador: "fs:checkout:borrador:v1", // formulario del checkout (sessionStorage)
   pistaRueda: "fs:rueda-pista:v1",
 } as const;
 

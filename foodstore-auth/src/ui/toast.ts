@@ -30,30 +30,53 @@ export const anunciar = (texto: string): void => {
   }, 60);
 };
 
+// La región visual no es aria-hidden: el texto de cada toast sí lo es (ya lo
+// anuncia la región aria-live), pero su botón de acción ("Deshacer") tiene que
+// poder alcanzarse con teclado y lector.
 const regionToasts = (): HTMLElement => {
   const existente = document.querySelector<HTMLElement>(".toast-region");
   if (existente) return existente;
   const region = document.createElement("div");
   region.className = "toast-region";
-  region.setAttribute("aria-hidden", "true");
   document.body.append(region);
   return region;
 };
 
-// Aviso visual breve (sin acciones en E4).
-export const mostrarToast = (texto: string): void => {
+export interface AccionToast {
+  readonly texto: string; // "Deshacer"
+  readonly etiqueta?: string; // nombre accesible completo: "Deshacer: volver a agregar Agua"
+  readonly alHacer: () => void;
+}
+
+const DURACION_CON_ACCION_MS = 6000;
+
+// Aviso visual breve; con acción opcional (p. ej. "Deshacer" al quitar).
+export const mostrarToast = (texto: string, accion?: AccionToast): void => {
   const toast = document.createElement("div");
   toast.className = "toast";
   const cuerpo = document.createElement("p");
   cuerpo.className = "toast__cuerpo";
+  cuerpo.setAttribute("aria-hidden", "true");
   cuerpo.textContent = texto;
   toast.append(cuerpo);
+  if (accion) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "toast__accion";
+    boton.textContent = accion.texto;
+    if (accion.etiqueta) boton.setAttribute("aria-label", accion.etiqueta);
+    boton.addEventListener("click", () => {
+      toast.remove();
+      accion.alHacer();
+    });
+    toast.append(boton);
+  }
   regionToasts().append(toast);
-  window.setTimeout(() => toast.remove(), DURACION_TOAST_MS);
+  window.setTimeout(() => toast.remove(), accion ? DURACION_CON_ACCION_MS : DURACION_TOAST_MS);
 };
 
 // Lo habitual: anunciar y mostrar el mismo texto.
-export const avisar = (texto: string): void => {
+export const avisar = (texto: string, accion?: AccionToast): void => {
   anunciar(texto);
-  mostrarToast(texto);
+  mostrarToast(texto, accion);
 };

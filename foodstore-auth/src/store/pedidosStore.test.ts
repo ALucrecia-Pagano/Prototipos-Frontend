@@ -42,8 +42,17 @@ describe("esPedido", () => {
     ["historial roto", (p) => ({ ...p, historial: [{ estado: "recibido", en: T0.toISOString(), por: "hacker" }] })],
     ["simulación rota", (p) => ({ ...p, simulacion: { desde: 1, estadoInicial: "recibido" } })],
     ["total no numérico", (p) => ({ ...p, total: "100" })],
+    ["nota no texto", (p) => ({ ...p, nota: 5 })],
+    ["referencia no texto", (p) => ({ ...p, entrega: { modo: "delivery", nombre: "A", telefono: "1", direccion: "x", zona: "ciudad", referencia: 3 } })],
   ])("rechaza: %s", (_, romper) => {
     expect(esPedido(romper(pedido("FS-1001")))).toBe(false);
+  });
+
+  it("acepta nota y referencia opcionales como texto", () => {
+    const p = pedido("FS-1001");
+    expect(esPedido({ ...p, nota: "Sin sal" })).toBe(true);
+    const conRef = { ...p, entrega: { modo: "delivery", nombre: "A", telefono: "1", direccion: "x", zona: "ciudad", referencia: "Portón" } };
+    expect(esPedido(conRef)).toBe(true);
   });
 
   it("acepta simulación null (la apagó el admin)", () => {

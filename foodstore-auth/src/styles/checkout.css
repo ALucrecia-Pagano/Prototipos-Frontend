@@ -1,0 +1,325 @@
+/* Food Store — Checkout (E5). Mobile primero; en desktop, datos a la izquierda
+   y resumen fijo a la derecha. Paleta negro y caramelo; brasa solo en "Confirmar". */
+
+.co [hidden],
+.co-barra [hidden] {
+  display: none !important;
+}
+
+.co-barra {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--c-linea);
+  background-color: rgb(11 8 6 / 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.co-barra__interior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  max-width: var(--max);
+  height: var(--header-h);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.co-barra__logo {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.co-barra__logo em {
+  color: var(--accent);
+  font-family: "Dancing Script", cursive;
+  font-weight: 500;
+}
+
+.co-barra__sesion {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.co-barra__sesion a {
+  color: var(--c-caramelo-hover);
+  font-weight: 600;
+}
+
+.co {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: var(--sp-5) var(--gutter) var(--sp-9);
+}
+
+.co__encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.co__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.co__volver svg {
+  width: 18px;
+  height: 18px;
+}
+
+.co__volver:hover {
+  color: var(--c-caramelo-hover);
+}
+
+.co__titulo {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.co__titulo em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.co__aviso {
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-linea-fuerte);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--r-md);
+  background-color: var(--c-carbon-3);
+  font-weight: 500;
+}
+
+.co__vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: 520px;
+  margin: var(--sp-7) auto;
+  padding: var(--sp-7) var(--sp-5);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-lg);
+  background-color: var(--surface);
+  text-align: center;
+}
+
+.co__grilla {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.co__datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.co__bloque {
+  padding: var(--sp-5);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-lg);
+  background-color: var(--surface);
+}
+
+.co__subtitulo {
+  margin: 0 0 var(--sp-4);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.co__resumen #totales {
+  margin-top: var(--sp-4);
+}
+
+/* Modos de entrega y pago: tarjetas seleccionables */
+.modos,
+.pagos {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  border: none;
+}
+
+.pagos {
+  margin-bottom: var(--sp-2);
+}
+
+@media (min-width: 480px) {
+  .modos,
+  .pagos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.modo,
+.pago {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 56px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-linea-fuerte);
+  border-radius: var(--r-md);
+  background-color: var(--c-carbon-3);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+
+.modo:hover,
+.pago:hover {
+  border-color: var(--text);
+}
+
+.modo:has(input:checked),
+.pago:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background-color: rgb(168 124 86 / 0.12);
+}
+
+.modo:has(input:focus-visible),
+.pago:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.modo input,
+.pago input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--c-caramelo);
+}
+
+.modo__texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.modo__texto span {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.co__campos {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+@media (min-width: 640px) {
+  .co__campos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .co__campos > .campo:first-child,
+  .co__campos > .co__info,
+  .co__campos > .co__mesa {
+    grid-column: 1 / -1;
+  }
+}
+
+.campo__opcional {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.campo__input--corto {
+  max-width: 10ch;
+}
+
+select.campo__input {
+  appearance: none;
+  padding-right: var(--sp-7);
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.co__info,
+.co__mesa {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background-color: var(--c-carbon-3);
+  color: var(--text);
+}
+
+.co__mesa {
+  justify-self: start;
+  border: 1px solid var(--accent);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.co__nota {
+  margin-top: var(--sp-5);
+}
+
+.co__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.co__confirmar {
+  min-height: 56px;
+}
+
+.co__cancelar {
+  color: var(--text-muted);
+}
+
+.co__peligro {
+  color: var(--c-error);
+}
+
+@media (min-width: 1024px) {
+  .co__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    align-items: start;
+    gap: var(--sp-6);
+  }
+
+  .co__resumen {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+    grid-column: 2;
+    grid-row: 1;
+    max-height: calc(100dvh - var(--header-h) - var(--sp-6));
+    overflow-y: auto;
+  }
+
+  .co__datos {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}

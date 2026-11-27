@@ -189,6 +189,20 @@ describe("crearPedido", () => {
     expect(retiro.entrega).toEqual({ modo: "retiro", nombre: "Ana", telefono: "2615551234" });
   });
 
+  it("delivery conserva la referencia recortada; vacía no se guarda", () => {
+    const conRef = nuevoPedido({ entrega: { ...DELIVERY, referencia: "  Portón verde " } });
+    expect(conRef.entrega).toEqual({ ...DELIVERY, referencia: "Portón verde" });
+    const sinRef = nuevoPedido({ entrega: { ...DELIVERY, referencia: "   " } });
+    expect(sinRef.entrega).toEqual(DELIVERY);
+  });
+
+  it("guarda la nota para la cocina recortada (hasta 200 caracteres); vacía no se guarda", () => {
+    expect(nuevoPedido({ nota: "  Sin sal, por favor " }).nota).toBe("Sin sal, por favor");
+    expect(nuevoPedido({ nota: "x".repeat(250) }).nota).toHaveLength(200);
+    expect(nuevoPedido({ nota: "   " })).not.toHaveProperty("nota");
+    expect(nuevoPedido()).not.toHaveProperty("nota");
+  });
+
   it("carrito vacío o sin líneas vigentes → error", () => {
     const vacio = crearPedido({ id: "FS-1", items: [], catalogo: CATALOGO_PRUEBA, entrega: DELIVERY, pago: "tarjeta", clienteEmail: "a@a.com", ahora: T0 });
     expect(vacio).toEqual({ ok: false, error: "carrito-vacio" });
