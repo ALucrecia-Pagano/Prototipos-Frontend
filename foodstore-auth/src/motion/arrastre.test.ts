@@ -192,20 +192,20 @@ describe("procesarRueda (trackpad)", () => {
 });
 
 describe("giro con el cursor sin clic (escritorio)", () => {
-  it("usa 120 px por producto: derecha avanza, izquierda retrocede", () => {
-    expect(PX_POR_PASO_CURSOR).toBe(120);
-    expect(giroPorCursor(1, 120, 5)).toBeCloseTo(2);
-    expect(giroPorCursor(1, 240, 5)).toBeCloseTo(3);
-    expect(giroPorCursor(3, -120, 5)).toBeCloseTo(2);
-    expect(giroPorCursor(3, -60, 5)).toBeCloseTo(2.5);
+  it("usa 220 px por producto: derecha avanza, izquierda retrocede", () => {
+    expect(PX_POR_PASO_CURSOR).toBe(220);
+    expect(giroPorCursor(1, 220, 5)).toBeCloseTo(2);
+    expect(giroPorCursor(1, 440, 5)).toBeCloseTo(3);
+    expect(giroPorCursor(3, -220, 5)).toBeCloseTo(2);
+    expect(giroPorCursor(3, -110, 5)).toBeCloseTo(2.5);
   });
 
   it("en los extremos 0 y pasos aplica resistencia elástica sin pasarse de medio paso", () => {
-    const antesDelPrimero = giroPorCursor(0, -180, 5);
+    const antesDelPrimero = giroPorCursor(0, -330, 5);
     expect(antesDelPrimero).toBeLessThan(0);
     expect(antesDelPrimero).toBeGreaterThan(-0.5);
 
-    const despuesDelUltimo = giroPorCursor(5, 180, 5);
+    const despuesDelUltimo = giroPorCursor(5, 330, 5);
     expect(despuesDelUltimo).toBeGreaterThan(5);
     expect(despuesDelUltimo).toBeLessThan(5.5);
   });
@@ -216,11 +216,11 @@ describe("giro con el cursor sin clic (escritorio)", () => {
     expect(temblor.inicioGiro).toBe(false);
     expect(temblor.giro).toBe(1);
 
-    const avance = moverCursorEnZona(temblor.estado, 620, 5, 1040);
+    const avance = moverCursorEnZona(temblor.estado, 720, 5, 1040);
     expect(avance.inicioGiro).toBe(true);
     expect(avance.giro).toBeCloseTo(2);
 
-    const sigue = moverCursorEnZona(avance.estado, 680, 5, 1060);
+    const sigue = moverCursorEnZona(avance.estado, 830, 5, 1060);
     expect(sigue.inicioGiro).toBe(false);
     expect(sigue.giro).toBeCloseTo(2.5);
   });
@@ -228,8 +228,8 @@ describe("giro con el cursor sin clic (escritorio)", () => {
   it("se acomoda en el producto más cercano recién tras 200 ms de quietud", () => {
     expect(PAUSA_ACOMODO_CURSOR_MS).toBe(200);
     const e0 = entrarZonaCursor(400, 1, 1000);
-    const mov = moverCursorEnZona(e0, 400 + 195, 5, 1050); // 1 + 195/120 = 2.625 → más cercano = 3
-    expect(mov.giro).toBeCloseTo(2.625);
+    const mov = moverCursorEnZona(e0, 400 + 352, 5, 1050); // 1 + 352/220 = 2.6 → más cercano = 3
+    expect(mov.giro).toBeCloseTo(2.6);
 
     const antes = acomodoPorPausaCursor(mov.estado, 5, 1050 + 199);
     expect(antes.destino).toBeNull();
@@ -239,15 +239,15 @@ describe("giro con el cursor sin clic (escritorio)", () => {
     expect(acomodado.estado.girando).toBe(false);
     expect(acomodado.estado.base).toBe(3);
 
-    // Tras acomodar, otro recorrido de 120 px hacia la izquierda retrocede desde 3 a 2
-    const vuelta = moverCursorEnZona(acomodado.estado, 595 - 120, 5, 1400);
+    // Tras acomodar, otro recorrido de 220 px hacia la izquierda retrocede desde 3 a 2
+    const vuelta = moverCursorEnZona(acomodado.estado, 752 - 220, 5, 1400);
     expect(vuelta.giro).toBeCloseTo(2);
     expect(acomodoPorPausaCursor(vuelta.estado, 5, 1600).destino).toBe(2);
   });
 
   it("al salir de la zona se acomoda inmediatamente en el producto más cercano", () => {
     const e0 = entrarZonaCursor(600, 2, 1000);
-    const mov = moverCursorEnZona(e0, 600 - 170, 5, 1030); // 2 - 1.416 = 0.583 → más cercano = 1
+    const mov = moverCursorEnZona(e0, 600 - 308, 5, 1030); // 2 - 1.4 = 0.6 → más cercano = 1
     const salida = acomodoAlSalirCursor(mov.estado, 5);
     expect(salida.destino).toBe(1);
     expect(salida.estado).toEqual(CURSOR_INICIAL);

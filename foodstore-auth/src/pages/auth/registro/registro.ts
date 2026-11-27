@@ -1,22 +1,35 @@
 import { Rol } from "../../../types/Rol";
 import type { IUser } from "../../../types/IUser";
-import { conVolver, resolverVolver } from "../../../domain/rutas";
+import { conVolver, datosVolverAuth, resolverVolver } from "../../../domain/rutas";
 import {
   findUserByEmail,
   getUsers,
   guardarEmailPendiente,
   saveUsers,
 } from "../../../utils/localStorage";
-import { LOGIN_ROUTE, navigate } from "../../../utils/navigate";
+import { LOGIN_ROUTE, navigate, RUTAS, rutaDeDestino } from "../../../utils/navigate";
 
 type TipoMensaje = "error" | "exito";
 
 const form = document.querySelector<HTMLFormElement>("#form-registro");
 const mensaje = document.querySelector<HTMLParagraphElement>("#mensaje");
+const linkVolver = document.querySelector<HTMLAnchorElement>("#link-volver");
+const linkMarca = document.querySelector<HTMLAnchorElement>("#link-marca");
 const linkLogin = document.querySelector<HTMLAnchorElement>("#link-login");
 
 // Destino validado contra la lista blanca; se conserva hasta volver al login.
 const volver = resolverVolver(window.location.search);
+const infoVolver = datosVolverAuth(volver);
+
+if (linkVolver) {
+  linkVolver.href = rutaDeDestino(infoVolver.destino);
+  const etiqueta = linkVolver.querySelector<HTMLElement>("[data-volver-texto]");
+  if (etiqueta) etiqueta.textContent = infoVolver.texto;
+}
+
+if (linkMarca) {
+  linkMarca.href = RUTAS.landing;
+}
 
 if (linkLogin && volver) {
   linkLogin.href = conVolver(linkLogin.href, volver);

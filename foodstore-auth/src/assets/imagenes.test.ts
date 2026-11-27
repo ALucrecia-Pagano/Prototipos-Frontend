@@ -77,6 +77,7 @@ describe("imágenes de productos (D23)", () => {
     "muzza-casa",
     "napo-albahaca",
     "hotdog-aleman",
+    "papas-clasicas",
     "papas-rusticas",
     "batatas-alioli",
     "volcan-chocolate",

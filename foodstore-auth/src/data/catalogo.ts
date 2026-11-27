@@ -67,6 +67,32 @@ const TAMANIOS_PAPAS: Tamanios = [
   { id: "grande", nombre: "Grande", precioExtra: 2500 },
 ];
 
+const TAMANIOS_PAPAS_CLASICAS: Tamanios = [
+  { id: "chica", nombre: "Chica", detalle: "Porción individual", precioExtra: 0 },
+  { id: "mediana", nombre: "Mediana", detalle: "Para picar", precioExtra: 1600 },
+  { id: "grande", nombre: "Grande", detalle: "Para compartir", precioExtra: 3000 },
+];
+
+const EXTRAS_PAPAS_CLASICAS: readonly Extra[] = [
+  { id: "cheddar", nombre: "Cheddar fundido", precio: 1200 },
+  { id: "bacon", nombre: "Bacon crocante", precio: 1500 },
+  { id: "alioli", nombre: "Alioli casero", precio: 900 },
+];
+
+const ACOMP_COMBO_PAREJA: Tamanios = [
+  { id: "papas-clasicas", nombre: "Papas fritas clásicas", detalle: "Grande · doble fritura y sal marina", precioExtra: 0 },
+  { id: "batatas-alioli", nombre: "Batatas fritas con alioli", detalle: "Grande · pimentón ahumado y alioli", precioExtra: 1400 },
+  { id: "papas-cheddar-bacon", nombre: "Papas cheddar y bacon", detalle: "Grande · cheddar y bacon crocante", precioExtra: 2000 },
+  { id: "papas-rusticas", nombre: "Papas cargadas", detalle: "Grande · cheddar fundido y carne picada", precioExtra: 2400 },
+];
+
+const ACOMP_COMBO_FAMILIAR: Tamanios = [
+  { id: "papas-clasicas", nombre: "Papas fritas clásicas", detalle: "2 porciones · doble fritura y sal marina", precioExtra: 0 },
+  { id: "batatas-alioli", nombre: "Batatas fritas con alioli", detalle: "2 porciones · pimentón ahumado y alioli", precioExtra: 1800 },
+  { id: "papas-cheddar-bacon", nombre: "Papas cheddar y bacon", detalle: "2 porciones · cheddar y bacon crocante", precioExtra: 2400 },
+  { id: "papas-rusticas", nombre: "Papas cargadas", detalle: "2 porciones · cheddar fundido y carne picada", precioExtra: 3000 },
+];
+
 const TAMANIO_POSTRE: Tamanios = [{ id: "porcion", nombre: "Porción", precioExtra: 0 }];
 
 const TAMANIOS_BEBIDA: Tamanios = [
@@ -80,13 +106,13 @@ export const CATALOGO: readonly Producto[] = [
     id: "combo-pareja",
     nombre: "Combo para dos",
     acento: "para dos",
-    descripcion: "Dos Clásicas Smash, papas cargadas grandes y dos gaseosas de 500 ml.",
+    descripcion: "Dos Clásicas Smash, acompañamiento de papas grandes a elección y dos gaseosas de 500 ml.",
     categoria: "combos",
-    precioBase: 42900,
-    ingredientes: ["2 hamburguesas Clásica Smash", "papas cargadas grandes", "2 gaseosas de 500 ml"],
+    precioBase: 40500,
+    ingredientes: ["2 hamburguesas Clásica Smash", "papas grandes a elección", "2 gaseosas de 500 ml"],
     alergenos: ["gluten", "lacteos", "huevo", "mostaza"],
     etiquetas: ["para-compartir"],
-    tamanios: TAMANIO_UNICO,
+    tamanios: ACOMP_COMBO_PAREJA,
     extras: [],
     imagen: { id: "combo-pareja", alt: "Dos hamburguesas con queso servidas en platos sobre una mesa de madera" },
   },
@@ -94,13 +120,13 @@ export const CATALOGO: readonly Producto[] = [
     id: "combo-familiar",
     nombre: "Combo familiar",
     acento: "familiar",
-    descripcion: "Cuatro Clásicas Smash, dos porciones de papas cargadas y una gaseosa de 1 L.",
+    descripcion: "Cuatro Clásicas Smash, dos porciones de papas a elección y una gaseosa de 1 L.",
     categoria: "combos",
-    precioBase: 72900,
-    ingredientes: ["4 hamburguesas Clásica Smash", "2 papas cargadas", "1 gaseosa de 1 L"],
+    precioBase: 69900,
+    ingredientes: ["4 hamburguesas Clásica Smash", "2 porciones de papas a elección", "1 gaseosa de 1 L"],
     alergenos: ["gluten", "lacteos", "huevo", "mostaza"],
     etiquetas: ["para-compartir"],
-    tamanios: TAMANIO_UNICO,
+    tamanios: ACOMP_COMBO_FAMILIAR,
     extras: [],
     imagen: { id: "combo-familiar", alt: "Mesa con varias hamburguesas, papas fritas y salsas para compartir" },
   },
@@ -426,6 +452,23 @@ export const CATALOGO: readonly Producto[] = [
   },
 
   // — Papas —
+  {
+    id: "papas-clasicas",
+    nombre: "Papas fritas clásicas",
+    acento: "clásicas",
+    descripcion: "Bastones cortados en casa, doble fritura y sal marina.",
+    categoria: "papas",
+    precioBase: 6900,
+    ingredientes: ["papas bastón cortadas en casa", "sal marina"],
+    alergenos: [],
+    etiquetas: ["vegana"],
+    tamanios: TAMANIOS_PAPAS_CLASICAS,
+    extras: EXTRAS_PAPAS_CLASICAS,
+    imagen: {
+      id: "papas-clasicas",
+      alt: "Porción de papas fritas clásicas en bastones dorados con sal marina",
+    },
+  },
   {
     id: "papas-rusticas",
     nombre: "Papas cargadas",

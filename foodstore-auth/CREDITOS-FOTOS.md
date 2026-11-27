@@ -36,6 +36,7 @@ Fotos de [Unsplash](https://unsplash.com) y [Pexels](https://www.pexels.com) (li
 | `brasa-picante.webp` | Josh Eleazar (Pexels) | https://www.pexels.com/photo/35991523/ (se difuminó el texto impreso del papel) |
 | `doble-malbec.webp` | César O'Neill (Pexels) | https://www.pexels.com/photo/35628174/ |
 | `vegana.webp` | Peggy Anke (Pexels) | https://www.pexels.com/photo/6156277/ |
+| `papas-clasicas.webp` | Mitchell Luo | https://unsplash.com/photos/ChXHveqrb28 |
 
 ## Imágenes generadas con IA
 

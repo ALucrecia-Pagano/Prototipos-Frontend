@@ -44,7 +44,7 @@ const dosDigitos = (n: number): string => String(n).padStart(2, "0");
 const FRASE_PLATO = "PLANCHA & HORNO · MENDOZA · ".repeat(3).trimEnd();
 
 const anilloPlatoHtml = (): string =>
-  `<svg class="rueda__plato-anillo" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><text class="rueda__plato-texto" font-size="7.4" letter-spacing="3.6"><textPath href="#plato-anillo-camino" textLength="676" lengthAdjust="spacing">${escapar(FRASE_PLATO)}</textPath></text></svg>`;
+  `<svg class="rueda__plato-anillo" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><g class="rueda__plato-anillo-giro"><text class="rueda__plato-texto" font-size="7.2" letter-spacing="3.5"><textPath href="#plato-anillo-camino" textLength="656" lengthAdjust="spacing">${escapar(FRASE_PLATO)}</textPath></text></g></svg>`;
 
 // Recortes decorativos estáticos alrededor del plato cuando queda el carrusel (reduced-motion).
 const RECORTES_ESTATICOS: readonly { id: string; x: number; y: number; escala: number; soloDesktop?: boolean }[] = [
@@ -69,8 +69,10 @@ const slideRueda = (p: Producto, i: number, total: number): string => `
     <article class="rueda__producto" aria-roledescription="producto" aria-label="${i + 1} de ${total}">
       <div class="rueda__visual">
         <svg class="rueda__plancha" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><use href="#svg-plancha"></use></svg>
-        ${anilloPlatoHtml()}
-        ${imagenProducto(p, { clase: "rueda__foto", ancho: 800, alto: 800, prioridad: i === 0 })}
+        <div class="rueda__plato">
+          ${anilloPlatoHtml()}
+          ${imagenProducto(p, { clase: "rueda__foto", ancho: 800, alto: 800, prioridad: i === 0 })}
+        </div>
         ${flotantesEstaticosHtml()}
       </div>
       <div class="rueda__texto">
@@ -199,7 +201,7 @@ const INSIGNIA: Partial<Record<CategoriaId, string>> = {
   "para-compartir": "nachos-cargados",
   dips: "provoleta",
   "hot-dogs": "hotdog-clasico",
-  papas: "papas-cheddar-bacon",
+  papas: "papas-clasicas",
 };
 
 const montarCategorias = (): void => {
@@ -337,12 +339,41 @@ document.addEventListener("click", (e) => {
   }
 });
 
+const montarVolverArriba = (): void => {
+  const boton = $<HTMLButtonElement>("#volver-arriba");
+  if (!boton) return;
+  boton.hidden = false;
+  let visible = false;
+  let cuadro = 0;
+
+  const actualizar = (): void => {
+    cuadro = 0;
+    const mostrar = window.scrollY > window.innerHeight;
+    if (mostrar === visible) return;
+    visible = mostrar;
+    boton.classList.toggle("volver-arriba--visible", mostrar);
+  };
+
+  const encolar = (): void => {
+    if (cuadro) return;
+    cuadro = requestAnimationFrame(actualizar);
+  };
+
+  window.addEventListener("scroll", encolar, { passive: true });
+  window.addEventListener("resize", encolar, { passive: true });
+  boton.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: reducirMovimiento() ? "auto" : "smooth" });
+  });
+  actualizar();
+};
+
 montarHeader();
 const carruselRueda = montarRueda();
 montarArmado();
 montarCategorias();
 montarCarta();
 montarLocal();
+montarVolverArriba();
 
 const anio = $<HTMLElement>("#footer-anio");
 if (anio) anio.textContent = String(new Date().getFullYear());

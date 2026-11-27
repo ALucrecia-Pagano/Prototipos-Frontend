@@ -114,7 +114,7 @@ export const procesarRueda = (est: EstadoRueda, deltaX: number, deltaY: number, 
 
 // --- Giro por desplazamiento del cursor sin clic (escritorio: hover + pointer fine) ---
 
-export const PX_POR_PASO_CURSOR = 120; // ~120 px horizontales = 1 producto (derecha avanza, izquierda retrocede)
+export const PX_POR_PASO_CURSOR = 220; // ~220 px horizontales = 1 producto (derecha avanza, izquierda retrocede)
 export const PAUSA_ACOMODO_CURSOR_MS = 200; // quietud tras la cual se acomoda en el producto más cercano
 const UMBRAL_CURSOR_PX = 8; // pequeño margen contra temblores involuntarios antes de iniciar giro
 

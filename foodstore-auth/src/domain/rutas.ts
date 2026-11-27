@@ -50,7 +50,23 @@ export const destinoTrasLogin = (
   return rol;
 };
 
-export type DestinoRedireccion = "login" | Rol | DestinoVolver;
+export type DestinoRedireccion = "landing" | "login" | Rol | DestinoVolver;
+
+export interface DatosVolverAuth {
+  readonly destino: "landing" | DestinoVolver;
+  readonly texto: string;
+}
+
+const TEXTO_POR_VOLVER: Readonly<Record<DestinoVolver, string>> = {
+  checkout: "Volver al pedido",
+};
+
+// Enlace superior de login/registro: vuelve al pedido si `volver` está en la
+// lista blanca, o a la carta principal en cualquier otro caso.
+export const datosVolverAuth = (volver: DestinoVolver | null): DatosVolverAuth =>
+  volver !== null
+    ? { destino: volver, texto: TEXTO_POR_VOLVER[volver] }
+    : { destino: "landing", texto: "Volver a la carta" };
 
 export type DecisionAcceso =
   | { tipo: "mostrar" }

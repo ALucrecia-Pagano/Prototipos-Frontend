@@ -87,22 +87,26 @@ export const geometriaDesktop = (
   ancho: number,
   alto: number,
   areaArriba = 0.18 * alto,
-  areaAbajo = 0.92 * alto
+  areaAbajo = 0.92 * alto,
+  limiteIzq = 0.43 * ancho
 ): Geometria => {
   const disponible = Math.max(1, areaAbajo - areaArriba);
-  const tamanio = Math.min(0.22 * ancho, 0.39 * alto, 0.48 * disponible);
-  const lecturaX = Math.max(0.73 * ancho, Math.min(0.77 * ancho, ancho - 1.38 * tamanio));
-  const lecturaYMin = areaArriba + 0.9 * tamanio + 14;
-  const lecturaYMax = Math.max(lecturaYMin, areaAbajo - 0.62 * tamanio);
+  const tamanio = Math.min(0.24 * ancho, 0.42 * alto, 0.52 * disponible);
+  const lecturaX = Math.min(
+    ancho - 0.54 * tamanio,
+    Math.max(0.735 * ancho, Math.min(0.765 * ancho, limiteIzq + 1.46 * tamanio))
+  );
+  const lecturaYMin = areaArriba + 0.78 * tamanio + 12;
+  const lecturaYMax = Math.max(lecturaYMin, areaAbajo - 0.52 * tamanio);
   const lectura = {
     x: lecturaX,
-    y: Math.min(lecturaYMax, Math.max(lecturaYMin, areaArriba + disponible * 0.5)),
+    y: Math.min(lecturaYMax, Math.max(lecturaYMin, areaArriba + disponible * 0.49)),
   };
-  const siguiente = { x: lectura.x + 1.35 * tamanio, y: lectura.y + 0.6 * tamanio };
+  const siguiente = { x: lectura.x + 1.18 * tamanio, y: lectura.y + 0.62 * tamanio };
   return geometriaDesde(
     lectura,
     siguiente,
-    (c, r) => Math.min(c.y - (areaArriba + 12), (r + 0.62 * tamanio) / 0.89),
+    (c, r) => Math.min(c.y - (areaArriba + 10), (r + 0.52 * tamanio) / 0.89),
     tamanio
   );
 };
@@ -111,18 +115,14 @@ export const geometriaDesktop = (
 // abajo para que el borde de la tabla ni el texto curvo pisen el título ni los controles.
 export const geometriaMobile = (ancho: number, lecturaY: number, tamanio: number): Geometria => {
   const lectura = { x: 0.5 * ancho, y: lecturaY };
-  const siguiente = { x: lectura.x + 1.28 * tamanio, y: lecturaY + 0.72 * tamanio };
-  return geometriaDesde(lectura, siguiente, (_c, r) => (r + 0.64 * tamanio) / 0.88, tamanio);
+  const siguiente = { x: lectura.x + 1.38 * tamanio, y: lecturaY + 0.68 * tamanio };
+  return geometriaDesde(lectura, siguiente, (_c, r) => (r + 0.54 * tamanio) / 0.88, tamanio);
 };
 
-export const escalaPorDistancia = (d: number): number => {
-  const a = Math.abs(d);
-  return a <= 1 ? 1 - 0.32 * a : Math.max(0.5, 0.68 - 0.18 * (a - 1));
-};
-
-export const opacidadPorDistancia = (d: number): number => {
-  if (d >= 0) return d <= 1 ? 1 - 0.58 * d : Math.max(0, 0.42 * (2 - d));
-  return Math.max(0, 1 + 1.35 * d);
+export const escalaPorDistancia = (d: number, total = 6): number => {
+  const cruda = Math.abs(d);
+  const a = total > 0 ? Math.min(cruda, Math.abs(total - cruda)) : cruda;
+  return a <= 1 ? 1 - 0.36 * a : Math.max(0.5, 0.64 - 0.14 * (a - 1));
 };
 
 const crear = <K extends keyof HTMLElementTagNameMap>(tag: K, clase: string, html = ""): HTMLElementTagNameMap[K] => {
@@ -165,28 +165,40 @@ interface ConfigFlotante {
 
 const entre = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 
-// 5 recortes alrededor de la tabla en desktop (fuera de platos, texto curvo y
-// controles); en mobile solo los primeros 2, más chicos.
+const puntoEnTabla = (g: Geometria, gradosDesdeLectura: number, factorOrbita: number): Punto => {
+  const ang = g.anguloLectura + (gradosDesdeLectura * Math.PI) / 180;
+  const r = g.radioOrbita * factorOrbita;
+  return {
+    x: g.centro.x + r * Math.sin(ang),
+    y: g.centro.y - r * Math.cos(ang),
+  };
+};
+
+// 5 recortes distribuidos en abanico por toda la pizarra visible (distintos
+// ángulos y distancias radiales al centro de la tabla, siempre fuera de platos,
+// textos y controles); en mobile quedan los primeros 2, más chicos.
 const CONFIG_FLOTANTES: readonly ConfigFlotante[] = [
   {
     id: "albahaca",
-    velocidad: 0.58,
+    velocidad: 0.55,
     duracionFlote: 6.8,
     demoraFlote: 0,
     enMobile: true,
-    posDesktop: (g, _limiteIzq, areaArriba) => {
-      const lado = entre(0.14 * g.tamanio, 32, 52);
+    posDesktop: (g, limiteIzq, areaArriba, ancho, areaAbajo) => {
+      const lado = entre(0.125 * g.tamanio, 30, 48);
+      const p = puntoEnTabla(g, -31, 1.06);
       return {
-        x: g.lectura.x - 0.78 * g.tamanio,
-        y: Math.max(areaArriba + lado * 0.8, g.lectura.y - 0.34 * g.tamanio),
+        x: entre(p.x, limiteIzq + lado * 0.75, ancho - lado * 0.75),
+        y: entre(p.y, areaArriba + lado * 0.85, areaAbajo - lado * 0.85),
         lado,
       };
     },
-    posMobile: (g, topZona) => {
-      const lado = entre(0.13 * g.tamanio, 24, 32);
+    posMobile: (g, topZona, ancho) => {
+      const lado = entre(0.115 * g.tamanio, 22, 30);
+      const p = puntoEnTabla(g, -29, 0.99);
       return {
-        x: Math.max(lado * 0.75, g.lectura.x - 0.74 * g.tamanio),
-        y: Math.max(topZona + lado * 0.75, g.lectura.y - 0.3 * g.tamanio),
+        x: entre(p.x, lado * 0.75, ancho - lado * 0.75),
+        y: Math.max(topZona + lado * 0.75, p.y),
         lado,
       };
     },
@@ -197,34 +209,37 @@ const CONFIG_FLOTANTES: readonly ConfigFlotante[] = [
     duracionFlote: 7.6,
     demoraFlote: -2.1,
     enMobile: true,
-    posDesktop: (g, _limiteIzq, areaArriba, ancho) => {
-      const lado = entre(0.135 * g.tamanio, 30, 48);
+    posDesktop: (g, limiteIzq, areaArriba, ancho, areaAbajo) => {
+      const lado = entre(0.12 * g.tamanio, 28, 44);
+      const p = puntoEnTabla(g, 31, 1.06);
       return {
-        x: Math.min(ancho - lado * 0.75, g.lectura.x + 0.68 * g.tamanio),
-        y: Math.max(areaArriba + lado * 0.8, g.lectura.y - 0.46 * g.tamanio),
+        x: entre(p.x, limiteIzq + lado * 0.75, ancho - lado * 0.75),
+        y: entre(p.y, areaArriba + lado * 0.85, areaAbajo - lado * 0.85),
         lado,
       };
     },
     posMobile: (g, topZona, ancho) => {
-      const lado = entre(0.125 * g.tamanio, 22, 30);
+      const lado = entre(0.11 * g.tamanio, 20, 28);
+      const p = puntoEnTabla(g, 29, 0.99);
       return {
-        x: Math.min(ancho - lado * 0.75, g.lectura.x + 0.74 * g.tamanio),
-        y: Math.max(topZona + lado * 0.75, g.lectura.y - 0.26 * g.tamanio),
+        x: entre(p.x, lado * 0.75, ancho - lado * 0.75),
+        y: Math.max(topZona + lado * 0.75, p.y),
         lado,
       };
     },
   },
   {
     id: "ajo-dientes",
-    velocidad: 0.26,
+    velocidad: 0.28,
     duracionFlote: 8.4,
     demoraFlote: -3.5,
     enMobile: false,
-    posDesktop: (g) => {
-      const lado = entre(0.12 * g.tamanio, 26, 42);
+    posDesktop: (g, limiteIzq, areaArriba, ancho, areaAbajo) => {
+      const lado = entre(0.11 * g.tamanio, 26, 40);
+      const p = puntoEnTabla(g, -45, 0.62);
       return {
-        x: g.lectura.x - 0.84 * g.tamanio,
-        y: g.lectura.y + 0.22 * g.tamanio,
+        x: entre(p.x, limiteIzq + lado * 0.75, ancho - lado * 0.75),
+        y: entre(p.y, areaArriba + lado * 0.85, areaAbajo - lado * 0.85),
         lado,
       };
     },
@@ -232,15 +247,16 @@ const CONFIG_FLOTANTES: readonly ConfigFlotante[] = [
   },
   {
     id: "hoja-albahaca",
-    velocidad: 0.48,
+    velocidad: 0.46,
     duracionFlote: 7.2,
     demoraFlote: -1.4,
     enMobile: false,
-    posDesktop: (g, _limiteIzq, _areaArriba, ancho) => {
-      const lado = entre(0.12 * g.tamanio, 28, 44);
+    posDesktop: (g, limiteIzq, areaArriba, ancho, areaAbajo) => {
+      const lado = entre(0.11 * g.tamanio, 26, 42);
+      const p = puntoEnTabla(g, 43, 0.6);
       return {
-        x: Math.min(ancho - lado * 0.8, g.lectura.x + 0.82 * g.tamanio),
-        y: g.lectura.y - 0.06 * g.tamanio,
+        x: entre(p.x, limiteIzq + lado * 0.75, ancho - lado * 0.75),
+        y: entre(p.y, areaArriba + lado * 0.85, areaAbajo - lado * 0.85),
         lado,
       };
     },
@@ -252,11 +268,12 @@ const CONFIG_FLOTANTES: readonly ConfigFlotante[] = [
     duracionFlote: 8.9,
     demoraFlote: -4.2,
     enMobile: false,
-    posDesktop: (g, _limiteIzq, _areaArriba, _ancho, areaAbajo) => {
-      const lado = entre(0.125 * g.tamanio, 28, 46);
+    posDesktop: (g, limiteIzq, areaArriba, ancho, areaAbajo) => {
+      const lado = entre(0.115 * g.tamanio, 26, 42);
+      const p = puntoEnTabla(g, -8, 0.44);
       return {
-        x: g.lectura.x - 0.52 * g.tamanio,
-        y: Math.min(areaAbajo - lado * 0.8, g.lectura.y + 0.66 * g.tamanio),
+        x: entre(p.x, limiteIzq + lado * 0.75, ancho - lado * 0.75),
+        y: entre(p.y, areaArriba + lado * 0.85, areaAbajo - lado * 0.85),
         lado,
       };
     },
@@ -299,10 +316,10 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     const oscuro = crear("div", "rueda__oscuro");
     // Zona interactiva exclusiva de la rueda en escritorio (plato y tabla, lado derecho)
     const zonaRueda = crear("div", "rueda__zona-rueda");
-    for (const capa of [fondo, sombraRueda, rueda, humo, capaProductos, capaFlotantes, oscuro, zonaRueda]) {
+    for (const capa of [fondo, sombraRueda, rueda, oscuro, humo, capaProductos, capaFlotantes, zonaRueda]) {
       capa.setAttribute("aria-hidden", "true");
     }
-    seccion.prepend(fondo, sombraRueda, rueda, humo, capaProductos, capaFlotantes, oscuro, zonaRueda);
+    seccion.prepend(fondo, sombraRueda, rueda, oscuro, humo, capaProductos, capaFlotantes, zonaRueda);
 
     // Ingredientes flotantes alrededor de la tabla
     const nodosFlotantes = CONFIG_FLOTANTES.map((cfg) => {
@@ -323,18 +340,20 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     zona.setAttribute("aria-hidden", "true");
     carrusel.prepend(zona);
 
-    // Los platos (foto + texto circular) se mudan a montajes sobre la rueda
+    // El contenedor cuadrado .rueda__plato (foto + anillo concéntrico) se muda al montaje
     const mudanzas: { nodo: Element; padre: Node; antes: Node | null }[] = [];
     const montajes = slides.map((s) => {
       const montaje = crear("div", "rueda__montaje");
-      s.querySelectorAll(".rueda__plato-anillo, .rueda__foto").forEach((nodo) => {
-        mudanzas.push({ nodo, padre: nodo.parentNode as Node, antes: nodo.nextSibling });
-        nodo.setAttribute("draggable", "false");
-        montaje.append(nodo);
-      });
+      const plato = s.querySelector(".rueda__plato");
+      if (plato) {
+        mudanzas.push({ nodo: plato, padre: plato.parentNode as Node, antes: plato.nextSibling });
+        plato.querySelectorAll("img, svg").forEach((el) => el.setAttribute("draggable", "false"));
+        montaje.append(plato);
+      }
       capaProductos.append(montaje);
       return montaje;
     });
+    const platos = montajes.map((m) => m.querySelector<HTMLElement>(".rueda__plato"));
     const fotos = montajes.map((m) => m.querySelector<HTMLImageElement>(".rueda__foto"));
 
     // Contador con rodillo ("01 — 06")
@@ -437,8 +456,6 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
 
     const setX = montajes.map((m) => gsap.quickSetter(m, "x", "px") as (v: number) => void);
     const setY = montajes.map((m) => gsap.quickSetter(m, "y", "px") as (v: number) => void);
-    const setS = montajes.map((m) => gsap.quickSetter(m, "scale") as (v: number) => void);
-    const setO = montajes.map((m) => gsap.quickSetter(m, "opacity") as (v: number) => void);
     const setGiro = gsap.quickSetter(rueda, "rotation", "deg") as (v: number) => void;
     const setFlotX = nodosFlotantes.map(({ nodo }) => gsap.quickSetter(nodo, "x", "px") as (v: number) => void);
     const setFlotY = nodosFlotantes.map(({ nodo }) => gsap.quickSetter(nodo, "y", "px") as (v: number) => void);
@@ -459,18 +476,25 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         const angulo = g.anguloLectura + (d * Math.PI) / 3;
         setX[k](g.centro.x + g.radioOrbita * Math.sin(angulo) - g.tamanio / 2);
         setY[k](g.centro.y - g.radioOrbita * Math.cos(angulo) - g.tamanio / 2);
-        setS[k](escalaPorDistancia(d));
-        setO[k](opacidadPorDistancia(d));
+        const plato = platos[k];
+        if (plato) plato.style.scale = String(escalaPorDistancia(d, n));
       }
       // Parallax suave de los ingredientes flotantes (menor que la tabla y distinto por pieza)
       const rel = giro - pasos / 2;
       for (let i = 0; i < nodosFlotantes.length; i += 1) {
         const vel = nodosFlotantes[i].cfg.velocidad;
-        setFlotX[i](anclasFlotantes[i].x - rel * vel * 14);
-        setFlotY[i](anclasFlotantes[i].y + rel * vel * 7);
-        setFlotRot[i](-rel * vel * 9);
+        setFlotX[i](anclasFlotantes[i].x - rel * vel * 8);
+        setFlotY[i](anclasFlotantes[i].y + rel * vel * 4);
+        setFlotRot[i](-rel * vel * 7);
       }
     };
+
+    // Suavizado inercial (~0.6 s) cuando el cursor desliza sin clic sobre la tabla
+    const suavizarGiroCursor = gsap.quickTo(estado, "giro", {
+      duration: 0.6,
+      ease: "power3.out",
+      onUpdate: render,
+    });
 
     const svh = medirSvh();
     const layout = (): void => {
@@ -480,13 +504,14 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         const arriba = carrusel.getBoundingClientRect().top - rectSeccion.top;
         const libreAbajo = parseFloat(getComputedStyle(carrusel).paddingBottom) || 0;
         const areaAbajo = arriba + carrusel.clientHeight - libreAbajo;
-        g = geometriaDesktop(ancho, seccion.clientHeight, arriba, areaAbajo);
 
         // Límite derecho de la columna izquierda (texto + controles) para no pisar ni activar giro ahí
         const textoEl = slides[Math.max(0, pasoMostrado)]?.querySelector<HTMLElement>(".rueda__texto");
         const derTexto = textoEl ? textoEl.getBoundingClientRect().right - rectSeccion.left : 0.4 * ancho;
         const derControles = controles ? controles.getBoundingClientRect().right - rectSeccion.left : 0;
         const limiteIzq = Math.max(derTexto, derControles, 0.42 * ancho) + 16;
+
+        g = geometriaDesktop(ancho, seccion.clientHeight, arriba, areaAbajo, limiteIzq);
 
         Object.assign(zonaRueda.style, {
           display: "block",
@@ -508,11 +533,11 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       } else {
         zonaRueda.style.display = "none";
         indicador.style.removeProperty("left");
-        const tamanio = Math.min(0.48 * ancho, 0.29 * svh, 232);
+        const tamanio = Math.min(0.56 * ancho, 0.33 * svh, 252);
         seccion.style.setProperty("--rueda-tamanio", `${Math.round(tamanio)}px`);
         const top = zona.getBoundingClientRect().top - rectSeccion.top;
-        g = geometriaMobile(ancho, top + 0.98 * tamanio, tamanio);
-        seccion.style.setProperty("--oscuro-desde", `${Math.round(g.lectura.y + tamanio * 0.58)}px`);
+        g = geometriaMobile(ancho, top + 0.9 * tamanio, tamanio);
+        seccion.style.setProperty("--oscuro-desde", `${Math.round(g.lectura.y + tamanio * 0.52)}px`);
 
         nodosFlotantes.forEach(({ cfg, nodo }, i) => {
           nodo.hidden = !cfg.enMobile;
@@ -571,6 +596,9 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         s.inert = j !== paso;
         s.classList.toggle("rueda__slide--activa", j === paso);
       });
+      montajes.forEach((m, j) => {
+        m.classList.toggle("rueda__montaje--activo", j === paso);
+      });
       flechas[0].boton?.setAttribute("aria-disabled", String(paso === 0));
       flechas[1].boton?.setAttribute("aria-disabled", String(paso === pasos));
       precargar(paso - 1);
@@ -617,6 +645,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     const asentar = (destino: number, desdeCursor = false): void => {
       const paso = entre(destino, 0, pasos);
       limpiarTimerCursor();
+      suavizarGiroCursor.tween?.pause();
       animacion?.kill();
       objetivo = paso;
       if (!desdeCursor && cursorEst.dentro) {
@@ -637,11 +666,12 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         return;
       }
       marcarWillChange(true);
-      const duracion = Math.min(0.95, 0.36 + 0.18 * distancia);
+      const duracion = Math.min(1.02, 0.66 + 0.14 * distancia);
       animacion = gsap.to(estado, {
         giro: paso,
         duration: duracion,
-        ease: "power3.out",
+        ease: "power2.out",
+        overwrite: "auto",
         onUpdate: render,
         onComplete: () => {
           marcarWillChange(false);
@@ -706,8 +736,12 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         descartarPistaDefinitivo();
         marcarWillChange(true);
       }
-      estado.giro = mov.giro;
-      render();
+      if (consultaReducir.matches) {
+        estado.giro = mov.giro;
+        render();
+      } else {
+        suavizarGiroCursor(mov.giro);
+      }
 
       limpiarTimerCursor();
       timerAcomodoCursor = window.setTimeout(dispararAcomodoCursorPorPausa, PAUSA_ACOMODO_CURSOR_MS);
@@ -734,6 +768,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       if ((e.target as Element | null)?.closest("a, button")) return;
       limpiarTimerCursor();
       cursorEst = CURSOR_INICIAL;
+      suavizarGiroCursor.tween?.pause();
       animacion?.kill();
       const base = estado.giro;
       arrastre = {
@@ -849,6 +884,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       window.clearTimeout(vencimientoClick);
       window.clearTimeout(timerPista);
       limpiarTimerCursor();
+      suavizarGiroCursor.tween?.kill();
       animacion?.kill();
     });
 
@@ -860,8 +896,9 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       const ultimoPaso = Math.max(0, pasoMostrado);
       navegar = null;
       limpiezas.forEach((f) => f());
+      platos.forEach((p) => p?.style.removeProperty("scale"));
       for (const { nodo, padre, antes } of mudanzas) {
-        nodo.removeAttribute("draggable");
+        nodo.querySelectorAll("img, svg").forEach((el) => el.removeAttribute("draggable"));
         padre.insertBefore(nodo, antes);
       }
       for (const capa of [

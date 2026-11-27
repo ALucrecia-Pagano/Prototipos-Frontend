@@ -1,4 +1,4 @@
-import { conVolver, destinoTrasLogin, resolverVolver } from "../../../domain/rutas";
+import { conVolver, datosVolverAuth, destinoTrasLogin, resolverVolver } from "../../../domain/rutas";
 import {
   findUserByEmail,
   saveSession,
@@ -6,13 +6,15 @@ import {
   USUARIOS_DEMO,
   type CuentaDemo,
 } from "../../../utils/localStorage";
-import { navigate, rutaDeDestino } from "../../../utils/navigate";
+import { navigate, RUTAS, rutaDeDestino } from "../../../utils/navigate";
 
 type TipoMensaje = "error" | "exito";
 
 const form = document.querySelector<HTMLFormElement>("#form-login");
 const mensaje = document.querySelector<HTMLParagraphElement>("#mensaje");
 const subtitulo = document.querySelector<HTMLParagraphElement>("#subtitulo");
+const linkVolver = document.querySelector<HTMLAnchorElement>("#link-volver");
+const linkMarca = document.querySelector<HTMLAnchorElement>("#link-marca");
 const linkRegistro = document.querySelector<HTMLAnchorElement>("#link-registro");
 const inputEmail = document.querySelector<HTMLInputElement>("#email");
 const inputPassword = document.querySelector<HTMLInputElement>("#password");
@@ -20,6 +22,17 @@ const botonesDemo = document.querySelectorAll<HTMLButtonElement>("[data-cuenta-d
 
 // Destino validado contra la lista blanca (null si no hay o no es válido).
 const volver = resolverVolver(window.location.search);
+const infoVolver = datosVolverAuth(volver);
+
+if (linkVolver) {
+  linkVolver.href = rutaDeDestino(infoVolver.destino);
+  const etiqueta = linkVolver.querySelector<HTMLElement>("[data-volver-texto]");
+  if (etiqueta) etiqueta.textContent = infoVolver.texto;
+}
+
+if (linkMarca) {
+  linkMarca.href = RUTAS.landing;
+}
 
 // Muestra un mensaje con el estilo correspondiente al tipo.
 const mostrarMensaje = (texto: string, tipo: TipoMensaje): void => {

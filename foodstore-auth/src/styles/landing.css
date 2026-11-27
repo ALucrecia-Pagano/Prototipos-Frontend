@@ -376,14 +376,30 @@ html {
   text-transform: uppercase;
 }
 
+/* Contenedor cuadrado compartido por el anillo circular y la foto: ambos tienen
+   exactamente el mismo centro en reposo, durante el giro y en todas las escalas */
+.rueda__plato {
+  position: absolute;
+  inset: 8%;
+  z-index: 2;
+  width: 84%;
+  height: 84%;
+}
+
 /* Texto circular alrededor de cada plato: gira muy lento (48 s por vuelta) */
 .rueda__plato-anillo {
   position: absolute;
+  inset: 0;
   z-index: 3;
-  inset: 8.5%;
-  width: 83%;
-  height: 83%;
+  width: 100%;
+  height: 100%;
+  max-width: none;
   pointer-events: none;
+}
+
+.rueda__plato-anillo-giro {
+  transform-box: view-box;
+  transform-origin: 120px 120px;
   animation: giro-plato-anillo 48s linear infinite;
 }
 
@@ -394,13 +410,12 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rueda__plato-anillo {
+  .rueda__plato-anillo-giro {
     animation: none !important;
   }
 }
 
-/* Brillo cálido entre la plancha y el producto (reemplaza a los ingredientes
-   flotantes mientras no haya imágenes) */
+/* Brillo cálido entre la plancha y el producto */
 .rueda__visual::after {
   content: "";
   position: absolute;
@@ -412,14 +427,15 @@ html {
   pointer-events: none;
 }
 
-/* Las fotos traen fondo: se recortan en círculo, como un plato apoyado en la
-   plancha, con una sombra suave de contacto debajo. */
+/* Las fotos traen fondo: se recortan en círculo dentro de .rueda__plato dejando
+   un aire uniforme hasta el anillo de texto circular (nunca pisan letras). */
 .rueda__foto {
   position: absolute;
   z-index: 2;
-  inset: 16%;
-  width: 68%;
-  height: 68%;
+  inset: 11.5%;
+  width: 77%;
+  height: 77%;
+  max-width: none;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: var(--sombra-plato);
@@ -715,21 +731,29 @@ html {
   position: absolute;
   top: 0;
   left: 0;
-  will-change: transform, opacity;
+  opacity: 1;
+  will-change: transform;
+}
+
+.rueda__montaje .rueda__plato {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
 }
 
 .rueda__montaje .rueda__foto {
-  inset: 0;
-  width: 100%;
-  height: 100%;
   box-shadow: var(--sombra-plato-grande);
+  transition: filter var(--dur-2) var(--ease-out);
 }
 
-.rueda__montaje .rueda__plato-anillo {
-  z-index: 3;
-  inset: -11%;
-  width: 122%;
-  height: 122%;
+/* Los platos no activos se mantienen 100 % opacos; jerarquizan por escala y leve brillo menor */
+.rueda__montaje:not(.rueda__montaje--activo) .rueda__foto {
+  filter: brightness(0.74) saturate(0.92);
+}
+
+.rueda__montaje:not(.rueda__montaje--activo) .rueda__plato-texto {
+  fill: rgb(191 148 107 / 0.42);
 }
 
 /* Ingredientes flotantes con sombra suave (drop-shadow) y flotación lenta en reposo */
@@ -786,11 +810,11 @@ html {
   }
 }
 
-/* Oscurece detrás de la columna izquierda para garantizar contraste AA */
+/* Oscurece la pizarra detrás de la columna izquierda (debajo de los platos) para contraste AA */
 .rueda__oscuro {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 1;
   background: linear-gradient(
     90deg,
     rgb(11 8 6 / 0.92) 0%,
@@ -1185,7 +1209,7 @@ html {
 }
 
 .rueda__zona {
-  height: calc(var(--rueda-tamanio, 200px) * 1.64);
+  height: calc(var(--rueda-tamanio, 210px) * 1.54);
 }
 
 .rueda--compacta .rueda__lista {
@@ -2201,5 +2225,74 @@ html {
 @media (min-width: 768px) {
   .footer__grid {
     grid-template-columns: 1.2fr 1fr 1fr;
+  }
+}
+
+/* === volver arriba === */
+
+.landing .toast-region {
+  bottom: calc(var(--sp-5) + 56px);
+}
+
+.volver-arriba {
+  position: fixed;
+  right: var(--gutter);
+  bottom: var(--sp-5);
+  z-index: 90;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  border-color: var(--c-pista-borde);
+  border-radius: 50%;
+  background-color: var(--c-pista-fondo);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--c-crema);
+  box-shadow: var(--sombra-1);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out),
+    visibility 0s linear var(--dur-2),
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+
+.volver-arriba--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out),
+    visibility 0s linear 0s,
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+
+.volver-arriba:hover:not(:disabled) {
+  border-color: var(--c-caramelo-hover);
+  background-color: var(--c-carbon-2);
+}
+
+@media (min-width: 768px) {
+  .volver-arriba {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .volver-arriba,
+  .volver-arriba--visible {
+    transform: none;
+    transition: opacity var(--dur-1) linear, visibility 0s linear 0s;
   }
 }

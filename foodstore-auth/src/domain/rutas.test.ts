@@ -3,6 +3,7 @@ import { Rol } from "../types/Rol";
 import type { SessionUser } from "../types/IUser";
 import {
   conVolver,
+  datosVolverAuth,
   decidirAcceso,
   destinoTrasLogin,
   obtenerZona,
@@ -171,4 +172,30 @@ describe("decidirAcceso", () => {
       expect(decidirAcceso(Rol.ADMIN, null, "checkout")).toEqual({ tipo: "redirigir", destino: "login" });
     });
   });
+});
+
+describe("datosVolverAuth (enlace superior de login y registro)", () => {
+  it("sin parámetro volver lleva a la carta principal", () => {
+    expect(datosVolverAuth(resolverVolver(""))).toEqual({
+      destino: "landing",
+      texto: "Volver a la carta",
+    });
+  });
+
+  it("con ?volver=checkout en lista blanca vuelve al pedido", () => {
+    expect(datosVolverAuth(resolverVolver("?volver=checkout"))).toEqual({
+      destino: "checkout",
+      texto: "Volver al pedido",
+    });
+  });
+
+  it.each(["?volver=admin", "?volver=https://evil.com", "?volver=//evil.com"])(
+    "con %s fuera de lista blanca cae seguro en Volver a la carta",
+    (search) => {
+      expect(datosVolverAuth(resolverVolver(search))).toEqual({
+        destino: "landing",
+        texto: "Volver a la carta",
+      });
+    }
+  );
 });

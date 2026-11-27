@@ -29,7 +29,7 @@ export const nombreConAcento = (p: Producto): string =>
 // Precio del tamaño por defecto, sin extras. "desde" si hay más de un tamaño.
 export const precioDesde = (p: Producto): string => {
   const base = precioUnitario(p, p.tamanios[0].id, []) ?? p.precioBase;
-  return p.tamanios.length > 1 ? `desde ${formatearARS(base)}` : formatearARS(base);
+  return p.tamanios.some((t) => t.precioExtra > 0) ? `desde ${formatearARS(base)}` : formatearARS(base);
 };
 
 interface OpcionesImagen {

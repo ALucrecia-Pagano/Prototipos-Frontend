@@ -29,6 +29,7 @@ const RUTA_POR_VOLVER: Record<DestinoVolver, string> = {
 };
 
 export const rutaDeDestino = (destino: DestinoRedireccion): string => {
+  if (destino === "landing") return RUTAS.landing;
   if (destino === "login") return LOGIN_ROUTE;
   if (destino === Rol.ADMIN || destino === Rol.CLIENT) return HOME_POR_ROL[destino];
   return RUTA_POR_VOLVER[destino];
