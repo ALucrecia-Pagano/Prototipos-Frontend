@@ -5,20 +5,41 @@
 const ID_REGION = "anuncios";
 const DURACION_TOAST_MS = 3200;
 
-// Con un <dialog> modal abierto (drawer, ficha) el resto de la página queda
-// inerte y por debajo del top layer: ahí un toast no se vería ni se leería.
-// Las regiones se mudan al diálogo abierto y vuelven a <body> cuando se cierra.
+// Con un <dialog> modal abierto (drawer, ficha, mesa) el resto de la página
+// queda inerte y por debajo del top layer: ahí un toast no se vería ni se
+// leería. Las regiones viven en el último diálogo abierto (el de más arriba) o
+// en <body>, y se mudan también cuando un diálogo se abre o se cierra con un
+// toast ya visible: si no, el toast quedaba detrás del drawer, asomando cortado
+// por su borde izquierdo y con "Deshacer" inalcanzable.
+const destinoActual = (): HTMLElement => {
+  const abiertos = document.querySelectorAll<HTMLDialogElement>("dialog[open]");
+  return abiertos[abiertos.length - 1] ?? document.body;
+};
+
+const regionesExistentes = (): HTMLElement[] =>
+  [document.getElementById(ID_REGION), document.querySelector<HTMLElement>(".toast-region")].filter(
+    (r): r is HTMLElement => r !== null
+  );
+
 const ubicar = (region: HTMLElement): HTMLElement => {
-  const dialogo = document.querySelector<HTMLDialogElement>("dialog[open]");
-  const destino = dialogo ?? document.body;
-  if (region.parentElement !== destino) {
-    destino.append(region);
-    dialogo?.addEventListener("close", () => document.body.append(region), { once: true });
-  }
+  const destino = destinoActual();
+  if (region.parentElement !== destino) destino.append(region);
   return region;
 };
 
+let observando = false;
+
+// Un solo observador por página, a partir del primer aviso.
+const seguirDialogos = (): void => {
+  if (observando) return;
+  observando = true;
+  new MutationObserver(() => {
+    for (const region of regionesExistentes()) ubicar(region);
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+};
+
 const regionAnuncios = (): HTMLElement => {
+  seguirDialogos();
   const existente = document.getElementById(ID_REGION);
   if (existente) return ubicar(existente);
   const region = document.createElement("div");
@@ -46,6 +67,7 @@ export const anunciar = (texto: string): void => {
 // anuncia la región aria-live), pero su botón de acción ("Deshacer") tiene que
 // poder alcanzarse con teclado y lector.
 const regionToasts = (): HTMLElement => {
+  seguirDialogos();
   const existente = document.querySelector<HTMLElement>(".toast-region");
   if (existente) return ubicar(existente);
   const region = document.createElement("div");

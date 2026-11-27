@@ -232,6 +232,61 @@
             <li class="paso"><span class="paso__num num" aria-hidden="true">4</span><p><strong>Seguí</strong> tu pedido en vivo hasta que llega.</p></li>
           </ol>
         </div>
+
+        <!-- E11: reserva de demo. Las opciones de día y hora salen de data/local.ts. -->
+        <div class="reserva" id="reservar" role="region" aria-labelledby="reserva-titulo">
+          <div class="reserva__principal">
+            <div class="reserva__encabezado">
+              <h3 id="reserva-titulo" class="reserva__titulo" tabindex="-1">Reservá tu <em>mesa</em></h3>
+              <p class="reserva__aviso"><span class="reserva__aviso-marca">Demo</span> No se envía nada: la reserva no llega a ningún lado.</p>
+            </div>
+
+            <form class="reserva__form" id="reserva-form" novalidate>
+              <div class="campo">
+                <label class="campo__label" for="reserva-dia">Día</label>
+                <select class="campo__input" id="reserva-dia" name="dia" aria-describedby="error-reserva-dia"></select>
+                <p class="campo__error" id="error-reserva-dia"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__label" for="reserva-hora">Hora</label>
+                <select class="campo__input" id="reserva-hora" name="hora" aria-describedby="error-reserva-hora"></select>
+                <p class="campo__error" id="error-reserva-hora"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__label" for="reserva-personas">Personas</label>
+                <select class="campo__input" id="reserva-personas" name="personas" aria-describedby="error-reserva-personas"></select>
+                <p class="campo__error" id="error-reserva-personas"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__label" for="reserva-nombre">A nombre de</label>
+                <input class="campo__input" id="reserva-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="error-reserva-nombre">
+                <p class="campo__error" id="error-reserva-nombre"></p>
+              </div>
+              <div class="campo reserva__campo-ancho">
+                <label class="campo__label" for="reserva-celular">Celular <span class="campo__opcional">(opcional)</span></label>
+                <input class="campo__input" id="reserva-celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="ayuda-reserva-celular error-reserva-celular">
+                <p class="campo__ayuda" id="ayuda-reserva-celular">Por si hay que avisarte algo de la mesa.</p>
+                <p class="campo__error" id="error-reserva-celular"></p>
+              </div>
+              <button type="submit" class="btn btn--primario reserva__enviar">Reservar mesa</button>
+            </form>
+
+            <div class="reserva__ok" id="reserva-ok" hidden>
+              <p class="reserva__ok-texto" id="reserva-ok-texto" tabindex="-1"></p>
+              <p class="reserva__ok-detalle" id="reserva-ok-detalle"></p>
+              <button type="button" class="btn btn--borde" id="reserva-otra">Hacer otra reserva</button>
+            </div>
+          </div>
+
+          <aside class="reserva__info" aria-label="Horarios y dirección">
+            <h4 class="reserva__info-titulo">Horarios</h4>
+            <p data-local="horario"></p>
+            <p class="reserva__info-detalle" data-local="franjas"></p>
+            <h4 class="reserva__info-titulo">Dirección</h4>
+            <p data-local="direccion"></p>
+            <p class="reserva__info-detalle">Si venís con QR de mesa, desde la carta podés llamar al mozo.</p>
+          </aside>
+        </div>
       </div>
     </section>
   </main>

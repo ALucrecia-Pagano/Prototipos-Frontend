@@ -12,6 +12,15 @@ export const LOCAL = {
   horario: "Martes a domingo, 19:30 a 00:30",
   envio: { costo: 2900, gratisDesde: 45000 },
   mesas: { min: 1, max: 40 },
+  // Reservas (demo): días que abre (0 = domingo … 6 = sábado; los lunes cierra),
+  // franjas de la casa cada media hora y hasta cuántos días adelante se reserva.
+  reservas: {
+    diasAbierto: [0, 2, 3, 4, 5, 6],
+    franjas: ["19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00"],
+    personas: { min: 1, max: 12 },
+    diasAdelante: 14,
+    anticipacionMinutos: 30, // para hoy, solo franjas que empiezan dentro de media hora o más
+  },
   zonas: [
     { id: "ciudad", nombre: "Ciudad de Mendoza" },
     { id: "godoy-cruz", nombre: "Godoy Cruz" },

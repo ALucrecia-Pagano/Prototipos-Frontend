@@ -10,8 +10,10 @@ import type { NuevoItem } from "../../types/Carrito";
 import type { CategoriaId, Producto } from "../../types/Producto";
 import { montarFicha } from "../../ui/fichaProducto";
 import { montarDrawerCarrito } from "../../ui/drawerCarrito";
+import { montarReserva } from "../../ui/formReserva";
 import { montarHeader, textoAgregado } from "../../ui/header";
 import { icono } from "../../ui/iconos";
+import { montarPanelMesa } from "../../ui/panelMesa";
 import {
   escapar,
   imagenProducto,
@@ -293,12 +295,15 @@ const montarCarta = (): void => {
 
 const montarLocal = (): void => {
   const poner = (clave: string, texto: string): void => {
-    const el = $<HTMLElement>(`[data-local="${clave}"]`);
-    if (el) el.textContent = texto;
+    document.querySelectorAll<HTMLElement>(`[data-local="${clave}"]`).forEach((el) => {
+      el.textContent = texto;
+    });
   };
   poner("direccion", LOCAL.direccion);
   poner("horario", LOCAL.horario);
   poner("telefono", `${LOCAL.telefono} (ficticio)`);
+  const franjas = LOCAL.reservas.franjas;
+  poner("franjas", `Reservas de ${franjas[0]} a ${franjas[franjas.length - 1]}, cada media hora. Los lunes cerramos.`);
   poner(
     "envio",
     `${formatearARS(LOCAL.envio.costo)} · gratis desde ${formatearARS(LOCAL.envio.gratisDesde)}. Retiro y salón sin costo.`
@@ -372,8 +377,10 @@ const montarVolverArriba = (): void => {
   actualizar();
 };
 
-// QR de mesa simulado (D19): `?mesa=N` válido queda guardado para el checkout.
-mesaActiva(window.location.search, sesion);
+// QR de mesa simulado (D19): `?mesa=N` válido queda guardado para el checkout
+// y habilita el servicio en mesa (E11: mozo, cuenta, pedidos rápidos).
+const mesa = mesaActiva(window.location.search, sesion);
+if (mesa !== null) montarPanelMesa(mesa);
 
 montarHeader();
 const drawer = montarDrawerCarrito();
@@ -382,6 +389,7 @@ montarArmado();
 montarCategorias();
 montarCarta();
 montarLocal();
+montarReserva();
 montarVolverArriba();
 
 // Llegada tras ingresar/registrarse (#carta): la carta se arma con JS y la

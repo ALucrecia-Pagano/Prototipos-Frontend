@@ -803,3 +803,178 @@
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
+
+/* — Llamados de mesa (E11) — */
+
+/* En mobile y tablet van antes que los pedidos: son lo más urgente. */
+@media (max-width: 1279px) {
+  .adm-llamados {
+    order: -1;
+  }
+}
+
+.adm-llamados__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.adm-llamados__cabecera .adm__subtitulo {
+  margin: 0;
+}
+
+.adm-llamados__cabecera .adm__subtitulo:focus {
+  outline: none;
+}
+
+.adm-llamados__contador {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.adm-llamados__contador--alerta {
+  color: var(--cta);
+}
+
+.adm-llamados__lista {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-llamados__lista[hidden] {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .adm-llamados__lista {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+.adm-llamado {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--c-linea-fuerte);
+  border-radius: var(--r-md);
+  background-color: var(--c-carbon-3);
+}
+
+.adm-llamado--pendiente {
+  box-shadow: inset 3px 0 0 var(--c-dorado);
+}
+
+.adm-llamado--en-camino {
+  box-shadow: inset 3px 0 0 var(--c-exito);
+}
+
+.adm-llamado--nuevo {
+  background-color: color-mix(in srgb, var(--cta) 12%, var(--c-carbon-3));
+  box-shadow: inset 3px 0 0 var(--cta);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .adm-llamado--nuevo {
+    animation: adm-llegada var(--dur-3) var(--ease-out);
+  }
+}
+
+.adm-llamado__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.adm-llamado__mesa {
+  white-space: nowrap;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.adm-llamado__estado {
+  margin-left: auto;
+  padding: 2px var(--sp-2);
+  border: 1px solid currentColor;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.adm-llamado--pendiente .adm-llamado__estado {
+  color: var(--c-dorado);
+}
+
+.adm-llamado--en-camino .adm-llamado__estado {
+  color: var(--c-exito);
+}
+
+.adm-llamado__tipo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+}
+
+.adm-llamado__icono {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.adm-llamado__hace {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.adm-llamado__acciones {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+.adm-llamado__boton {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.adm-llamado__boton svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* KPI chico: llamados pendientes */
+.adm-kpi--llamados .adm-kpi__valor {
+  color: var(--cta);
+}
+
+@media (max-width: 767px) {
+  .adm-kpi--llamados {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .adm-kpi--llamados .adm-kpi__valor {
+    font-size: var(--fs-lg);
+  }
+}
+
+@media (min-width: 768px) {
+  .adm-kpis__lista {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.4fr);
+  }
+}

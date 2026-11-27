@@ -33,6 +33,7 @@ import { anunciar, avisar } from "../../../ui/toast";
 import { logout } from "../../../utils/auth";
 import { getSession } from "../../../utils/localStorage";
 import { RUTAS } from "../../../utils/navigate";
+import { montarLlamados } from "./llamados";
 
 // Panel admin de pedidos (E10). Todo cálculo sale del dominio (panel.ts y
 // pedido.ts); acá solo se pinta y se conectan los eventos. El store avisa los
@@ -506,3 +507,4 @@ ESCRITORIO.addEventListener("change", () => pintar());
 pintar();
 pedidos.suscribir(alCambiarPedidos);
 window.setInterval(cadaSegundo, 1000);
+montarLlamados();

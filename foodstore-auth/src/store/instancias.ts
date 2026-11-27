@@ -1,6 +1,7 @@
 import { CATALOGO } from "../data/catalogo";
 import { canalVentana } from "./canal";
 import { crearCarritoStore } from "./carritoStore";
+import { crearLlamadosStore } from "./llamadosStore";
 import { crearPedidosStore } from "./pedidosStore";
 import { limpiarObsoletas, storageSeguro } from "./persistencia";
 
@@ -19,6 +20,12 @@ export const carrito = crearCarritoStore({
 });
 
 export const pedidos = crearPedidosStore({
+  storage: local,
+  canal,
+});
+
+// Servicio en mesa (E11): lo escribe el cliente desde la mesa y lo atiende el admin.
+export const llamados = crearLlamadosStore({
   storage: local,
   canal,
 });

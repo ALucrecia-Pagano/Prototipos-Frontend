@@ -69,6 +69,10 @@
                     <dt class="adm-kpi__nombre">Cancelados</dt>
                     <dd class="adm-kpi__valor num" data-kpi="cancelados">0</dd>
                 </div>
+                <div class="adm-kpi adm-kpi--llamados">
+                    <dt class="adm-kpi__nombre">Llamados pendientes</dt>
+                    <dd class="adm-kpi__valor num" data-llamados-pendientes>0</dd>
+                </div>
                 <div class="adm-kpi adm-kpi--dinero">
                     <dt class="adm-kpi__nombre">Facturación del día <span class="adm-kpi__aclaracion">sin cancelados</span></dt>
                     <dd class="adm-kpi__valor num" data-kpi="facturacion">$ 0</dd>
@@ -104,9 +108,12 @@
                 </div>
             </section>
 
-            <!-- E11+: el cliente va a poder llamar al mozo y pedir la cuenta desde la mesa. -->
-            <aside class="adm-llamados" aria-labelledby="adm-llamados-titulo">
-                <h2 class="adm__subtitulo" id="adm-llamados-titulo">Llamados de mesa</h2>
+            <!-- E11: lo que piden las mesas que entraron con ?mesa=N (llamados.ts). -->
+            <aside class="adm-llamados" id="adm-llamados" aria-labelledby="adm-llamados-titulo">
+                <div class="adm-llamados__cabecera">
+                    <h2 class="adm__subtitulo" id="adm-llamados-titulo" tabindex="-1">Llamados de mesa</h2>
+                    <p class="adm-llamados__contador" data-llamados-resumen>Sin pendientes</p>
+                </div>
                 <ul class="adm-llamados__lista" id="adm-llamados-lista" hidden></ul>
                 <div class="adm-llamados__vacio" id="adm-llamados-vacio">
                     <p class="adm-llamados__vacio-titulo">Sin llamados</p>

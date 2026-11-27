@@ -20,7 +20,9 @@ export type NombreIcono =
   | "huevo"
   | "picante"
   | "veggie"
-  | "vegana";
+  | "vegana"
+  | "campana"
+  | "cuenta";
 
 const envolverSvg = (contenido: string, clase?: string): string => {
   const attrClase = clase ? ` class="${clase.replace(/"/g, "&quot;")}"` : "";
@@ -64,6 +66,10 @@ const TRAZOS: Record<NombreIcono, string> = {
     '<path d="M19.5 4.5c-6.8.3-12.2 3.8-13.6 9.8-.4 1.7.3 3.5 1.8 4.4 1.5.9 3.4.9 4.9 0 5-3 6.8-8.1 6.9-14.2z"/><path d="M5 19.5c2.8-3.2 6.4-6.1 10.8-8.3"/>',
   vegana:
     '<path d="M12 20.5v-8.5"/><path d="M12 14c-4.4 0-7.5-2.7-7.5-6.8 4.1 0 7.5 2.7 7.5 6.8z"/><path d="M12 12c0-4.1 3.4-6.8 7.5-6.8 0 4.1-3.1 6.8-7.5 6.8z"/>',
+  campana:
+    '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14l1.5-2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M12 3.5v2"/>',
+  cuenta:
+    '<path d="M6.5 3.5h11v17l-2.2-1.5-2.1 1.5-2.2-1.5-2.2 1.5-2.3-1.5z"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3"/>',
 };
 
 export const ICONOS: Record<NombreIcono, string> = {
@@ -89,6 +95,8 @@ export const ICONOS: Record<NombreIcono, string> = {
   picante: envolverSvg(TRAZOS.picante),
   veggie: envolverSvg(TRAZOS.veggie),
   vegana: envolverSvg(TRAZOS.vegana),
+  campana: envolverSvg(TRAZOS.campana),
+  cuenta: envolverSvg(TRAZOS.cuenta),
 };
 
 export const icono = (nombre: NombreIcono, clase?: string): string =>
