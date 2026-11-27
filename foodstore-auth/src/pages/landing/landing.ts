@@ -1,34 +1,354 @@
-import { Rol } from "../../types/Rol";
-import { logout } from "../../utils/auth";
-import { getSession } from "../../utils/localStorage";
-import { HOME_POR_ROL, RUTAS } from "../../utils/navigate";
+import { urlIngrediente } from "../../assets/imagenes";
+import { buscarProducto, CATALOGO, CATEGORIAS, destacados, productosDeCategoria } from "../../data/catalogo";
+import { LOCAL } from "../../data/local";
+import { formatearARS, precioUnitario } from "../../domain/dinero";
+import { carrito } from "../../store/instancias";
+import type { NuevoItem } from "../../types/Carrito";
+import type { CategoriaId, IngredienteFlotante, Producto } from "../../types/Producto";
+import { montarFicha } from "../../ui/fichaProducto";
+import { montarHeader, textoAgregado } from "../../ui/header";
+import { icono } from "../../ui/iconos";
+import {
+  escapar,
+  imagenProducto,
+  nombreConAcento,
+  precioDesde,
+  tarjetaProducto,
+  textoConAcento,
+} from "../../ui/tarjetaProducto";
+import { avisar, anunciar } from "../../ui/toast";
 
-// Landing provisoria (E1): links según la sesión. Se reemplaza en E4.
-const linkCheckout = document.querySelector<HTMLAnchorElement>("#link-checkout");
-const linkCuenta = document.querySelector<HTMLAnchorElement>("#link-cuenta");
-const estadoSesion = document.querySelector<HTMLParagraphElement>("#estado-sesion");
-const botonLogout = document.querySelector<HTMLButtonElement>("#logoutButton");
+// Landing (E4): versión estática completa. Las animaciones de scroll (rueda,
+// cinta, armado, plancha, apiladas) llegan en E6–E8 sobre este mismo HTML.
 
-const sesion = getSession();
+const $ = <T extends Element>(sel: string): T | null => document.querySelector<T>(sel);
 
-if (linkCheckout) linkCheckout.href = RUTAS.checkout;
+const reducirMovimiento = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-if (linkCuenta) {
-  if (sesion) {
-    linkCuenta.href = HOME_POR_ROL[sesion.role];
-    linkCuenta.textContent = sesion.role === Rol.ADMIN ? "Panel" : "Mis pedidos";
-  } else {
-    linkCuenta.href = RUTAS.login;
+// --- Agregar al pedido (ficha y "+") ---
+
+const agregar = (nuevo: NuevoItem, p: Producto): void => {
+  carrito.agregar(nuevo);
+  avisar(textoAgregado(p.nombre));
+};
+
+const agregarRapido = (p: Producto): void =>
+  agregar({ productoId: p.id, tamanioId: p.tamanios[0].id, extrasIds: [], cantidad: 1 }, p);
+
+const ficha = montarFicha({ alAgregar: agregar });
+
+// --- 3.1 Rueda (versión estática: carrusel con scroll-snap) ---
+
+const dosDigitos = (n: number): string => String(n).padStart(2, "0");
+
+// Ingredientes flotantes (3.1): solo se dibujan los que tienen archivo en
+// src/assets/ingredientes/. Hoy no hay ninguno, así que no sale nada.
+const flotantesHtml = (flotantes: readonly IngredienteFlotante[]): string =>
+  flotantes
+    .map((f) => ({ f, url: urlIngrediente(f.imagen) }))
+    .filter((x): x is { f: IngredienteFlotante; url: string } => x.url !== null)
+    .map(
+      ({ f, url }) =>
+        `<img class="rueda__flotante" src="${url}" alt="" width="400" height="400" loading="lazy" decoding="async" data-profundidad="${f.profundidad}" style="--x: ${f.x}; --y: ${f.y}; --escala: ${f.escala}">`
+    )
+    .join("");
+
+const slideRueda = (p: Producto, i: number, total: number): string => `
+  <li class="rueda__slide" id="rueda-${p.id}" style="--tono: ${escapar(p.destacado?.tono ?? "#a87c56")}">
+    <article class="rueda__producto" aria-roledescription="producto" aria-label="${i + 1} de ${total}">
+      <div class="rueda__visual">
+        <svg class="rueda__plancha" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><use href="#svg-plancha"></use></svg>
+        ${imagenProducto(p, { clase: "rueda__foto", ancho: 800, alto: 800, prioridad: i === 0 })}
+        ${flotantesHtml(p.destacado?.flotantes ?? [])}
+      </div>
+      <div class="rueda__texto">
+        <p class="rueda__contador num" aria-hidden="true">${dosDigitos(i + 1)} <span>— ${dosDigitos(total)}</span></p>
+        <h2 class="rueda__nombre">${nombreConAcento(p)}</h2>
+        <p class="rueda__desc">${escapar(p.descripcion)}</p>
+        <ul class="rueda__chips" aria-label="Ingredientes">${p.ingredientes
+          .slice(0, 4)
+          .map((ing) => `<li class="chip chip--ingrediente">${escapar(ing)}</li>`)
+          .join("")}</ul>
+        <p class="rueda__precio num">${precioDesde(p)}</p>
+        <button type="button" class="btn btn--primario rueda__cta" data-abrir-ficha="${p.id}" aria-haspopup="dialog">
+          Ver y pedir<span class="visually-hidden"> ${escapar(p.nombre)}</span>${icono("flecha-derecha", "btn__flecha")}
+        </button>
+      </div>
+    </article>
+  </li>`;
+
+interface CarruselRueda {
+  marcar(i: number): void; // aria-current en slide y punto
+  anunciar(i: number): void; // aviso aria-live (solo cuando el cambio lo provoca la persona)
+  ir(i: number, inmediato?: boolean): void; // scroll del carrusel estático
+  alNavegar(fn: (i: number) => boolean): void; // la rueda animada toma puntos y flechas
+}
+
+const montarRueda = (): CarruselRueda | null => {
+  const lista = $<HTMLOListElement>("#rueda-lista");
+  const puntos = $<HTMLElement>("#rueda-puntos");
+  if (!lista) return null;
+  const productos = destacados();
+  lista.innerHTML = productos.map((p, i) => slideRueda(p, i, productos.length)).join("");
+  if (puntos) {
+    puntos.innerHTML = productos
+      .map(
+        (p, i) =>
+          `<li><button type="button" class="rueda__punto" data-ir-slide="${i}" aria-controls="rueda-lista" aria-label="Ver producto ${i + 1} de ${productos.length}: ${escapar(p.nombre)}"></button></li>`
+      )
+      .join("");
   }
-}
 
-if (estadoSesion && sesion) {
-  estadoSesion.textContent = `Ingresaste como ${sesion.email}.`;
-}
+  let actual = 0;
+  const marcar = (i: number): void => {
+    actual = i;
+    lista.querySelectorAll<HTMLElement>(".rueda__slide").forEach((s, j) => {
+      if (j === i) s.setAttribute("aria-current", "true");
+      else s.removeAttribute("aria-current");
+    });
+    puntos?.querySelectorAll<HTMLButtonElement>(".rueda__punto").forEach((b, j) => {
+      if (j === i) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+  };
+  const ir = (i: number, inmediato = false): void => {
+    const n = productos.length;
+    const destino = ((i % n) + n) % n;
+    lista.scrollTo({ left: destino * lista.clientWidth, behavior: inmediato || reducirMovimiento() ? "auto" : "smooth" });
+    marcar(destino);
+  };
+  // Si la rueda animada está activa, puntos y flechas llevan a su paso.
+  let navegarAnimada: (i: number) => boolean = () => false;
+  const navegar = (i: number): void => {
+    if (!navegarAnimada(i)) ir(i);
+  };
 
-if (botonLogout && sesion) {
-  botonLogout.hidden = false;
-  botonLogout.addEventListener("click", () => {
-    logout();
+  $("#rueda-anterior")?.addEventListener("click", () => navegar(actual - 1));
+  $("#rueda-siguiente")?.addEventListener("click", () => navegar(actual + 1));
+  puntos?.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>("[data-ir-slide]");
+    if (!b) return;
+    const i = Number(b.dataset.irSlide);
+    navegar(i);
   });
-}
+
+  let cuadro = 0;
+  lista.addEventListener("scroll", () => {
+    cancelAnimationFrame(cuadro);
+    cuadro = requestAnimationFrame(() => {
+      const i = Math.round(lista.scrollLeft / Math.max(1, lista.clientWidth));
+      if (i !== actual) marcar(Math.min(productos.length - 1, Math.max(0, i)));
+    });
+  });
+  // Las imágenes de ingredientes que fallen se quitan sin dejar rastro.
+  lista.querySelectorAll<HTMLImageElement>(".rueda__flotante").forEach((img) => {
+    img.addEventListener("error", () => img.remove(), { once: true });
+  });
+  marcar(0);
+  const anuncio = $<HTMLElement>("#rueda-anuncio");
+  const anunciar = (i: number): void => {
+    const p = productos[i];
+    if (anuncio && p) anuncio.textContent = `Producto ${i + 1} de ${productos.length}: ${p.nombre}`;
+  };
+  return {
+    marcar,
+    anunciar,
+    ir,
+    alNavegar: (fn) => {
+      navegarAnimada = fn;
+    },
+  };
+};
+
+// --- 3.3 Armá tu burger: tarjeta final ---
+
+const montarArmado = (): void => {
+  const destino = $<HTMLElement>("#armado-tarjeta");
+  const p = buscarProducto("smash-clasica");
+  if (!destino || !p) return;
+  destino.innerHTML = `
+    <div class="armado__tarjeta-media">${imagenProducto(p, { clase: "armado__foto", ancho: 800, alto: 800 })}</div>
+    <div class="armado__tarjeta-info">
+      <h3 class="armado__tarjeta-nombre">${nombreConAcento(p)}</h3>
+      <p class="armado__tarjeta-precio num">${formatearARS(precioUnitario(p, p.tamanios[0].id, []) ?? p.precioBase)}</p>
+      <div class="armado__acciones">
+        <button type="button" class="btn btn--borde" data-abrir-ficha="${p.id}" aria-haspopup="dialog">Personalizarla</button>
+        <button type="button" class="btn btn--primario" data-agregar-rapido="${p.id}">Agregar al pedido${icono("flecha-derecha", "btn__flecha")}</button>
+      </div>
+    </div>`;
+};
+
+// --- 3.5 Categorías (versión estática: tarjetas una debajo de otra) ---
+
+const INSIGNIA: Partial<Record<CategoriaId, string>> = {
+  hamburguesas: "smash-clasica",
+  pizzas: "especial-casa",
+  nachos: "nachos-cargados",
+  "hot-dogs": "hotdog-crispy",
+  papas: "papas-cheddar-bacon",
+};
+
+const montarCategorias = (): void => {
+  const lista = $<HTMLOListElement>("#categorias-lista");
+  if (!lista) return;
+  const cats = CATEGORIAS.filter((c) => INSIGNIA[c.id] !== undefined);
+  lista.innerHTML = cats
+    .map((c, i) => {
+      const productos = productosDeCategoria(c.id);
+      const minimo = Math.min(
+        ...productos.map((p) => precioUnitario(p, p.tamanios[0].id, []) ?? p.precioBase)
+      );
+      const insignia = buscarProducto(INSIGNIA[c.id] ?? "");
+      return `
+      <li class="apilada apilada--${c.id}">
+        <article class="apilada__cuerpo">
+          <div class="apilada__texto">
+            <p class="apilada__numero num" aria-hidden="true">${dosDigitos(i + 1)}/${dosDigitos(cats.length)}</p>
+            <h3 class="apilada__nombre">${textoConAcento(c.nombre, c.acento, "apilada__acento")}</h3>
+            <p class="apilada__frase">${escapar(c.frase)}</p>
+            <p class="apilada__opciones num">${productos.length} opciones desde ${formatearARS(minimo)}</p>
+            <button type="button" class="btn btn--borde" data-ver-categoria="${c.id}">Ver en la carta${icono("flecha-derecha", "btn__flecha")}</button>
+          </div>
+          ${insignia ? `<div class="apilada__media">${imagenProducto(insignia, { clase: "apilada__foto", ancho: 800, alto: 800 })}</div>` : ""}
+        </article>
+      </li>`;
+    })
+    .join("");
+};
+
+// --- 3.6 Carta completa con filtros ---
+
+type Filtro = CategoriaId | "todo";
+
+const textoMostrando = (filtro: Filtro, n: number): string => {
+  if (filtro === "todo") return `Mostrando ${n} ${n === 1 ? "producto" : "productos"}`;
+  const nombre = CATEGORIAS.find((c) => c.id === filtro)?.nombre.toLowerCase() ?? "";
+  return n === 1 ? `Mostrando 1 producto de ${nombre}` : `Mostrando ${n} ${nombre}`;
+};
+
+let aplicarFiltro: (filtro: Filtro, anunciarlo: boolean) => void = () => undefined;
+
+const montarCarta = (): void => {
+  const filtros = $<HTMLElement>("#carta-filtros");
+  const grilla = $<HTMLUListElement>("#carta-grilla");
+  const estado = $<HTMLElement>("#carta-estado");
+  if (!filtros || !grilla) return;
+
+  const opciones: { id: Filtro; nombre: string }[] = [
+    { id: "todo", nombre: "Todo" },
+    ...CATEGORIAS.map((c) => ({ id: c.id, nombre: c.nombre })),
+  ];
+  filtros.innerHTML = opciones
+    .map(
+      (o) =>
+        `<li><button type="button" class="chip chip--filtro" data-filtro="${o.id}" aria-pressed="${o.id === "todo"}" aria-controls="carta-grilla"><span class="chip__check" aria-hidden="true">${icono("check")}</span>${escapar(o.nombre)}</button></li>`
+    )
+    .join("");
+  grilla.innerHTML = CATALOGO.map(tarjetaProducto).join("");
+
+  aplicarFiltro = (filtro, anunciarlo) => {
+    let visibles = 0;
+    grilla.querySelectorAll<HTMLElement>(".tarjeta").forEach((t) => {
+      const ver = filtro === "todo" || t.dataset.categoria === filtro;
+      t.hidden = !ver;
+      if (ver) visibles += 1;
+    });
+    filtros.querySelectorAll<HTMLButtonElement>("[data-filtro]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.filtro === filtro));
+    });
+    const texto = textoMostrando(filtro, visibles);
+    if (estado) estado.textContent = texto;
+    if (anunciarlo) anunciar(texto);
+  };
+
+  filtros.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>("[data-filtro]");
+    if (b) aplicarFiltro(b.dataset.filtro as Filtro, true);
+  });
+  aplicarFiltro("todo", false);
+};
+
+// --- 3.9 El local: datos desde data/local.ts (fuente única) ---
+
+const montarLocal = (): void => {
+  const poner = (clave: string, texto: string): void => {
+    const el = $<HTMLElement>(`[data-local="${clave}"]`);
+    if (el) el.textContent = texto;
+  };
+  poner("direccion", LOCAL.direccion);
+  poner("horario", LOCAL.horario);
+  poner("telefono", `${LOCAL.telefono} (ficticio)`);
+  poner(
+    "envio",
+    `${formatearARS(LOCAL.envio.costo)} · gratis desde ${formatearARS(LOCAL.envio.gratisDesde)}. Retiro y salón sin costo.`
+  );
+  const zonas = $<HTMLElement>('[data-local="zonas"]');
+  if (zonas) zonas.innerHTML = LOCAL.zonas.map((z) => `<li class="chip chip--ingrediente">${escapar(z.nombre)}</li>`).join("");
+};
+
+// Scroll programático: siempre nativo (la página no tiene scroll suave propio).
+const desplazarA = (selector: string): void => {
+  $(selector)?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth" });
+};
+
+// --- Delegación: abrir ficha, agregar rápido, ver categoría ---
+
+document.addEventListener("click", (e) => {
+  const objetivo = e.target as Element;
+  const abrir = objetivo.closest<HTMLElement>("[data-abrir-ficha]");
+  if (abrir) {
+    ficha.abrir(abrir.dataset.abrirFicha ?? "", abrir);
+    return;
+  }
+  const rapido = objetivo.closest<HTMLElement>("[data-agregar-rapido]");
+  if (rapido) {
+    const p = buscarProducto(rapido.dataset.agregarRapido ?? "");
+    if (p) agregarRapido(p);
+    return;
+  }
+  // "Ver toda la carta": salta la rueda entera y deja el foco en el título de la carta.
+  const verCarta = objetivo.closest<HTMLElement>("[data-ver-carta]");
+  if (verCarta) {
+    e.preventDefault();
+    desplazarA("#carta");
+    $<HTMLElement>("#carta-titulo")?.focus({ preventScroll: true });
+    return;
+  }
+  const verCat = objetivo.closest<HTMLElement>("[data-ver-categoria]");
+  if (verCat) {
+    aplicarFiltro(verCat.dataset.verCategoria as Filtro, true);
+    const titulo = $<HTMLElement>("#carta-titulo");
+    desplazarA("#carta");
+    titulo?.focus({ preventScroll: true });
+  }
+});
+
+montarHeader();
+const carruselRueda = montarRueda();
+montarArmado();
+montarCategorias();
+montarCarta();
+montarLocal();
+
+const anio = $<HTMLElement>("#footer-anio");
+if (anio) anio.textContent = String(new Date().getFullYear());
+
+// --- Movimiento (E6): GSAP se carga aparte y solo si se puede animar ---
+// Con reduced-motion no se descargan y queda el carrusel estático de E4.
+
+let movimientoCargado = false;
+const cargarMovimiento = async (): Promise<void> => {
+  if (movimientoCargado || !carruselRueda) return;
+  movimientoCargado = true;
+  const { montarRuedaAnimada } = await import("../../motion/rueda");
+  const rueda = montarRuedaAnimada({
+    alCambiarPaso: (paso) => carruselRueda.marcar(paso),
+    alVolverAEstatico: (paso) => carruselRueda.ir(paso, true),
+    alAnunciar: (paso) => carruselRueda.anunciar(paso),
+  });
+  carruselRueda.alNavegar((i) => rueda.irAPaso(i));
+};
+
+const puedeAnimar = window.matchMedia("(prefers-reduced-motion: no-preference)");
+if (puedeAnimar.matches) void cargarMovimiento();
+else puedeAnimar.addEventListener("change", (e) => e.matches && void cargarMovimiento());

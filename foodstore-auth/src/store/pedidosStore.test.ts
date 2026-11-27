@@ -176,8 +176,8 @@ describe("crearPedidosStore", () => {
       const { pestania } = crearNavegadorFalso();
       const a = pestania();
       const b = pestania();
-      const cliente = crearPedidosStore({ storage: a.storage, canal: a.canal });
-      const admin = crearPedidosStore({ storage: b.storage, canal: b.canal });
+      const cliente = crearPedidosStore({ storage: a.storage, canal: a.canal, ahora: () => T0 });
+      const admin = crearPedidosStore({ storage: b.storage, canal: b.canal, ahora: () => T0 });
       const enAdmin = vi.fn();
       admin.suscribir(enAdmin);
 

@@ -97,14 +97,18 @@
   </dialog>
 
   <main id="contenido">
-    <!-- 3.1 Hero: la rueda (versión estática, E6 agrega el pin y el giro) -->
+    <!-- 3.1 Hero: la rueda (estática = carrusel de E4; motion/rueda.ts monta la rueda gigante) -->
     <section id="rueda" class="rueda" aria-labelledby="rueda-titulo">
       <div class="contenedor rueda__intro">
-        <p class="eyebrow">Plancha &amp; Horno · Mendoza</p>
-        <h1 id="rueda-titulo" class="rueda__titulo">Los <em>destacados</em> de la casa</h1>
+        <div class="rueda__intro-texto">
+          <p class="eyebrow">Plancha &amp; Horno · Mendoza</p>
+          <h1 id="rueda-titulo" class="rueda__titulo">Los <em>destacados</em> de la casa</h1>
+        </div>
+        <a class="btn btn--borde rueda__ver-carta" href="#carta" data-ver-carta>Ver toda la carta <span aria-hidden="true">↓</span></a>
       </div>
-      <div class="rueda__carrusel">
+      <div class="rueda__carrusel" role="region" aria-roledescription="carrusel" aria-label="Destacados de la casa">
         <ol id="rueda-lista" class="rueda__lista" aria-label="Productos destacados"></ol>
+        <p id="rueda-anuncio" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
         <div class="contenedor rueda__controles">
           <button id="rueda-anterior" type="button" class="btn btn--borde rueda__flecha" aria-controls="rueda-lista">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg>
