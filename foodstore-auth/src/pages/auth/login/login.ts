@@ -1,6 +1,9 @@
 import { conVolver, datosVolverAuth, destinoTrasLogin, resolverVolver } from "../../../domain/rutas";
+import { nombreVisible } from "../../../domain/sesion";
+import { Rol } from "../../../types/Rol";
 import {
   findUserByEmail,
+  guardarBienvenida,
   saveSession,
   tomarEmailPendiente,
   USUARIOS_DEMO,
@@ -87,8 +90,10 @@ if (form) {
       return;
     }
 
-    // c) Sesión y redirección: al destino de `volver` (cliente) o al home por rol.
+    // c) Sesión y redirección: el cliente va a `volver` o directo a la carta
+    // (con un saludo al llegar); el admin, a su panel.
     saveSession({ email: usuario.email, role: usuario.role });
+    if (usuario.role === Rol.CLIENT) guardarBienvenida(nombreVisible(usuario.email));
     navigate(rutaDeDestino(destinoTrasLogin(usuario.role, volver)));
   });
 

@@ -1,6 +1,8 @@
 import { conVolver } from "../../domain/rutas";
 import { Rol } from "../../types/Rol";
-import { getSession } from "../../utils/localStorage";
+import { textoBienvenida } from "../../domain/sesion";
+import { avisar } from "../../ui/toast";
+import { getSession, tomarBienvenida } from "../../utils/localStorage";
 import { navigate, RUTAS } from "../../utils/navigate";
 
 // Checkout provisorio (E1): prueba el recorrido "confirmar → login → volver".
@@ -17,6 +19,9 @@ const sesion = getSession();
 if (estadoSesion && sesion) {
   estadoSesion.textContent = `Ingresaste como ${sesion.email}.`;
 }
+
+const bienvenida = tomarBienvenida();
+if (bienvenida && sesion) avisar(textoBienvenida(bienvenida));
 
 botonConfirmar?.addEventListener("click", () => {
   const actual = getSession();

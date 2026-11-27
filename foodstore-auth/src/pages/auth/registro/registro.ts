@@ -1,13 +1,15 @@
 import { Rol } from "../../../types/Rol";
 import type { IUser } from "../../../types/IUser";
-import { conVolver, datosVolverAuth, resolverVolver } from "../../../domain/rutas";
+import { conVolver, datosVolverAuth, destinoTrasLogin, resolverVolver } from "../../../domain/rutas";
+import { nombreVisible } from "../../../domain/sesion";
 import {
   findUserByEmail,
   getUsers,
-  guardarEmailPendiente,
+  guardarBienvenida,
+  saveSession,
   saveUsers,
 } from "../../../utils/localStorage";
-import { LOGIN_ROUTE, navigate, RUTAS, rutaDeDestino } from "../../../utils/navigate";
+import { navigate, RUTAS, rutaDeDestino } from "../../../utils/navigate";
 
 type TipoMensaje = "error" | "exito";
 
@@ -101,13 +103,13 @@ if (form) {
       role: Rol.CLIENT,
     };
 
+    // Igual que tras el login: queda con la sesión iniciada y va a pedir
+    // (a la carta, o de vuelta al checkout si vino de ahí).
     saveUsers([...getUsers(), nuevoUsuario]);
-    guardarEmailPendiente(nuevoUsuario.email);
-    mostrarMensaje("Cuenta creada. Redirigiendo al login...", "exito");
+    saveSession({ email: nuevoUsuario.email, role: nuevoUsuario.role });
+    guardarBienvenida(nombreVisible(nuevoUsuario.email));
+    mostrarMensaje("Cuenta creada. ¡Ya podés pedir!", "exito");
     form.reset();
-
-    setTimeout(() => {
-      navigate(conVolver(LOGIN_ROUTE, volver));
-    }, 1500);
+    navigate(rutaDeDestino(destinoTrasLogin(nuevoUsuario.role, volver)));
   });
 }

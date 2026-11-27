@@ -2,29 +2,26 @@ import { urlIngrediente } from "../assets/imagenes";
 import { CLAVES, storageSeguro } from "../store/persistencia";
 import { CLIP_PATH_PIZARRA, URL_PIZARRA, crearRuedaPlancha } from "../ui/plancha";
 import {
-  CURSOR_INICIAL,
-  PAUSA_ACOMODO_CURSOR_MS,
   RUEDA_INICIAL,
-  acomodoAlSalirCursor,
-  acomodoPorPausaCursor,
+  avanzarGiroCursor,
   destinoAlSoltar,
-  entrarZonaCursor,
   giroArrastrando,
-  moverCursorEnZona,
   pasoMasCercano,
   procesarRueda,
+  puedeGirarCursor,
   pxPorPaso,
   velocidadHorizontal,
-  type EstadoCursor,
+  velocidadPorPosicion,
   type Muestra,
 } from "./arrastre";
 import { conMovimiento, gsap, iniciarMovimiento } from "./setup";
 
 // La rueda del hero (3.1, E6): tabla gigante de pizarra negra con borde partido
 // a mano, anillo de texto en caramelo, platos con su propio texto circular lento,
-// recortes de ingredientes flotando alrededor con parallax y giro tanto por
-// desplazamiento del cursor sin clic (escritorio con puntero fino, solo en la
-// zona de la rueda) como por arrastre, flechas, puntos, teclado y swipe táctil.
+// recortes de ingredientes flotando alrededor con parallax y giro tanto por la
+// POSICIÓN del cursor sin clic (escritorio con puntero fino, solo en la zona de
+// la rueda: el costado define la velocidad, con inercia y acomodo al frenar)
+// como por arrastre, flechas, puntos, teclado y swipe táctil.
 
 export interface DepsRuedaAnimada {
   readonly alCambiarPaso: (paso: number) => void; // aria-current de slides y puntos
@@ -147,6 +144,7 @@ const ICONO_PISTA_CURSOR =
   '<svg class="rueda__pista-icono" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 2.5 1.5 7l4 4.5M1.5 7h17M14.5 2.5 18.5 7l-4 4.5"/></svg>';
 
 const UMBRAL_ARRASTRE_PX = 6;
+const DURACION_ACOMODO_CURSOR_S = 0.7; // acomodo (power2.out) al frenar el giro por cursor
 const DURACION_PISTA_MS = 4000;
 
 interface ConfigFlotante {
@@ -379,7 +377,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     // Texto de ayuda inferior: cambia según puntero fino (escritorio) vs táctil
     const textoAyuda = (): string =>
       consultaPunteroFino.matches
-        ? "Mové el cursor hacia los costados para girar la tabla"
+        ? "Llevá el cursor hacia un costado para girar la tabla"
         : "Deslizá hacia un costado para girar la tabla";
 
     const indicador = crear(
@@ -488,13 +486,6 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         setFlotRot[i](-rel * vel * 7);
       }
     };
-
-    // Suavizado inercial (~0.6 s) cuando el cursor desliza sin clic sobre la tabla
-    const suavizarGiroCursor = gsap.quickTo(estado, "giro", {
-      duration: 0.6,
-      ease: "power3.out",
-      onUpdate: render,
-    });
 
     const svh = medirSvh();
     const layout = (): void => {
@@ -634,23 +625,26 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     // --- Acomodo suave en el producto destino ---
     let animacion: gsap.core.Tween | null = null;
     let objetivo = 0;
-    let cursorEst: EstadoCursor = CURSOR_INICIAL;
-    let timerAcomodoCursor = 0;
+    // Giro continuo por posición del cursor: velocidad actual (pasos/s) y la
+    // objetivo según el costado; un tick de GSAP integra mientras dura el giro.
+    let vCursor = 0;
+    let vObjetivoCursor = 0;
+    let girandoCursor = false;
 
-    const limpiarTimerCursor = (): void => {
-      window.clearTimeout(timerAcomodoCursor);
-      timerAcomodoCursor = 0;
+    const detenerGiroCursor = (): void => {
+      if (!girandoCursor) return;
+      girandoCursor = false;
+      vCursor = 0;
+      gsap.ticker.remove(tickCursor);
     };
 
-    const asentar = (destino: number, desdeCursor = false): void => {
+    // duracion: fija para el acomodo tras el giro por cursor (~0,7 s); si no,
+    // proporcional a la distancia (flechas, teclado, arrastre, puntos).
+    const asentar = (destino: number, duracionFija?: number): void => {
       const paso = entre(destino, 0, pasos);
-      limpiarTimerCursor();
-      suavizarGiroCursor.tween?.pause();
+      detenerGiroCursor();
       animacion?.kill();
       objetivo = paso;
-      if (!desdeCursor && cursorEst.dentro) {
-        cursorEst = entrarZonaCursor(cursorEst.ultimoX, paso, performance.now());
-      }
       if (paso !== pasoMostrado || Math.abs(paso - estado.giro) > 0.08) {
         ocultarIndicador();
         descartarPistaDefinitivo();
@@ -666,7 +660,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         return;
       }
       marcarWillChange(true);
-      const duracion = Math.min(1.02, 0.66 + 0.14 * distancia);
+      const duracion = duracionFija ?? Math.min(1.02, 0.66 + 0.14 * distancia);
       animacion = gsap.to(estado, {
         giro: paso,
         duration: duracion,
@@ -678,7 +672,29 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         },
       });
     };
-    navegar = (paso) => asentar(paso, false);
+    navegar = (paso) => asentar(paso);
+
+    function tickCursor(_tiempo: number, deltaMs: number): void {
+      const dt = Math.min(deltaMs, 100) / 1000; // una pestaña en pausa no da un salto enorme
+      const r = avanzarGiroCursor({ giro: estado.giro, v: vCursor }, vObjetivoCursor, dt, pasos);
+      vCursor = r.estado.v;
+      estado.giro = r.estado.giro;
+      render();
+      // Recién al frenar se acomoda y cambian texto, contador y aria-live
+      if (r.acomodo !== null) asentar(r.acomodo, DURACION_ACOMODO_CURSOR_S);
+    }
+
+    const iniciarGiroCursor = (): void => {
+      if (girandoCursor) return;
+      girandoCursor = true;
+      // Si venía acomodándose, parte de donde está sin perder el movimiento
+      animacion?.kill();
+      vCursor = 0;
+      ocultarIndicador();
+      descartarPistaDefinitivo();
+      marcarWillChange(true);
+      gsap.ticker.add(tickCursor);
+    };
 
     const limpiezas: (() => void)[] = [];
     const escuchar = <K extends keyof HTMLElementEventMap>(
@@ -708,54 +724,32 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       muestras: Muestra[];
     } | null = null;
 
-    const dispararAcomodoCursorPorPausa = (): void => {
-      const r = acomodoPorPausaCursor(cursorEst, pasos, performance.now());
-      cursorEst = r.estado;
-      if (r.destino !== null) asentar(r.destino, true);
+    const cursorHabilitado = (e: PointerEvent): boolean =>
+      desktop && consultaPunteroFino.matches && !consultaReducir.matches && e.pointerType !== "touch";
+
+    const actualizarObjetivoCursor = (clientX: number): void => {
+      const r = zonaRueda.getBoundingClientRect();
+      vObjetivoCursor = velocidadPorPosicion(clientX, r.left, r.width);
+      if (!girandoCursor && puedeGirarCursor(estado.giro, vObjetivoCursor, pasos)) iniciarGiroCursor();
     };
 
     escuchar(zonaRueda, "pointerenter", (e) => {
-      if (!desktop || !consultaPunteroFino.matches || e.pointerType === "touch" || arrastre) return;
-      cursorEst = entrarZonaCursor(e.clientX, estado.giro, performance.now());
+      if (!cursorHabilitado(e) || arrastre) return;
       mostrarPista(e.clientX, e.clientY);
+      actualizarObjetivoCursor(e.clientX);
     });
 
     escuchar(zonaRueda, "pointermove", (e) => {
-      if (!desktop || !consultaPunteroFino.matches || e.pointerType === "touch" || arrastre || e.buttons !== 0) return;
-      const ahora = performance.now();
-      if (!cursorEst.dentro) cursorEst = entrarZonaCursor(e.clientX, estado.giro, ahora);
+      if (!cursorHabilitado(e) || arrastre || e.buttons !== 0) return;
       if (!pistaDescartada) mostrarPista(e.clientX, e.clientY);
-
-      const mov = moverCursorEnZona(cursorEst, e.clientX, pasos, ahora);
-      cursorEst = mov.estado;
-      if (!cursorEst.girando) return;
-
-      if (mov.inicioGiro) {
-        animacion?.kill();
-        ocultarIndicador();
-        descartarPistaDefinitivo();
-        marcarWillChange(true);
-      }
-      if (consultaReducir.matches) {
-        estado.giro = mov.giro;
-        render();
-      } else {
-        suavizarGiroCursor(mov.giro);
-      }
-
-      limpiarTimerCursor();
-      timerAcomodoCursor = window.setTimeout(dispararAcomodoCursorPorPausa, PAUSA_ACOMODO_CURSOR_MS);
+      actualizarObjetivoCursor(e.clientX);
     });
 
+    // Al salir de la zona (o entrar a la columna de texto) frena con inercia y se acomoda
     escuchar(zonaRueda, "pointerleave", (e) => {
       if (!desktop || e.pointerType === "touch") return;
       ocultarPistaTemporal();
-      limpiarTimerCursor();
-      if (arrastre?.activo) return;
-      const salida = acomodoAlSalirCursor(cursorEst, pasos);
-      cursorEst = salida.estado;
-      if (salida.destino !== null) asentar(salida.destino, true);
-      else marcarWillChange(false);
+      vObjetivoCursor = 0;
     });
 
     // --- 2. Arrastre con clic (mouse) y swipe de a un producto (táctil / lápiz) ---
@@ -766,9 +760,8 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     const alBajar = (e: PointerEvent): void => {
       if (!e.isPrimary || e.button !== 0 || arrastre) return;
       if ((e.target as Element | null)?.closest("a, button")) return;
-      limpiarTimerCursor();
-      cursorEst = CURSOR_INICIAL;
-      suavizarGiroCursor.tween?.pause();
+      vObjetivoCursor = 0;
+      detenerGiroCursor();
       animacion?.kill();
       const base = estado.giro;
       arrastre = {
@@ -883,8 +876,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       observador.disconnect();
       window.clearTimeout(vencimientoClick);
       window.clearTimeout(timerPista);
-      limpiarTimerCursor();
-      suavizarGiroCursor.tween?.kill();
+      detenerGiroCursor();
       animacion?.kill();
     });
 

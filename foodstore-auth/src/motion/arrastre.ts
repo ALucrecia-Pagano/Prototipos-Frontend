@@ -112,125 +112,61 @@ export const procesarRueda = (est: EstadoRueda, deltaX: number, deltaY: number, 
   return { estado: { acumulado, ultimo: ahora, bloqueado: false }, paso: 0, consumir: true };
 };
 
-// --- Giro por desplazamiento del cursor sin clic (escritorio: hover + pointer fine) ---
+// --- Giro por POSICIÓN del cursor sin clic (escritorio: hover + pointer fine) ---
+// La distancia horizontal del cursor al centro de la zona de la rueda define la
+// VELOCIDAD de giro (no el desplazamiento): así se recorren todos los productos
+// sin llevar el cursor más allá de la pantalla. Unidades: pasos (productos) / s.
 
-export const PX_POR_PASO_CURSOR = 220; // ~220 px horizontales = 1 producto (derecha avanza, izquierda retrocede)
-export const PAUSA_ACOMODO_CURSOR_MS = 200; // quietud tras la cual se acomoda en el producto más cercano
-const UMBRAL_CURSOR_PX = 8; // pequeño margen contra temblores involuntarios antes de iniciar giro
+export const ZONA_MUERTA_CURSOR = 0.15; // fracción del ancho de la zona, centrada: ahí la rueda queda quieta
+export const VELOCIDAD_MAX_CURSOR = 1 / 1.2; // en el borde: ~1 producto cada 1,2 s
+const CURVA_CURSOR = 2; // ease-in cuadrática: cerca del centro gira muy lento
+const TAU_ACELERAR_S = 0.35; // inercia al arrancar (constante de tiempo exponencial)
+const TAU_FRENAR_S = 0.22; // inercia al frenar (un poco más rápida)
+const V_ACOMODO = 0.12; // por debajo de esta velocidad (sin objetivo) se acomoda en el producto
 
-export const giroPorCursor = (
-  base: number,
-  dx: number,
-  pasos: number,
-  pxPaso = PX_POR_PASO_CURSOR
-): number => {
-  const crudo = base + dx / pxPaso;
-  if (crudo < 0) return -elastico(-crudo);
-  if (crudo > pasos) return pasos + elastico(crudo - pasos);
-  return crudo;
+// Velocidad objetivo (pasos/s, con signo: derecha avanza) según la posición x
+// del cursor en una zona que empieza en `izquierda` y mide `ancho` px.
+export const velocidadPorPosicion = (x: number, izquierda: number, ancho: number): number => {
+  if (ancho <= 0) return 0;
+  const u = entre((x - (izquierda + ancho / 2)) / (ancho / 2), -1, 1); // -1 … 1
+  const fuera = Math.abs(u) - ZONA_MUERTA_CURSOR;
+  if (fuera <= 0) return 0;
+  const t = fuera / (1 - ZONA_MUERTA_CURSOR);
+  return Math.sign(u) * VELOCIDAD_MAX_CURSOR * t ** CURVA_CURSOR;
 };
 
-export interface EstadoCursor {
-  readonly dentro: boolean;
-  readonly girando: boolean;
-  readonly anclaX: number;
-  readonly ultimoX: number;
-  readonly base: number;
+// ¿Tiene sentido girar? Hay velocidad y no empuja contra el primero/último.
+export const puedeGirarCursor = (giro: number, vObjetivo: number, pasos: number): boolean =>
+  vObjetivo !== 0 && !(giro <= 0 && vObjetivo < 0) && !(giro >= pasos && vObjetivo > 0);
+
+export interface EstadoGiroCursor {
   readonly giro: number;
-  readonly ultimoMovimiento: number;
+  readonly v: number; // pasos/s
 }
 
-export const CURSOR_INICIAL: EstadoCursor = {
-  dentro: false,
-  girando: false,
-  anclaX: 0,
-  ultimoX: 0,
-  base: 0,
-  giro: 0,
-  ultimoMovimiento: Number.NEGATIVE_INFINITY,
-};
-
-export const entrarZonaCursor = (x: number, giroActual: number, ahora: number): EstadoCursor => ({
-  dentro: true,
-  girando: false,
-  anclaX: x,
-  ultimoX: x,
-  base: giroActual,
-  giro: giroActual,
-  ultimoMovimiento: ahora,
-});
-
-export interface ResultadoMovimientoCursor {
-  readonly estado: EstadoCursor;
-  readonly giro: number;
-  readonly inicioGiro: boolean;
+export interface ResultadoGiroCursor {
+  readonly estado: EstadoGiroCursor;
+  readonly acomodo: number | null; // producto en el que asentarse (fin del giro), o null si sigue girando
 }
 
-export const moverCursorEnZona = (
-  est: EstadoCursor,
-  x: number,
-  pasos: number,
-  ahora: number,
-  pxPaso = PX_POR_PASO_CURSOR
-): ResultadoMovimientoCursor => {
-  const origen = est.dentro ? est : entrarZonaCursor(x, est.giro, ahora);
-  const dx = x - origen.anclaX;
-  if (!origen.girando && Math.abs(dx) < UMBRAL_CURSOR_PX) {
-    return {
-      estado: { ...origen, ultimoX: x },
-      giro: origen.giro,
-      inicioGiro: false,
-    };
+// Un cuadro de la animación: la velocidad se acerca a la objetivo con inercia
+// (arranque y frenado suaves), el giro se integra y se limita a [0, pasos].
+// Sin objetivo y casi frenada, pide acomodar en el producto más cercano.
+export const avanzarGiroCursor = (
+  est: EstadoGiroCursor,
+  vObjetivo: number,
+  dt: number,
+  pasos: number
+): ResultadoGiroCursor => {
+  const frenando = vObjetivo === 0 || Math.sign(vObjetivo) !== Math.sign(est.v);
+  const tau = frenando && est.v !== 0 ? TAU_FRENAR_S : TAU_ACELERAR_S;
+  const v = est.v + (vObjetivo - est.v) * (1 - Math.exp(-dt / tau));
+  const crudo = est.giro + v * dt;
+  if (crudo <= 0 && v <= 0) return { estado: { giro: 0, v: 0 }, acomodo: 0 };
+  if (crudo >= pasos && v >= 0) return { estado: { giro: pasos, v: 0 }, acomodo: pasos };
+  const giro = entre(crudo, 0, pasos);
+  if (vObjetivo === 0 && Math.abs(v) < V_ACOMODO) {
+    return { estado: { giro, v }, acomodo: pasoMasCercano(giro, pasos) };
   }
-  const giro = giroPorCursor(origen.base, dx, pasos, pxPaso);
-  return {
-    estado: {
-      dentro: true,
-      girando: true,
-      anclaX: origen.anclaX,
-      ultimoX: x,
-      base: origen.base,
-      giro,
-      ultimoMovimiento: ahora,
-    },
-    giro,
-    inicioGiro: !origen.girando,
-  };
-};
-
-export interface ResultadoAcomodoCursor {
-  readonly estado: EstadoCursor;
-  readonly destino: number | null;
-}
-
-export const acomodoPorPausaCursor = (
-  est: EstadoCursor,
-  pasos: number,
-  ahora: number,
-  pausaMs = PAUSA_ACOMODO_CURSOR_MS
-): ResultadoAcomodoCursor => {
-  if (!est.dentro || !est.girando || ahora - est.ultimoMovimiento < pausaMs) {
-    return { estado: est, destino: null };
-  }
-  const destino = pasoMasCercano(est.giro, pasos);
-  return {
-    estado: {
-      dentro: true,
-      girando: false,
-      anclaX: est.ultimoX,
-      ultimoX: est.ultimoX,
-      base: destino,
-      giro: destino,
-      ultimoMovimiento: ahora,
-    },
-    destino,
-  };
-};
-
-export const acomodoAlSalirCursor = (est: EstadoCursor, pasos: number): ResultadoAcomodoCursor => {
-  if (!est.dentro) return { estado: CURSOR_INICIAL, destino: null };
-  if (est.girando || est.giro !== Math.round(est.giro)) {
-    return { estado: CURSOR_INICIAL, destino: pasoMasCercano(est.giro, pasos) };
-  }
-  return { estado: CURSOR_INICIAL, destino: null };
+  return { estado: { giro, v }, acomodo: null };
 };

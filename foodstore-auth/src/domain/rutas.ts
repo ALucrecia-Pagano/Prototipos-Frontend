@@ -40,17 +40,18 @@ export const conVolver = (ruta: string, volver: DestinoVolver | null): string =>
   return `${ruta}${separador}${PARAM_VOLVER}=${encodeURIComponent(volver)}`;
 };
 
-// Adónde ir después de un login exitoso: el cliente vuelve al destino
-// pedido (si lo hay); el admin siempre va a su panel.
+// Adónde ir después de un login (o registro) exitoso: el cliente vuelve al
+// destino pedido (si lo hay) o va directo a la carta a pedir; el admin
+// siempre va a su panel.
 export const destinoTrasLogin = (
   rol: Rol,
   volver: DestinoVolver | null
-): Rol | DestinoVolver => {
-  if (rol === Rol.CLIENT && volver !== null) return volver;
-  return rol;
+): Rol.ADMIN | "carta" | DestinoVolver => {
+  if (rol === Rol.ADMIN) return Rol.ADMIN;
+  return volver ?? "carta";
 };
 
-export type DestinoRedireccion = "landing" | "login" | Rol | DestinoVolver;
+export type DestinoRedireccion = "landing" | "carta" | "login" | Rol | DestinoVolver;
 
 export interface DatosVolverAuth {
   readonly destino: "landing" | DestinoVolver;

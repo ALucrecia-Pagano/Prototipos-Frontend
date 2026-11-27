@@ -1,20 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
-  CURSOR_INICIAL,
-  PAUSA_ACOMODO_CURSOR_MS,
-  PX_POR_PASO_CURSOR,
-  acomodoAlSalirCursor,
-  acomodoPorPausaCursor,
+  VELOCIDAD_MAX_CURSOR,
+  ZONA_MUERTA_CURSOR,
+  avanzarGiroCursor,
   destinoAlSoltar,
-  entrarZonaCursor,
   giroArrastrando,
-  giroPorCursor,
-  moverCursorEnZona,
   pasoMasCercano,
+  puedeGirarCursor,
   pxPorPaso,
   procesarRueda,
   RUEDA_INICIAL,
   velocidadHorizontal,
+  velocidadPorPosicion,
+  type EstadoGiroCursor,
 } from "./arrastre";
 
 describe("pxPorPaso", () => {
@@ -191,69 +189,122 @@ describe("procesarRueda (trackpad)", () => {
   });
 });
 
-describe("giro con el cursor sin clic (escritorio)", () => {
-  it("usa 220 px por producto: derecha avanza, izquierda retrocede", () => {
-    expect(PX_POR_PASO_CURSOR).toBe(220);
-    expect(giroPorCursor(1, 220, 5)).toBeCloseTo(2);
-    expect(giroPorCursor(1, 440, 5)).toBeCloseTo(3);
-    expect(giroPorCursor(3, -220, 5)).toBeCloseTo(2);
-    expect(giroPorCursor(3, -110, 5)).toBeCloseTo(2.5);
+describe("velocidadPorPosicion (giro por posición del cursor)", () => {
+  // Zona de 1000 px que empieza en x = 200: centro en 700, zona muerta 700 ± 75.
+  const IZQ = 200;
+  const ANCHO = 1000;
+
+  it("en la zona muerta central (~15 % del ancho) la rueda queda quieta", () => {
+    expect(ZONA_MUERTA_CURSOR).toBeCloseTo(0.15);
+    expect(velocidadPorPosicion(700, IZQ, ANCHO)).toBe(0);
+    expect(velocidadPorPosicion(774, IZQ, ANCHO)).toBe(0);
+    expect(velocidadPorPosicion(626, IZQ, ANCHO)).toBe(0);
   });
 
-  it("en los extremos 0 y pasos aplica resistencia elástica sin pasarse de medio paso", () => {
-    const antesDelPrimero = giroPorCursor(0, -330, 5);
-    expect(antesDelPrimero).toBeLessThan(0);
-    expect(antesDelPrimero).toBeGreaterThan(-0.5);
-
-    const despuesDelUltimo = giroPorCursor(5, 330, 5);
-    expect(despuesDelUltimo).toBeGreaterThan(5);
-    expect(despuesDelUltimo).toBeLessThan(5.5);
+  it("a la derecha avanza (positiva) y a la izquierda retrocede (negativa), simétrico", () => {
+    const der = velocidadPorPosicion(1000, IZQ, ANCHO);
+    const izq = velocidadPorPosicion(400, IZQ, ANCHO);
+    expect(der).toBeGreaterThan(0);
+    expect(izq).toBeLessThan(0);
+    expect(izq).toBeCloseTo(-der);
   });
 
-  it("ignora micro-temblores al entrar y arranca a girar al superar el umbral", () => {
-    const e0 = entrarZonaCursor(500, 1, 1000);
-    const temblor = moverCursorEnZona(e0, 504, 5, 1016);
-    expect(temblor.inicioGiro).toBe(false);
-    expect(temblor.giro).toBe(1);
-
-    const avance = moverCursorEnZona(temblor.estado, 720, 5, 1040);
-    expect(avance.inicioGiro).toBe(true);
-    expect(avance.giro).toBeCloseTo(2);
-
-    const sigue = moverCursorEnZona(avance.estado, 830, 5, 1060);
-    expect(sigue.inicioGiro).toBe(false);
-    expect(sigue.giro).toBeCloseTo(2.5);
+  it("crece suave con la distancia (ease-in): la mitad del recorrido rinde menos de la mitad", () => {
+    const borde = velocidadPorPosicion(IZQ + ANCHO, IZQ, ANCHO);
+    const medio = velocidadPorPosicion(700 + 75 + (500 - 75) / 2, IZQ, ANCHO);
+    expect(medio).toBeGreaterThan(0);
+    expect(medio).toBeLessThan(borde / 2);
+    const cerca = velocidadPorPosicion(790, IZQ, ANCHO);
+    expect(cerca).toBeGreaterThan(0);
+    expect(cerca).toBeLessThan(medio);
   });
 
-  it("se acomoda en el producto más cercano recién tras 200 ms de quietud", () => {
-    expect(PAUSA_ACOMODO_CURSOR_MS).toBe(200);
-    const e0 = entrarZonaCursor(400, 1, 1000);
-    const mov = moverCursorEnZona(e0, 400 + 352, 5, 1050); // 1 + 352/220 = 2.6 → más cercano = 3
-    expect(mov.giro).toBeCloseTo(2.6);
-
-    const antes = acomodoPorPausaCursor(mov.estado, 5, 1050 + 199);
-    expect(antes.destino).toBeNull();
-
-    const acomodado = acomodoPorPausaCursor(mov.estado, 5, 1050 + 200);
-    expect(acomodado.destino).toBe(3);
-    expect(acomodado.estado.girando).toBe(false);
-    expect(acomodado.estado.base).toBe(3);
-
-    // Tras acomodar, otro recorrido de 220 px hacia la izquierda retrocede desde 3 a 2
-    const vuelta = moverCursorEnZona(acomodado.estado, 752 - 220, 5, 1400);
-    expect(vuelta.giro).toBeCloseTo(2);
-    expect(acomodoPorPausaCursor(vuelta.estado, 5, 1600).destino).toBe(2);
+  it("en el borde llega al máximo moderado: ~1 producto cada 1,2 s, y nunca lo supera", () => {
+    expect(VELOCIDAD_MAX_CURSOR).toBeCloseTo(1 / 1.2);
+    expect(velocidadPorPosicion(IZQ + ANCHO, IZQ, ANCHO)).toBeCloseTo(VELOCIDAD_MAX_CURSOR);
+    expect(velocidadPorPosicion(IZQ, IZQ, ANCHO)).toBeCloseTo(-VELOCIDAD_MAX_CURSOR);
+    expect(velocidadPorPosicion(IZQ + ANCHO + 300, IZQ, ANCHO)).toBeCloseTo(VELOCIDAD_MAX_CURSOR);
+    expect(velocidadPorPosicion(IZQ - 300, IZQ, ANCHO)).toBeCloseTo(-VELOCIDAD_MAX_CURSOR);
   });
 
-  it("al salir de la zona se acomoda inmediatamente en el producto más cercano", () => {
-    const e0 = entrarZonaCursor(600, 2, 1000);
-    const mov = moverCursorEnZona(e0, 600 - 308, 5, 1030); // 2 - 1.4 = 0.6 → más cercano = 1
-    const salida = acomodoAlSalirCursor(mov.estado, 5);
-    expect(salida.destino).toBe(1);
-    expect(salida.estado).toEqual(CURSOR_INICIAL);
+  it("con una zona sin ancho no gira", () => {
+    expect(velocidadPorPosicion(500, 0, 0)).toBe(0);
+  });
+});
 
-    // Si entró y salió sin mover la rueda, no dispara acomodo innecesario
-    const sinMover = acomodoAlSalirCursor(entrarZonaCursor(600, 2, 1000), 5);
-    expect(sinMover.destino).toBeNull();
+describe("avanzarGiroCursor (inercia y acomodo)", () => {
+  const PASOS = 5;
+  const simular = (inicial: EstadoGiroCursor, vObjetivo: number, ms: number, dt = 1 / 60) => {
+    let est = inicial;
+    let acomodo: number | null = null;
+    for (let t = 0; t < ms / 1000 && acomodo === null; t += dt) {
+      const r = avanzarGiroCursor(est, vObjetivo, dt, PASOS);
+      est = r.estado;
+      acomodo = r.acomodo;
+    }
+    return { est, acomodo };
+  };
+
+  it("arranca suave: no salta a la velocidad objetivo sino que acelera de a poco", () => {
+    const r = avanzarGiroCursor({ giro: 1, v: 0 }, VELOCIDAD_MAX_CURSOR, 1 / 60, PASOS);
+    expect(r.estado.v).toBeGreaterThan(0);
+    expect(r.estado.v).toBeLessThan(VELOCIDAD_MAX_CURSOR * 0.2);
+    expect(r.acomodo).toBeNull();
+    const { est } = simular({ giro: 1, v: 0 }, VELOCIDAD_MAX_CURSOR, 1500);
+    expect(est.v).toBeCloseTo(VELOCIDAD_MAX_CURSOR, 1);
+  });
+
+  it("girando al máximo recorre ~1 producto cada 1,2 s (sin acomodar mientras gira)", () => {
+    const lanzado = { giro: 1, v: VELOCIDAD_MAX_CURSOR };
+    const { est, acomodo } = simular(lanzado, VELOCIDAD_MAX_CURSOR, 1200);
+    expect(acomodo).toBeNull();
+    expect(est.giro).toBeCloseTo(2, 1);
+  });
+
+  it("al volver a la zona muerta desacelera y recién al frenar pide acomodo en el producto más cercano", () => {
+    const r = avanzarGiroCursor({ giro: 2.3, v: VELOCIDAD_MAX_CURSOR }, 0, 1 / 60, PASOS);
+    expect(r.acomodo).toBeNull();
+    expect(r.estado.v).toBeGreaterThan(0);
+    expect(r.estado.v).toBeLessThan(VELOCIDAD_MAX_CURSOR);
+    const { est, acomodo } = simular({ giro: 2.3, v: VELOCIDAD_MAX_CURSOR }, 0, 3000);
+    expect(acomodo).not.toBeNull();
+    expect(acomodo).toBe(pasoMasCercano(est.giro, PASOS));
+  });
+
+  it("hacia atrás también acomoda en el entero más cercano", () => {
+    const { acomodo } = simular({ giro: 3.2, v: -VELOCIDAD_MAX_CURSOR }, 0, 3000);
+    expect(acomodo).toBe(3);
+  });
+
+  it("no se pasa de los extremos: en el último producto se detiene y acomoda ahí", () => {
+    const fin = avanzarGiroCursor({ giro: 4.99, v: VELOCIDAD_MAX_CURSOR }, VELOCIDAD_MAX_CURSOR, 0.1, PASOS);
+    expect(fin.estado.giro).toBe(5);
+    expect(fin.estado.v).toBe(0);
+    expect(fin.acomodo).toBe(5);
+
+    const inicio = avanzarGiroCursor({ giro: 0.01, v: -VELOCIDAD_MAX_CURSOR }, -VELOCIDAD_MAX_CURSOR, 0.1, PASOS);
+    expect(inicio.estado.giro).toBe(0);
+    expect(inicio.acomodo).toBe(0);
+  });
+
+  it("quieto en la zona muerta no hace nada", () => {
+    const r = avanzarGiroCursor({ giro: 2, v: 0 }, 0, 1 / 60, PASOS);
+    expect(r.estado).toEqual({ giro: 2, v: 0 });
+    expect(r.acomodo).toBe(2);
+  });
+});
+
+describe("puedeGirarCursor", () => {
+  it("gira si hay velocidad hacia adentro del recorrido", () => {
+    expect(puedeGirarCursor(2, 0.5, 5)).toBe(true);
+    expect(puedeGirarCursor(2, -0.5, 5)).toBe(true);
+    expect(puedeGirarCursor(0, 0.5, 5)).toBe(true);
+    expect(puedeGirarCursor(5, -0.5, 5)).toBe(true);
+  });
+
+  it("no gira en la zona muerta ni empujando contra un extremo", () => {
+    expect(puedeGirarCursor(2, 0, 5)).toBe(false);
+    expect(puedeGirarCursor(0, -0.5, 5)).toBe(false);
+    expect(puedeGirarCursor(5, 0.5, 5)).toBe(false);
   });
 });

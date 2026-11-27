@@ -1,3 +1,4 @@
+import { nombreVisible } from "../domain/sesion";
 import { carrito } from "../store/instancias";
 import { Rol } from "../types/Rol";
 import { logout } from "../utils/auth";
@@ -35,6 +36,11 @@ const pintarAcceso = (raiz: ParentNode): void => {
       link.href = RUTAS.login;
       link.textContent = "Ingresar";
     }
+  });
+  raiz.querySelectorAll<HTMLElement>("[data-usuario]").forEach((el) => {
+    el.hidden = sesion === null;
+    el.textContent = sesion ? nombreVisible(sesion.email) : "";
+    if (sesion) el.title = sesion.email;
   });
   raiz.querySelectorAll<HTMLButtonElement>("[data-salir]").forEach((boton) => {
     boton.hidden = sesion === null;

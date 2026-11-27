@@ -191,7 +191,31 @@ html {
 }
 
 .header__acceso,
-.header__salir {
+.header__salir,
+.header__usuario {
+  display: none;
+}
+
+/* Nombre del cliente con sesión (derivado del email) */
+.header__usuario {
+  max-width: 12ch;
+  overflow: hidden;
+  padding-right: var(--sp-1);
+  color: var(--c-caramelo-hover);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-mobile__usuario {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--c-caramelo-hover);
+  font-weight: 600;
+}
+
+.menu-mobile__usuario[hidden] {
   display: none;
 }
 
@@ -241,6 +265,10 @@ html {
   .header__acceso,
   .header__salir:not([hidden]) {
     display: inline-flex;
+  }
+
+  .header__usuario:not([hidden]) {
+    display: inline-block;
   }
 
   .header__menu {

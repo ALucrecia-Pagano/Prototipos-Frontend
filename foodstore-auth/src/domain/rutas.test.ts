@@ -106,8 +106,8 @@ const ADMIN: SessionUser = { email: "admin@foodstore.com", role: Rol.ADMIN };
 const CLIENTE: SessionUser = { email: "cliente@foodstore.demo", role: Rol.CLIENT };
 
 describe("destinoTrasLogin", () => {
-  it("cliente sin volver → su home", () => {
-    expect(destinoTrasLogin(Rol.CLIENT, null)).toBe(Rol.CLIENT);
+  it("cliente sin volver → directo a la carta para pedir", () => {
+    expect(destinoTrasLogin(Rol.CLIENT, null)).toBe("carta");
   });
 
   it("cliente con volver → el destino", () => {
@@ -137,8 +137,8 @@ describe("decidirAcceso", () => {
       expect(decidirAcceso("auth", null, "checkout")).toEqual({ tipo: "mostrar" });
     });
 
-    it("con sesión y sin volver → home según rol (como antes)", () => {
-      expect(decidirAcceso("auth", CLIENTE, null)).toEqual({ tipo: "redirigir", destino: Rol.CLIENT });
+    it("con sesión y sin volver → cliente a la carta, admin a su panel", () => {
+      expect(decidirAcceso("auth", CLIENTE, null)).toEqual({ tipo: "redirigir", destino: "carta" });
       expect(decidirAcceso("auth", ADMIN, null)).toEqual({ tipo: "redirigir", destino: Rol.ADMIN });
     });
 

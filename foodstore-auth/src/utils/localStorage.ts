@@ -115,6 +115,28 @@ export const guardarEmailPendiente = (email: string): void => {
   }
 };
 
+// Saludo tras ingresar o registrarse: la página de destino (carta o checkout)
+// muestra el toast una sola vez. Se guarda solo el nombre visible.
+const BIENVENIDA_KEY = "fs:bienvenida";
+
+export const guardarBienvenida = (nombre: string): void => {
+  try {
+    sessionStorage.setItem(BIENVENIDA_KEY, nombre);
+  } catch {
+    // Sin sessionStorage: simplemente no hay saludo.
+  }
+};
+
+export const tomarBienvenida = (): string | null => {
+  try {
+    const nombre = sessionStorage.getItem(BIENVENIDA_KEY);
+    sessionStorage.removeItem(BIENVENIDA_KEY);
+    return nombre;
+  } catch {
+    return null;
+  }
+};
+
 export const tomarEmailPendiente = (): string | null => {
   try {
     const email = sessionStorage.getItem(EMAIL_PENDIENTE_KEY);

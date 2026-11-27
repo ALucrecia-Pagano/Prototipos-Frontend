@@ -2,6 +2,7 @@ import { urlIngrediente } from "../../assets/imagenes";
 import { buscarProducto, CATALOGO, CATEGORIAS, destacados, productosDeCategoria } from "../../data/catalogo";
 import { LOCAL } from "../../data/local";
 import { formatearARS, precioUnitario } from "../../domain/dinero";
+import { textoBienvenida } from "../../domain/sesion";
 import { carrito } from "../../store/instancias";
 import type { NuevoItem } from "../../types/Carrito";
 import type { CategoriaId, Producto } from "../../types/Producto";
@@ -17,6 +18,7 @@ import {
   textoConAcento,
 } from "../../ui/tarjetaProducto";
 import { avisar, anunciar } from "../../ui/toast";
+import { getSession, tomarBienvenida } from "../../utils/localStorage";
 
 // Landing (E4): versión estática completa. Las animaciones de scroll (rueda,
 // cinta, armado, plancha, apiladas) llegan en E6–E8 sobre este mismo HTML.
@@ -374,6 +376,22 @@ montarCategorias();
 montarCarta();
 montarLocal();
 montarVolverArriba();
+
+// Llegada tras ingresar/registrarse (#carta): la carta se arma con JS y la
+// rueda ajusta su alto al montar, así que se vuelve a ubicar la sección ya
+// con el layout final y se saluda al cliente una sola vez.
+const llegarALaCarta = (): void => {
+  if (window.location.hash !== "#carta") return;
+  requestAnimationFrame(() => {
+    $("#carta")?.scrollIntoView({ behavior: "auto" });
+    $<HTMLElement>("#carta-titulo")?.focus({ preventScroll: true });
+  });
+};
+llegarALaCarta();
+
+const bienvenida = tomarBienvenida();
+const sesionActual = getSession();
+if (bienvenida && sesionActual) avisar(textoBienvenida(bienvenida));
 
 const anio = $<HTMLElement>("#footer-anio");
 if (anio) anio.textContent = String(new Date().getFullYear());

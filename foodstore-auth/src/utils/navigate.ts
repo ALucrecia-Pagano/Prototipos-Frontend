@@ -14,6 +14,7 @@ export const HOME_POR_ROL: Record<Rol, string> = {
 // Registro central de rutas de la app.
 export const RUTAS = {
   landing: BASE,
+  carta: `${BASE}#carta`, // ancla de la sección de carta en la landing
   login: LOGIN_ROUTE,
   registro: `${BASE}src/pages/auth/registro/registro.html`,
   checkout: `${BASE}src/pages/checkout/checkout.html`,
@@ -30,6 +31,7 @@ const RUTA_POR_VOLVER: Record<DestinoVolver, string> = {
 
 export const rutaDeDestino = (destino: DestinoRedireccion): string => {
   if (destino === "landing") return RUTAS.landing;
+  if (destino === "carta") return RUTAS.carta;
   if (destino === "login") return LOGIN_ROUTE;
   if (destino === Rol.ADMIN || destino === Rol.CLIENT) return HOME_POR_ROL[destino];
   return RUTA_POR_VOLVER[destino];
