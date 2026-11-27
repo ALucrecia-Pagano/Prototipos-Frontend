@@ -1,0 +1,274 @@
+/* Food Store — Mis pedidos (E9). Mobile primero; tarjetas en una columna que
+   se ensancha en desktop. Header y badges salen de landing.css y componentes.css;
+   la brasa queda solo en "Repetir pedido" (botón de compra). */
+
+.mp [hidden] {
+  display: none !important;
+}
+
+.mp {
+  padding-top: calc(var(--header-h) + var(--sp-5));
+  padding-bottom: var(--sp-9);
+  max-width: 860px;
+}
+
+/* — Encabezado — */
+
+.mp__encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-6);
+}
+
+.mp__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  align-self: flex-start;
+  min-height: 44px;
+  margin-bottom: var(--sp-2);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.mp__volver svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mp__volver:hover {
+  color: var(--c-caramelo-hover);
+}
+
+.mp__titulo {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.mp__titulo em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.mp__titulo:focus {
+  outline: none;
+}
+
+.mp__bajada {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* — Vacío — */
+
+.mp__vacio {
+  border: 1px dashed var(--c-linea-fuerte);
+  border-radius: var(--r-lg);
+  background-color: var(--c-carbon-2);
+}
+
+/* — Lista de pedidos — */
+
+.mp__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-pedido__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-5) var(--sp-4);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-lg);
+  background-color: var(--c-carbon-2);
+  box-shadow: var(--sombra-1);
+}
+
+.mp-pedido__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.mp-pedido__numero {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.mp-pedido__meta,
+.mp-pedido__resumen {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.mp-pedido__resumen strong {
+  color: var(--text);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+/* Desplegar: botón de texto con chevron, área táctil de 44 px */
+.mp-pedido__desplegar {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--sp-1);
+  min-height: 44px;
+  padding: 0 var(--sp-1);
+  margin-left: calc(-1 * var(--sp-1));
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mp-pedido__desplegar:hover {
+  color: var(--c-caramelo-hover);
+}
+
+.mp-pedido__chevron {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+
+.mp-pedido__desplegar[aria-expanded="true"] .mp-pedido__chevron {
+  transform: rotate(180deg);
+}
+
+/* — Líneas del pedido — */
+
+.mp-pedido__lineas {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--sp-2);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c-linea);
+}
+
+.mp-linea {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  grid-template-areas:
+    "foto info precio"
+    "foto info cantidad";
+  align-items: center;
+  gap: 2px var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--c-linea);
+}
+
+.mp-linea__foto {
+  grid-area: foto;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background-color: var(--c-carbon-3);
+  box-shadow: var(--sombra-plato);
+}
+
+.mp-linea__info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mp-linea__nombre {
+  margin: 0;
+  font-weight: 600;
+}
+
+.mp-linea__detalle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.mp-linea__nota {
+  font-style: italic;
+}
+
+.mp-linea__precio {
+  grid-area: precio;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.mp-linea__cantidad {
+  grid-area: cantidad;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-align: right;
+}
+
+/* — Acciones — */
+
+.mp-pedido__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.mp-pedido__acciones .btn {
+  width: 100%;
+}
+
+@media (min-width: 560px) {
+  .mp-pedido__acciones {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .mp-pedido__acciones .btn {
+    width: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .mp {
+    padding-top: calc(var(--header-h) + var(--sp-7));
+  }
+
+  .mp__titulo {
+    font-size: calc(var(--fs-2xl) * 1.15);
+  }
+
+  .mp-pedido__tarjeta {
+    padding: var(--sp-5) var(--sp-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-pedido__chevron {
+    transition: none;
+  }
+}

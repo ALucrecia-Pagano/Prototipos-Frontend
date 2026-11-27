@@ -459,6 +459,18 @@ dialog::backdrop {
   pointer-events: none;
 }
 
+/* Dentro de un <dialog> abierto (toast.ts muda la región ahí): el diálogo es su
+   bloque contenedor y el toast queda dentro de su ancho, con el padding del
+   drawer. Más específico que `.landing .toast-region`. */
+dialog[open] > .toast-region {
+  position: absolute;
+  left: var(--sp-5);
+  right: var(--sp-5);
+  bottom: var(--sp-5);
+  width: auto;
+  max-width: calc(100% - 2 * var(--sp-5));
+}
+
 .toast {
   pointer-events: auto;
   display: flex;

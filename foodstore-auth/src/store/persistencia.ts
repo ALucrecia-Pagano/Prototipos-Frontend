@@ -13,6 +13,7 @@ export const CLAVES = {
   mesa: "fs:mesa:v1",
   borrador: "fs:checkout:borrador:v1", // formulario del checkout (sessionStorage)
   pistaRueda: "fs:rueda-pista:v1",
+  avisoCarrito: "fs:aviso-carrito:v1", // "Repetir pedido" → landing (sessionStorage)
 } as const;
 
 // Versiones anteriores que ya no se leen: se borran al arrancar para no dejar

@@ -3,6 +3,7 @@ import { buscarProducto, CATALOGO, CATEGORIAS, destacados, productosDeCategoria 
 import { LOCAL } from "../../data/local";
 import { formatearARS, precioUnitario } from "../../domain/dinero";
 import { textoBienvenida } from "../../domain/sesion";
+import { tomarAvisoCarrito } from "../../store/avisoPendiente";
 import { carrito, sesion } from "../../store/instancias";
 import { mesaActiva } from "../../store/mesa";
 import type { NuevoItem } from "../../types/Carrito";
@@ -375,7 +376,7 @@ const montarVolverArriba = (): void => {
 mesaActiva(window.location.search, sesion);
 
 montarHeader();
-montarDrawerCarrito();
+const drawer = montarDrawerCarrito();
 const carruselRueda = montarRueda();
 montarArmado();
 montarCategorias();
@@ -398,6 +399,14 @@ llegarALaCarta();
 const bienvenida = tomarBienvenida();
 const sesionActual = getSession();
 if (bienvenida && sesionActual) avisar(textoBienvenida(bienvenida));
+
+// Llegada desde "Repetir pedido" (D20): el carrito ya está armado; se abre el
+// drawer para revisarlo y se avisa qué se sumó (y qué ya no está en la carta).
+const avisoCarrito = tomarAvisoCarrito(sesion);
+if (avisoCarrito) {
+  drawer.abrir($<HTMLElement>(".header__pedido"));
+  avisar(avisoCarrito.texto);
+}
 
 const anio = $<HTMLElement>("#footer-anio");
 if (anio) anio.textContent = String(new Date().getFullYear());

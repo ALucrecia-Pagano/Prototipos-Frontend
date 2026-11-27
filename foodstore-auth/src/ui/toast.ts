@@ -5,16 +5,28 @@
 const ID_REGION = "anuncios";
 const DURACION_TOAST_MS = 3200;
 
+// Con un <dialog> modal abierto (drawer, ficha) el resto de la página queda
+// inerte y por debajo del top layer: ahí un toast no se vería ni se leería.
+// Las regiones se mudan al diálogo abierto y vuelven a <body> cuando se cierra.
+const ubicar = (region: HTMLElement): HTMLElement => {
+  const dialogo = document.querySelector<HTMLDialogElement>("dialog[open]");
+  const destino = dialogo ?? document.body;
+  if (region.parentElement !== destino) {
+    destino.append(region);
+    dialogo?.addEventListener("close", () => document.body.append(region), { once: true });
+  }
+  return region;
+};
+
 const regionAnuncios = (): HTMLElement => {
   const existente = document.getElementById(ID_REGION);
-  if (existente) return existente;
+  if (existente) return ubicar(existente);
   const region = document.createElement("div");
   region.id = ID_REGION;
   region.className = "visually-hidden";
   region.setAttribute("aria-live", "polite");
   region.setAttribute("aria-atomic", "true");
-  document.body.append(region);
-  return region;
+  return ubicar(region);
 };
 
 let pendiente: number | undefined;
@@ -35,11 +47,10 @@ export const anunciar = (texto: string): void => {
 // poder alcanzarse con teclado y lector.
 const regionToasts = (): HTMLElement => {
   const existente = document.querySelector<HTMLElement>(".toast-region");
-  if (existente) return existente;
+  if (existente) return ubicar(existente);
   const region = document.createElement("div");
   region.className = "toast-region";
-  document.body.append(region);
-  return region;
+  return ubicar(region);
 };
 
 export interface AccionToast {
