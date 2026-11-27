@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   CLAVES,
+  CLAVES_OBSOLETAS,
   crearStorageMemoria,
+  limpiarObsoletas,
   escribirJSON,
   leerJSON,
   storageSeguro,
@@ -11,11 +13,44 @@ import {
 const comoNumero = (v: unknown): number | null => (typeof v === "number" ? v : null);
 
 describe("CLAVES", () => {
-  it("todas llevan prefijo fs: y versión, y no pisan users ni userData (D10)", () => {
+  it("todas llevan prefijo fs: y versión, incluida pistaRueda, y no pisan users ni userData (D10)", () => {
+    expect(CLAVES.pistaRueda).toBe("fs:rueda-pista:v1");
     for (const clave of Object.values(CLAVES)) {
       expect(clave).toMatch(/^fs:.+:v\d+$/);
       expect(["users", "userData"]).not.toContain(clave);
     }
+  });
+});
+
+describe("claves obsoletas (D24: cambiaron ids del catálogo)", () => {
+  it("el carrito pasa a v2 y la v1 queda como obsoleta", () => {
+    expect(CLAVES.carrito).toBe("fs:carrito:v2");
+    expect(CLAVES_OBSOLETAS).toContain("fs:carrito:v1");
+    for (const vieja of CLAVES_OBSOLETAS) expect(Object.values(CLAVES)).not.toContain(vieja);
+  });
+
+  it("limpiarObsoletas borra las claves viejas y no toca users, userData ni las vigentes", () => {
+    const s = crearStorageMemoria();
+    s.setItem("fs:carrito:v1", JSON.stringify({ version: 1, items: [{ productoId: "hotdog-crispy" }] }));
+    s.setItem("users", "[]");
+    s.setItem("userData", "{}");
+    s.setItem(CLAVES.carrito, "{}");
+    limpiarObsoletas(s);
+    expect(s.getItem("fs:carrito:v1")).toBeNull();
+    expect(s.getItem("users")).toBe("[]");
+    expect(s.getItem("userData")).toBe("{}");
+    expect(s.getItem(CLAVES.carrito)).toBe("{}");
+  });
+
+  it("limpiarObsoletas no rompe si el storage tira al borrar", () => {
+    const roto: StorageLike = {
+      getItem: () => null,
+      setItem: () => undefined,
+      removeItem: () => {
+        throw new Error("bloqueado");
+      },
+    };
+    expect(() => limpiarObsoletas(roto)).not.toThrow();
   });
 });
 

@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  CURSOR_INICIAL,
+  PAUSA_ACOMODO_CURSOR_MS,
+  PX_POR_PASO_CURSOR,
+  acomodoAlSalirCursor,
+  acomodoPorPausaCursor,
   destinoAlSoltar,
+  entrarZonaCursor,
   giroArrastrando,
+  giroPorCursor,
+  moverCursorEnZona,
   pasoMasCercano,
   pxPorPaso,
   procesarRueda,
@@ -80,18 +88,69 @@ describe("destinoAlSoltar", () => {
     expect(destinoAlSoltar({ ...base, giro: giroAtras, inicio: 2, vx: 1.2 })).toBe(1);
   });
 
-  it("arrastre largo avanza varios pasos y siempre cae en un entero", () => {
-    const giro = giroArrastrando(0, -640, 280, 5); // 2.29
-    const destino = destinoAlSoltar({ ...base, giro, inicio: 0, vx: -0.2 });
-    expect(destino).toBe(2);
-    expect(Number.isInteger(destino)).toBe(true);
+  it("un arrastre largo también avanza exactamente un paso (un gesto = un producto)", () => {
+    const giro = giroArrastrando(0, -640, 280, 5);
+    expect(destinoAlSoltar({ ...base, giro, inicio: 0, vx: -0.2 })).toBe(1);
+    expect(destinoAlSoltar({ ...base, giro, inicio: 0, vx: -4 })).toBe(1);
+    const giroAtras = giroArrastrando(4, 640, 280, 5);
+    expect(destinoAlSoltar({ ...base, giro: giroAtras, inicio: 4, vx: 4 })).toBe(3);
   });
 
-  it("la inercia suma como mucho un paso extra y respeta los extremos", () => {
-    const giro = giroArrastrando(0, -640, 280, 5);
-    expect(destinoAlSoltar({ ...base, giro, inicio: 0, vx: -4 })).toBe(3);
+  it("respeta los extremos: en el primer o último producto no se pasa de largo", () => {
     expect(destinoAlSoltar({ ...base, giro: 5.3, inicio: 5, vx: -3 })).toBe(5);
     expect(destinoAlSoltar({ ...base, giro: -0.3, inicio: 0, vx: 3 })).toBe(0);
+  });
+
+  it("si al soltar el dedo vuelve hacia atrás (empujón en contra), no avanza", () => {
+    const giro = giroArrastrando(2, -60, 280, 5); // 2.21, pero el último movimiento va a la derecha
+    expect(destinoAlSoltar({ ...base, giro, inicio: 2, vx: 0.8 })).toBe(2);
+  });
+});
+
+describe("deslizamiento en mobile: cada gesto avanza exactamente un producto", () => {
+  const pxPaso = pxPorPaso(375); // iPhone: piso de 140 px por paso
+  const pasos = 5;
+
+  // Simula un swipe: muestras cada 16 ms hasta recorrer dx, y suelta.
+  const soltarSwipe = (inicio: number, dx: number, duracionMs: number): number => {
+    const cuadros = Math.max(2, Math.round(duracionMs / 16));
+    const muestras = Array.from({ length: cuadros + 1 }, (_, i) => ({
+      x: 300 + (dx * i) / cuadros,
+      t: (duracionMs * i) / cuadros,
+    }));
+    const giro = giroArrastrando(inicio, dx, pxPaso, pasos);
+    const vx = velocidadHorizontal(muestras, duracionMs);
+    return destinoAlSoltar({ giro, inicio, vx, pxPaso, pasos });
+  };
+
+  it.each([
+    ["rápido y corto", -90, 60],
+    ["rápido y largo", -260, 90],
+    ["muy rápido y largo", -340, 70],
+    ["lento y corto", -80, 600],
+    ["lento y largo", -320, 900],
+  ])("swipe %s hacia la izquierda → siguiente producto", (_, dx, ms) => {
+    expect(soltarSwipe(2, dx, ms)).toBe(3);
+  });
+
+  it.each([
+    ["rápido", 260, 90],
+    ["lento", 320, 900],
+  ])("swipe %s hacia la derecha → producto anterior", (_, dx, ms) => {
+    expect(soltarSwipe(2, dx, ms)).toBe(1);
+  });
+
+  it("un toque mínimo (temblor) no cambia de producto", () => {
+    expect(soltarSwipe(2, -8, 120)).toBe(2);
+  });
+
+  it("mientras se arrastra, el giro no se aleja más de un paso del producto de partida", () => {
+    const giro = giroArrastrando(2, -600, pxPaso, pasos);
+    expect(giro).toBeGreaterThan(3);
+    expect(giro).toBeLessThan(3.5); // más allá del siguiente producto, con resistencia
+    const atras = giroArrastrando(2, 600, pxPaso, pasos);
+    expect(atras).toBeLessThan(1);
+    expect(atras).toBeGreaterThan(0.5);
   });
 });
 
@@ -129,5 +188,72 @@ describe("procesarRueda (trackpad)", () => {
     }
     const nueva = procesarRueda(est, 90, 0, 1400 + 300); // pausa de 300 ms: otro gesto
     expect(nueva.paso).toBe(1);
+  });
+});
+
+describe("giro con el cursor sin clic (escritorio)", () => {
+  it("usa 120 px por producto: derecha avanza, izquierda retrocede", () => {
+    expect(PX_POR_PASO_CURSOR).toBe(120);
+    expect(giroPorCursor(1, 120, 5)).toBeCloseTo(2);
+    expect(giroPorCursor(1, 240, 5)).toBeCloseTo(3);
+    expect(giroPorCursor(3, -120, 5)).toBeCloseTo(2);
+    expect(giroPorCursor(3, -60, 5)).toBeCloseTo(2.5);
+  });
+
+  it("en los extremos 0 y pasos aplica resistencia elástica sin pasarse de medio paso", () => {
+    const antesDelPrimero = giroPorCursor(0, -180, 5);
+    expect(antesDelPrimero).toBeLessThan(0);
+    expect(antesDelPrimero).toBeGreaterThan(-0.5);
+
+    const despuesDelUltimo = giroPorCursor(5, 180, 5);
+    expect(despuesDelUltimo).toBeGreaterThan(5);
+    expect(despuesDelUltimo).toBeLessThan(5.5);
+  });
+
+  it("ignora micro-temblores al entrar y arranca a girar al superar el umbral", () => {
+    const e0 = entrarZonaCursor(500, 1, 1000);
+    const temblor = moverCursorEnZona(e0, 504, 5, 1016);
+    expect(temblor.inicioGiro).toBe(false);
+    expect(temblor.giro).toBe(1);
+
+    const avance = moverCursorEnZona(temblor.estado, 620, 5, 1040);
+    expect(avance.inicioGiro).toBe(true);
+    expect(avance.giro).toBeCloseTo(2);
+
+    const sigue = moverCursorEnZona(avance.estado, 680, 5, 1060);
+    expect(sigue.inicioGiro).toBe(false);
+    expect(sigue.giro).toBeCloseTo(2.5);
+  });
+
+  it("se acomoda en el producto más cercano recién tras 200 ms de quietud", () => {
+    expect(PAUSA_ACOMODO_CURSOR_MS).toBe(200);
+    const e0 = entrarZonaCursor(400, 1, 1000);
+    const mov = moverCursorEnZona(e0, 400 + 195, 5, 1050); // 1 + 195/120 = 2.625 → más cercano = 3
+    expect(mov.giro).toBeCloseTo(2.625);
+
+    const antes = acomodoPorPausaCursor(mov.estado, 5, 1050 + 199);
+    expect(antes.destino).toBeNull();
+
+    const acomodado = acomodoPorPausaCursor(mov.estado, 5, 1050 + 200);
+    expect(acomodado.destino).toBe(3);
+    expect(acomodado.estado.girando).toBe(false);
+    expect(acomodado.estado.base).toBe(3);
+
+    // Tras acomodar, otro recorrido de 120 px hacia la izquierda retrocede desde 3 a 2
+    const vuelta = moverCursorEnZona(acomodado.estado, 595 - 120, 5, 1400);
+    expect(vuelta.giro).toBeCloseTo(2);
+    expect(acomodoPorPausaCursor(vuelta.estado, 5, 1600).destino).toBe(2);
+  });
+
+  it("al salir de la zona se acomoda inmediatamente en el producto más cercano", () => {
+    const e0 = entrarZonaCursor(600, 2, 1000);
+    const mov = moverCursorEnZona(e0, 600 - 170, 5, 1030); // 2 - 1.416 = 0.583 → más cercano = 1
+    const salida = acomodoAlSalirCursor(mov.estado, 5);
+    expect(salida.destino).toBe(1);
+    expect(salida.estado).toEqual(CURSOR_INICIAL);
+
+    // Si entró y salió sin mover la rueda, no dispara acomodo innecesario
+    const sinMover = acomodoAlSalirCursor(entrarZonaCursor(600, 2, 1000), 5);
+    expect(sinMover.destino).toBeNull();
   });
 });

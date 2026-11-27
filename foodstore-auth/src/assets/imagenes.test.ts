@@ -53,26 +53,67 @@ describe("imágenes de productos (D23)", () => {
     ["ahumada", "ahumada.webp"],
     ["especial-casa", "especial-casa.webp"],
     ["nachos-cargados", "nachos-cargados.webp"],
-    ["hotdog-crispy", "hotdog-crispy.webp"],
+    ["hotdog-clasico", "hotdog-clasico.webp"],
     ["papas-cheddar-bacon", "papas-cheddar-bacon.webp"],
   ])("%s → %s", (id, archivo) => {
     expect(urlProducto(id).endsWith(`/${archivo}`)).toBe(true);
   });
 
-  it("la Fugazzeta rellena no tiene foto todavía (no existe fugazzeta.webp): placeholder", () => {
-    expect(tieneFoto("fugazzeta")).toBe(false);
-    expect(urlProducto("fugazzeta")).toBe(PLACEHOLDER_PRODUCTO);
+  it("la Fugazzeta con champiñones resuelve a fugazzeta.webp", () => {
+    expect(tieneFoto("fugazzeta")).toBe(true);
+    expect(urlProducto("fugazzeta").endsWith("/fugazzeta.webp")).toBe(true);
   });
 
-  it("los 16 productos sin foto usan el placeholder SVG", () => {
+  it.each([
+    "brasa-picante",
+    "doble-malbec",
+    "vegana",
+    "nachos-cheddar",
+    "pollo-frito",
+    "provoleta",
+    "tabla-quesos",
+    "hummus",
+    "huerta",
+    "muzza-casa",
+    "napo-albahaca",
+    "hotdog-aleman",
+    "papas-rusticas",
+    "batatas-alioli",
+    "volcan-chocolate",
+    "brownie-helado",
+    "limonada",
+    "gaseosa",
+    "gaseosa-lima",
+    "agua",
+    "drink-pina",
+    "drink-mojito",
+    "drink-frutos-rojos",
+    "combo-pareja",
+    "combo-familiar",
+  ])("%s tiene su foto real en webp", (id) => {
+    expect(tieneFoto(id)).toBe(true);
+    expect(urlProducto(id).endsWith(`/${id}.webp`)).toBe(true);
+  });
+
+  it("los nombres viejos de archivo ya no existen (renombrados con git mv)", () => {
+    expect(tieneFoto("hotdog-crispy")).toBe(false);
+    expect(tieneFoto("volcan-ddl")).toBe(false);
+  });
+
+  it("cada producto apunta a una imagen con su mismo id", () => {
+    for (const p of CATALOGO) expect(p.imagen.id, p.id).toBe(p.id);
+  });
+
+  it("productos sin foto: 0 (ningún producto del catálogo usa placeholder)", () => {
     const sinFoto = CATALOGO.filter((p) => !tieneFoto(p.imagen.id));
-    expect(sinFoto).toHaveLength(16);
-    for (const p of sinFoto) expect(urlProducto(p.imagen.id)).toBe(PLACEHOLDER_PRODUCTO);
-    // Vite inlinea el SVG (< 4 KB) como data URI: no hace falta un request más.
+    expect(sinFoto).toHaveLength(0);
     expect(PLACEHOLDER_PRODUCTO).toMatch(/^data:image\/svg\+xml|placeholder\.svg$/);
   });
 
-  it("los ingredientes flotantes que todavía no existen devuelven null (no se dibujan)", () => {
+  it("los recortes de ingredientes reales resuelven a webp y los inexistentes devuelven null", () => {
+    for (const id of ["albahaca", "aji", "ajo-dientes", "ajo-cabeza", "hoja-albahaca"]) {
+      expect(urlIngrediente(id), id).toMatch(/\.webp$/);
+    }
     expect(urlIngrediente("bacon")).toBeNull();
   });
 });

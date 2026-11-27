@@ -1,10 +1,13 @@
 // Lógica pura del giro por arrastre de la rueda (sin DOM ni GSAP, testeable).
 // La rueda se mide en "pasos": 1 paso = 60° = un producto. El giro continuo
 // (0 … pasos) acompaña al dedo/mouse; al soltar se asienta en un paso entero.
+// Cada gesto mueve la rueda COMO MUCHO un producto, sea rápido o lento: un
+// swipe largo o con mucha inercia no se saltea productos.
 
 const PX_PASO_MIN = 140;
 const PX_PASO_MAX = 320;
-const RESISTENCIA_BORDE = 0.35; // más allá del primer/último producto el giro rinde el 35 %
+const RESISTENCIA_BORDE = 0.35; // más allá del límite del gesto el giro rinde el 35 % al principio…
+const EXCESO_MAX = 0.5; // …y nunca pasa de medio paso (banda elástica)
 const INERCIA_MS = 140; // cuánto "sigue" la rueda después de soltar, a la velocidad del gesto
 const VELOCIDAD_FLICK = 0.3; // px/ms: por encima es un empujón, aunque el arrastre sea corto
 const MIN_ARRASTRE_FLICK = 0.05; // en pasos (≈ 14 px): un temblor del mouse no es un empujón
@@ -18,11 +21,22 @@ export const pxPorPaso = (ancho: number): number => entre(0.28 * ancho, PX_PASO_
 
 export const pasoMasCercano = (giro: number, pasos: number): number => entre(Math.round(giro), 0, pasos);
 
-// Giro mientras se arrastra. dx < 0 (hacia la izquierda) avanza.
+// Cuánto se deja pasar más allá de un límite: crece suave y satura en EXCESO_MAX.
+const elastico = (exceso: number): number => {
+  const resistido = exceso * RESISTENCIA_BORDE;
+  return (EXCESO_MAX * resistido) / (EXCESO_MAX + resistido);
+};
+
+// Giro mientras se arrastra. dx < 0 (hacia la izquierda) avanza. Sigue al dedo
+// 1:1 hasta el producto vecino (o el primero/último) y de ahí ofrece resistencia,
+// así lo que se ve coincide con dónde se va a asentar al soltar.
 export const giroArrastrando = (base: number, dx: number, pxPaso: number, pasos: number): number => {
+  const inicio = pasoMasCercano(base, pasos);
+  const min = Math.max(0, inicio - 1);
+  const max = Math.min(pasos, inicio + 1);
   const crudo = base - dx / pxPaso;
-  if (crudo < 0) return crudo * RESISTENCIA_BORDE;
-  if (crudo > pasos) return pasos + (crudo - pasos) * RESISTENCIA_BORDE;
+  if (crudo < min) return min - elastico(min - crudo);
+  if (crudo > max) return max + elastico(crudo - max);
   return crudo;
 };
 
@@ -49,16 +63,20 @@ export interface EntradaSoltar {
   readonly pasos: number;
 }
 
-// Paso en el que se asienta la rueda al soltar: el más cercano al giro
-// proyectado con un poco de inercia (como mucho un paso extra); y si fue un
-// empujón corto y rápido, avanza al menos un paso en esa dirección.
+// Paso en el que se asienta la rueda al soltar: el de partida o uno de sus
+// vecinos, nunca más lejos (un gesto = un producto). Avanza si el giro
+// proyectado con un poco de inercia pasa la mitad del camino, o si fue un
+// empujón corto y rápido en la misma dirección del arrastre.
 export const destinoAlSoltar = ({ giro, inicio, vx, pxPaso, pasos }: EntradaSoltar): number => {
-  const inercia = entre((-vx * INERCIA_MS) / pxPaso, -1, 1);
-  let destino = Math.round(giro + inercia);
-  if (Math.abs(vx) >= VELOCIDAD_FLICK && Math.abs(giro - inicio) >= MIN_ARRASTRE_FLICK) {
-    destino = vx < 0 ? Math.max(destino, inicio + 1) : Math.min(destino, inicio - 1);
-  }
-  return entre(destino, 0, pasos);
+  const recorrido = giro - inicio;
+  const proyectado = recorrido + entre((-vx * INERCIA_MS) / pxPaso, -1, 1);
+  let direccion = Math.abs(proyectado) >= 0.5 ? Math.sign(proyectado) : 0;
+  const empujon =
+    Math.abs(vx) >= VELOCIDAD_FLICK &&
+    Math.abs(recorrido) >= MIN_ARRASTRE_FLICK &&
+    Math.sign(-vx) === Math.sign(recorrido);
+  if (empujon) direccion = Math.sign(recorrido);
+  return entre(inicio + direccion, 0, pasos);
 };
 
 // --- Trackpad: wheel con deltaX dominante ---
@@ -92,4 +110,127 @@ export const procesarRueda = (est: EstadoRueda, deltaX: number, deltaY: number, 
     return { estado: { acumulado: 0, ultimo: ahora, bloqueado: true }, paso: acumulado > 0 ? 1 : -1, consumir: true };
   }
   return { estado: { acumulado, ultimo: ahora, bloqueado: false }, paso: 0, consumir: true };
+};
+
+// --- Giro por desplazamiento del cursor sin clic (escritorio: hover + pointer fine) ---
+
+export const PX_POR_PASO_CURSOR = 120; // ~120 px horizontales = 1 producto (derecha avanza, izquierda retrocede)
+export const PAUSA_ACOMODO_CURSOR_MS = 200; // quietud tras la cual se acomoda en el producto más cercano
+const UMBRAL_CURSOR_PX = 8; // pequeño margen contra temblores involuntarios antes de iniciar giro
+
+export const giroPorCursor = (
+  base: number,
+  dx: number,
+  pasos: number,
+  pxPaso = PX_POR_PASO_CURSOR
+): number => {
+  const crudo = base + dx / pxPaso;
+  if (crudo < 0) return -elastico(-crudo);
+  if (crudo > pasos) return pasos + elastico(crudo - pasos);
+  return crudo;
+};
+
+export interface EstadoCursor {
+  readonly dentro: boolean;
+  readonly girando: boolean;
+  readonly anclaX: number;
+  readonly ultimoX: number;
+  readonly base: number;
+  readonly giro: number;
+  readonly ultimoMovimiento: number;
+}
+
+export const CURSOR_INICIAL: EstadoCursor = {
+  dentro: false,
+  girando: false,
+  anclaX: 0,
+  ultimoX: 0,
+  base: 0,
+  giro: 0,
+  ultimoMovimiento: Number.NEGATIVE_INFINITY,
+};
+
+export const entrarZonaCursor = (x: number, giroActual: number, ahora: number): EstadoCursor => ({
+  dentro: true,
+  girando: false,
+  anclaX: x,
+  ultimoX: x,
+  base: giroActual,
+  giro: giroActual,
+  ultimoMovimiento: ahora,
+});
+
+export interface ResultadoMovimientoCursor {
+  readonly estado: EstadoCursor;
+  readonly giro: number;
+  readonly inicioGiro: boolean;
+}
+
+export const moverCursorEnZona = (
+  est: EstadoCursor,
+  x: number,
+  pasos: number,
+  ahora: number,
+  pxPaso = PX_POR_PASO_CURSOR
+): ResultadoMovimientoCursor => {
+  const origen = est.dentro ? est : entrarZonaCursor(x, est.giro, ahora);
+  const dx = x - origen.anclaX;
+  if (!origen.girando && Math.abs(dx) < UMBRAL_CURSOR_PX) {
+    return {
+      estado: { ...origen, ultimoX: x },
+      giro: origen.giro,
+      inicioGiro: false,
+    };
+  }
+  const giro = giroPorCursor(origen.base, dx, pasos, pxPaso);
+  return {
+    estado: {
+      dentro: true,
+      girando: true,
+      anclaX: origen.anclaX,
+      ultimoX: x,
+      base: origen.base,
+      giro,
+      ultimoMovimiento: ahora,
+    },
+    giro,
+    inicioGiro: !origen.girando,
+  };
+};
+
+export interface ResultadoAcomodoCursor {
+  readonly estado: EstadoCursor;
+  readonly destino: number | null;
+}
+
+export const acomodoPorPausaCursor = (
+  est: EstadoCursor,
+  pasos: number,
+  ahora: number,
+  pausaMs = PAUSA_ACOMODO_CURSOR_MS
+): ResultadoAcomodoCursor => {
+  if (!est.dentro || !est.girando || ahora - est.ultimoMovimiento < pausaMs) {
+    return { estado: est, destino: null };
+  }
+  const destino = pasoMasCercano(est.giro, pasos);
+  return {
+    estado: {
+      dentro: true,
+      girando: false,
+      anclaX: est.ultimoX,
+      ultimoX: est.ultimoX,
+      base: destino,
+      giro: destino,
+      ultimoMovimiento: ahora,
+    },
+    destino,
+  };
+};
+
+export const acomodoAlSalirCursor = (est: EstadoCursor, pasos: number): ResultadoAcomodoCursor => {
+  if (!est.dentro) return { estado: CURSOR_INICIAL, destino: null };
+  if (est.girando || est.giro !== Math.round(est.giro)) {
+    return { estado: CURSOR_INICIAL, destino: pasoMasCercano(est.giro, pasos) };
+  }
+  return { estado: CURSOR_INICIAL, destino: null };
 };

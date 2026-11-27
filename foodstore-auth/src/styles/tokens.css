@@ -74,6 +74,22 @@
   /* Sombras y textura */
   --sombra-1: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px rgb(0 0 0 / 0.35);
   --sombra-2: 0 24px 64px rgb(0 0 0 / 0.5);
+  /* Fotos con fondo apoyadas como un plato: sombra de contacto suave debajo y un
+     filo apenas más claro que separa el borde del fondo oscuro. */
+  --sombra-plato: 0 0 0 1px rgb(243 235 225 / 0.08), 0 14px 28px -8px rgb(0 0 0 / 0.6);
+  --sombra-plato-grande: 0 0 0 1px rgb(243 235 225 / 0.12), 0 26px 46px -12px rgb(0 0 0 / 0.78);
+
+  /* Tabla gigante de pizarra y anillos decorativos del hero */
+  --c-pizarra-base:        #111113;
+  --c-pizarra-velo-calido: rgb(44 31 22 / 0.22);
+  --c-pizarra-velo-luz:    rgb(243 235 225 / 0.08);
+  --c-pizarra-velo-borde:  rgb(6 5 4 / 0.36);
+  --c-pizarra-linea:       rgb(168 124 86 / 0.24);
+  --c-pizarra-texto:       rgb(191 148 107 / 0.56);
+  --c-pizarra-aro:         rgb(216 184 150 / 0.36);
+  --c-pizarra-aro-fino:    rgb(243 235 225 / 0.14);
+  --c-pista-fondo:         rgb(11 8 6 / 0.86);
+  --c-pista-borde:         rgb(168 124 86 / 0.62);
   --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* Movimiento */

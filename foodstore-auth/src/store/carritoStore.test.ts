@@ -16,7 +16,7 @@ describe("crearCarritoStore", () => {
     expect(nuevoStore().estado().items).toEqual([]);
   });
 
-  it("agregar suma líneas, persiste en fs:carrito:v1 con fecha y versión", () => {
+  it("agregar suma líneas, persiste en fs:carrito:v2 con fecha y versión", () => {
     const storage = crearStorageMemoria();
     const store = nuevoStore(storage);
     store.agregar(BURGER);

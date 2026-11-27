@@ -102,6 +102,7 @@ const plantilla = (p: Producto): string => {
           ${imagenProducto(p, { clase: "ficha__foto", ancho: 800, alto: 800 })}
         </div>
         <div class="ficha__contenido">
+          ${p.linea ? `<p class="ficha__linea">${escapar(p.linea)}</p>` : ""}
           <h2 id="ficha-titulo" class="ficha__titulo">${nombreConAcento(p)}</h2>
           ${etiquetasHtml(p)}
           <p class="ficha__desc">${escapar(p.descripcion)}</p>

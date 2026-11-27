@@ -4,7 +4,7 @@ import { LOCAL } from "../../data/local";
 import { formatearARS, precioUnitario } from "../../domain/dinero";
 import { carrito } from "../../store/instancias";
 import type { NuevoItem } from "../../types/Carrito";
-import type { CategoriaId, IngredienteFlotante, Producto } from "../../types/Producto";
+import type { CategoriaId, Producto } from "../../types/Producto";
 import { montarFicha } from "../../ui/fichaProducto";
 import { montarHeader, textoAgregado } from "../../ui/header";
 import { icono } from "../../ui/iconos";
@@ -41,15 +41,26 @@ const ficha = montarFicha({ alAgregar: agregar });
 
 const dosDigitos = (n: number): string => String(n).padStart(2, "0");
 
-// Ingredientes flotantes (3.1): solo se dibujan los que tienen archivo en
-// src/assets/ingredientes/. Hoy no hay ninguno, así que no sale nada.
-const flotantesHtml = (flotantes: readonly IngredienteFlotante[]): string =>
-  flotantes
-    .map((f) => ({ f, url: urlIngrediente(f.imagen) }))
-    .filter((x): x is { f: IngredienteFlotante; url: string } => x.url !== null)
+const FRASE_PLATO = "PLANCHA & HORNO · MENDOZA · ".repeat(3).trimEnd();
+
+const anilloPlatoHtml = (): string =>
+  `<svg class="rueda__plato-anillo" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><text class="rueda__plato-texto" font-size="7.4" letter-spacing="3.6"><textPath href="#plato-anillo-camino" textLength="676" lengthAdjust="spacing">${escapar(FRASE_PLATO)}</textPath></text></svg>`;
+
+// Recortes decorativos estáticos alrededor del plato cuando queda el carrusel (reduced-motion).
+const RECORTES_ESTATICOS: readonly { id: string; x: number; y: number; escala: number; soloDesktop?: boolean }[] = [
+  { id: "albahaca", x: -0.82, y: -0.66, escala: 0.44 },
+  { id: "aji", x: 0.84, y: -0.62, escala: 0.4 },
+  { id: "ajo-dientes", x: -0.9, y: 0.34, escala: 0.34, soloDesktop: true },
+  { id: "hoja-albahaca", x: 0.9, y: 0.28, escala: 0.36, soloDesktop: true },
+  { id: "ajo-cabeza", x: 0.14, y: 0.94, escala: 0.36, soloDesktop: true },
+];
+
+const flotantesEstaticosHtml = (): string =>
+  RECORTES_ESTATICOS.map((r) => ({ r, url: urlIngrediente(r.id) }))
+    .filter((x): x is { r: (typeof RECORTES_ESTATICOS)[number]; url: string } => x.url !== null)
     .map(
-      ({ f, url }) =>
-        `<img class="rueda__flotante" src="${url}" alt="" width="400" height="400" loading="lazy" decoding="async" data-profundidad="${f.profundidad}" style="--x: ${f.x}; --y: ${f.y}; --escala: ${f.escala}">`
+      ({ r, url }) =>
+        `<span class="rueda__flotante rueda__flotante--estatico${r.soloDesktop ? " rueda__flotante--desktop" : ""}" aria-hidden="true" style="--x: ${r.x}; --y: ${r.y}; --escala: ${r.escala}"><img class="rueda__flotante-img" src="${url}" alt="" width="400" height="400" loading="lazy" decoding="async"></span>`
     )
     .join("");
 
@@ -58,8 +69,9 @@ const slideRueda = (p: Producto, i: number, total: number): string => `
     <article class="rueda__producto" aria-roledescription="producto" aria-label="${i + 1} de ${total}">
       <div class="rueda__visual">
         <svg class="rueda__plancha" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><use href="#svg-plancha"></use></svg>
+        ${anilloPlatoHtml()}
         ${imagenProducto(p, { clase: "rueda__foto", ancho: 800, alto: 800, prioridad: i === 0 })}
-        ${flotantesHtml(p.destacado?.flotantes ?? [])}
+        ${flotantesEstaticosHtml()}
       </div>
       <div class="rueda__texto">
         <p class="rueda__contador num" aria-hidden="true">${dosDigitos(i + 1)} <span>— ${dosDigitos(total)}</span></p>
@@ -141,8 +153,8 @@ const montarRueda = (): CarruselRueda | null => {
     });
   });
   // Las imágenes de ingredientes que fallen se quitan sin dejar rastro.
-  lista.querySelectorAll<HTMLImageElement>(".rueda__flotante").forEach((img) => {
-    img.addEventListener("error", () => img.remove(), { once: true });
+  lista.querySelectorAll<HTMLImageElement>(".rueda__flotante-img").forEach((img) => {
+    img.addEventListener("error", () => img.closest(".rueda__flotante")?.remove(), { once: true });
   });
   marcar(0);
   const anuncio = $<HTMLElement>("#rueda-anuncio");
@@ -181,10 +193,12 @@ const montarArmado = (): void => {
 // --- 3.5 Categorías (versión estática: tarjetas una debajo de otra) ---
 
 const INSIGNIA: Partial<Record<CategoriaId, string>> = {
+  combos: "combo-familiar",
   hamburguesas: "smash-clasica",
   pizzas: "especial-casa",
-  nachos: "nachos-cargados",
-  "hot-dogs": "hotdog-crispy",
+  "para-compartir": "nachos-cargados",
+  dips: "provoleta",
+  "hot-dogs": "hotdog-clasico",
   papas: "papas-cheddar-bacon",
 };
 
@@ -338,9 +352,14 @@ if (anio) anio.textContent = String(new Date().getFullYear());
 
 let movimientoCargado = false;
 const cargarMovimiento = async (): Promise<void> => {
-  if (movimientoCargado || !carruselRueda) return;
+  if (movimientoCargado) return;
   movimientoCargado = true;
-  const { montarRuedaAnimada } = await import("../../motion/rueda");
+  const [{ montarRuedaAnimada }, { montarParallaxArmado }] = await Promise.all([
+    import("../../motion/rueda"),
+    import("../../motion/armado"),
+  ]);
+  montarParallaxArmado();
+  if (!carruselRueda) return;
   const rueda = montarRuedaAnimada({
     alCambiarPaso: (paso) => carruselRueda.marcar(paso),
     alVolverAEstatico: (paso) => carruselRueda.ir(paso, true),

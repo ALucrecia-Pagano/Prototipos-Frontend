@@ -2,21 +2,24 @@ import { CATALOGO } from "../data/catalogo";
 import { canalVentana } from "./canal";
 import { crearCarritoStore } from "./carritoStore";
 import { crearPedidosStore } from "./pedidosStore";
-import { storageSeguro } from "./persistencia";
+import { limpiarObsoletas, storageSeguro } from "./persistencia";
 
 // Instancias únicas para las páginas. Viven separadas de las fábricas para que
 // los tests importen los stores sin tocar window ni localStorage.
 
 const canal = canalVentana(window);
+const local = storageSeguro(() => window.localStorage);
+
+limpiarObsoletas(local);
 
 export const carrito = crearCarritoStore({
-  storage: storageSeguro(() => window.localStorage),
+  storage: local,
   catalogo: CATALOGO,
   canal,
 });
 
 export const pedidos = crearPedidosStore({
-  storage: storageSeguro(() => window.localStorage),
+  storage: local,
   canal,
 });
 

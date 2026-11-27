@@ -19,7 +19,8 @@ export type NombreIcono =
   | "lacteos"
   | "huevo"
   | "picante"
-  | "veggie";
+  | "veggie"
+  | "vegana";
 
 const envolverSvg = (contenido: string, clase?: string): string => {
   const attrClase = clase ? ` class="${clase.replace(/"/g, "&quot;")}"` : "";
@@ -61,6 +62,8 @@ const TRAZOS: Record<NombreIcono, string> = {
     '<path d="M15.2 6.8c1.6-1.2 2-2.6 1.7-3.8"/><path d="M9.8 7.5c2.2-1.2 5-.7 6.5 1.1 1.6 1.9 1.3 5.2-1.1 8-2.4 2.8-6.2 4.1-9.4 3.6-.8-.1-1.2-.9-.7-1.6 1.6-2.1 2.2-4.3 2.5-6.8.2-1.8.9-3.4 2.2-4.3z"/>',
   veggie:
     '<path d="M19.5 4.5c-6.8.3-12.2 3.8-13.6 9.8-.4 1.7.3 3.5 1.8 4.4 1.5.9 3.4.9 4.9 0 5-3 6.8-8.1 6.9-14.2z"/><path d="M5 19.5c2.8-3.2 6.4-6.1 10.8-8.3"/>',
+  vegana:
+    '<path d="M12 20.5v-8.5"/><path d="M12 14c-4.4 0-7.5-2.7-7.5-6.8 4.1 0 7.5 2.7 7.5 6.8z"/><path d="M12 12c0-4.1 3.4-6.8 7.5-6.8 0 4.1-3.1 6.8-7.5 6.8z"/>',
 };
 
 export const ICONOS: Record<NombreIcono, string> = {
@@ -85,6 +88,7 @@ export const ICONOS: Record<NombreIcono, string> = {
   huevo: envolverSvg(TRAZOS.huevo),
   picante: envolverSvg(TRAZOS.picante),
   veggie: envolverSvg(TRAZOS.veggie),
+  vegana: envolverSvg(TRAZOS.vegana),
 };
 
 export const icono = (nombre: NombreIcono, clase?: string): string =>

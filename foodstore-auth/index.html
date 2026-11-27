@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/vite.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Food Store: hamburguesas, pizzas, nachos, hot dogs y papas en Mendoza. Demo de portfolio con datos ficticios." />
+  <meta name="description" content="Food Store: combos, hamburguesas, pizzas, nachos, pollo frito, hot dogs y papas en Mendoza. Demo de portfolio con datos ficticios." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -22,27 +22,28 @@
 <body class="landing">
   <a class="saltar" href="#carta">Saltar a la carta</a>
 
-  <!-- Símbolos SVG compartidos: plancha de hierro de la rueda (D5) -->
+  <!-- Símbolos SVG compartidos: pizarra de la rueda y anillo circular por plato -->
   <svg class="visually-hidden" aria-hidden="true" focusable="false">
     <defs>
-      <radialGradient id="plancha-hierro" cx="42%" cy="38%" r="70%">
-        <stop offset="0" stop-color="#3a2c24" />
-        <stop offset="0.55" stop-color="#1b1411" />
-        <stop offset="1" stop-color="#0d0907" />
+      <radialGradient id="plancha-hierro" cx="44%" cy="34%" r="72%">
+        <stop offset="0" stop-color="#222124" />
+        <stop offset="0.58" stop-color="#151416" />
+        <stop offset="1" stop-color="#0b0b0d" />
       </radialGradient>
       <linearGradient id="plancha-brillo" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#f3ebe1" stop-opacity="0.22" />
-        <stop offset="0.5" stop-color="#f3ebe1" stop-opacity="0" />
+        <stop offset="0" stop-color="#f3ebe1" stop-opacity="0.12" />
+        <stop offset="0.55" stop-color="#f3ebe1" stop-opacity="0" />
       </linearGradient>
-      <path id="plancha-anillo" d="M200 200m-182 0a182 182 0 1 1 364 0a182 182 0 1 1-364 0" />
+      <path id="plancha-anillo" d="M200 200m-190 0a190 190 0 1 1 380 0a190 190 0 1 1-380 0" />
+      <path id="plato-anillo-camino" d="M120 120m-109 0a109 109 0 1 1 218 0a109 109 0 1 1-218 0" />
     </defs>
     <symbol id="svg-plancha" viewBox="0 0 400 400">
-      <text class="plancha-svg__anillo" font-size="15" letter-spacing="5">
-        <textPath href="#plancha-anillo">FOOD STORE · PLANCHA &amp; HORNO · MENDOZA · FOOD STORE · PLANCHA &amp; HORNO · MENDOZA ·</textPath>
+      <text class="plancha-svg__anillo" font-size="13" letter-spacing="4.6">
+        <textPath href="#plancha-anillo" textLength="1180" lengthAdjust="spacing">FOOD STORE · PLANCHA &amp; HORNO · MENDOZA · FOOD STORE · PLANCHA &amp; HORNO · MENDOZA ·</textPath>
       </text>
       <circle cx="200" cy="200" r="160" fill="url(#plancha-hierro)" />
-      <circle cx="200" cy="200" r="160" fill="none" stroke="#4a3a30" stroke-width="6" />
-      <g stroke="#2e231d" stroke-width="7" stroke-linecap="round" opacity="0.9">
+      <circle cx="200" cy="200" r="160" fill="none" stroke="var(--c-pizarra-aro)" stroke-width="4" />
+      <g stroke="var(--c-pizarra-linea)" stroke-width="3" stroke-linecap="round">
         <path d="M110 140h180M90 175h220M84 210h232M90 245h220M110 280h180" />
       </g>
       <circle cx="200" cy="200" r="160" fill="url(#plancha-brillo)" />
@@ -127,7 +128,7 @@
     <section id="cinta" class="cinta" aria-label="De nuestra cocina">
       <p class="cinta__texto">
         smash <span class="cinta__sep" aria-hidden="true">✦</span>
-        <em>papas rústicas</em> <span class="cinta__sep" aria-hidden="true">✦</span>
+        <em>papas cargadas</em> <span class="cinta__sep" aria-hidden="true">✦</span>
         fugazzeta <span class="cinta__sep" aria-hidden="true">✦</span>
         <em>nachos</em> <span class="cinta__sep" aria-hidden="true">✦</span>
         hot dogs <span class="cinta__sep" aria-hidden="true">✦</span>
@@ -139,36 +140,15 @@
     <section id="armado" class="armado" aria-labelledby="armado-titulo">
       <div class="contenedor armado__grid">
         <div class="armado__visual">
-          <svg class="armado__burger" viewBox="0 0 320 300" role="img" aria-label="Ilustración de la hamburguesa armada con sus siete capas">
-            <ellipse cx="160" cy="282" rx="128" ry="10" fill="#000" opacity="0.35" />
-            <!-- 01 pan base -->
-            <path d="M44 236h232c0 26-22 40-52 40H96c-30 0-52-14-52-40z" fill="#c68646" />
-            <path d="M52 240h216" stroke="#e0a868" stroke-width="4" stroke-linecap="round" opacity="0.6" />
-            <!-- 02 medallón -->
-            <rect x="36" y="200" width="248" height="38" rx="19" fill="#5b2f1d" />
-            <path d="M56 214c20 4 40-4 60 0s40 6 60 0 40-4 60 0 24 2 28 2" stroke="#7a4128" stroke-width="5" stroke-linecap="round" fill="none" />
-            <!-- 03 cheddar -->
-            <path d="M30 196h260l-16 10-10 22-12-20-22 8-14-10-26 24-18-22-22 12-20-14-24 18-14-20-22 10-14-14z" fill="#f0b030" />
-            <!-- 04 lechuga -->
-            <path d="M28 190c14-14 24 6 38-6s24 8 38-4 24 8 38-4 24 8 38-4 24 8 38-4 22 6 34 2l-4 14H30z" fill="#6c9b3a" />
-            <!-- 05 tomate -->
-            <rect x="48" y="164" width="104" height="18" rx="9" fill="#c4402c" />
-            <rect x="166" y="164" width="106" height="18" rx="9" fill="#d0503a" />
-            <!-- 06 salsa -->
-            <path d="M44 160c18-8 30 6 48 0s30 6 48 0 30 6 48 0 30 6 48 0 24 4 40 0" stroke="#ecc77f" stroke-width="8" stroke-linecap="round" fill="none" />
-            <!-- 07 pan tapa -->
-            <path d="M40 152c0-62 54-104 120-104s120 42 120 104z" fill="#cf8f4c" />
-            <path d="M74 112c14-30 44-50 80-54" stroke="#f3ebe1" stroke-opacity="0.35" stroke-width="8" stroke-linecap="round" fill="none" />
-            <g fill="#f6e6c4">
-              <ellipse cx="120" cy="92" rx="6" ry="3.5" transform="rotate(-20 120 92)" />
-              <ellipse cx="160" cy="78" rx="6" ry="3.5" />
-              <ellipse cx="200" cy="92" rx="6" ry="3.5" transform="rotate(20 200 92)" />
-              <ellipse cx="140" cy="118" rx="6" ry="3.5" transform="rotate(10 140 118)" />
-              <ellipse cx="184" cy="120" rx="6" ry="3.5" transform="rotate(-12 184 120)" />
-              <ellipse cx="96" cy="128" rx="6" ry="3.5" transform="rotate(-30 96 128)" />
-              <ellipse cx="226" cy="126" rx="6" ry="3.5" transform="rotate(28 226 126)" />
-            </g>
-          </svg>
+          <img
+            class="armado__burger-foto"
+            src="/src/assets/productos/armado-burger.webp"
+            alt="Hamburguesa abierta con sus capas flotando: pan con sésamo, aros de cebolla, rodajas de tomate, cheddar fundido sobre el medallón y lechuga fresca"
+            width="800"
+            height="1000"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
         <div class="armado__texto">
           <p class="eyebrow">De abajo hacia arriba</p>

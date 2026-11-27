@@ -3,8 +3,8 @@ import { CATALOGO, CATEGORIAS, buscarProducto, productosDeCategoria, destacados 
 import { LOCAL } from "./local";
 
 describe("CATALOGO", () => {
-  it("tiene 22 productos (21 del plan + Especial de la casa)", () => {
-    expect(CATALOGO).toHaveLength(22);
+  it("tiene 32 productos tras los ajustes de carta, dips, vegana y jugos de autor", () => {
+    expect(CATALOGO).toHaveLength(32);
   });
 
   it("los ids son únicos", () => {
@@ -53,7 +53,7 @@ describe("CATALOGO", () => {
       "smash-clasica",
       "especial-casa",
       "nachos-cargados",
-      "hotdog-crispy",
+      "hotdog-clasico",
       "ahumada",
       "papas-cheddar-bacon",
     ]);
@@ -75,19 +75,234 @@ describe("CATALOGO", () => {
     );
   });
 
-  it("la Fugazzeta rellena sigue en la carta, fuera de la rueda", () => {
+  it("la Fugazzeta con champiñones sigue en la carta con el mismo id, fuera de la rueda", () => {
     const fugazzeta = buscarProducto("fugazzeta");
-    expect(fugazzeta?.nombre).toBe("Fugazzeta rellena");
+    expect(fugazzeta?.nombre).toBe("Fugazzeta con champiñones");
+    expect(fugazzeta?.acento).toBe("champiñones");
+    expect(fugazzeta?.ingredientes).toEqual(
+      expect.arrayContaining(["muzzarella", "cebolla", "champiñones salteados"])
+    );
     expect(fugazzeta?.destacado).toBeUndefined();
   });
 
-  it("no hay bebidas con alcohol (D16)", () => {
-    const bebidas = productosDeCategoria("bebidas").map((p) => p.nombre.toLowerCase());
-    for (const b of bebidas) expect(b).not.toMatch(/cerveza|vino|fernet|malbec/);
+  it("no hay bebidas con alcohol ni nombres de cócteles (D16)", () => {
+    const textosBebidas = productosDeCategoria("bebidas")
+      .flatMap((p) => [p.nombre, p.descripcion, p.linea ?? "", ...p.ingredientes])
+      .join(" | ")
+      .toLowerCase();
+    expect(textosBebidas).not.toMatch(
+      /cerveza|vino|fernet|malbec|mojito|piña colada|pina colada|daiquiri|caipiri|cóctel|coctel|ron\b|vodka|gin\b/
+    );
+  });
+
+  it("mantiene tono de cocina de autor sin superlativos vacíos", () => {
+    const textos = CATALOGO.flatMap((p) => [p.nombre, p.descripcion]).join(" | ");
+    expect(textos).not.toMatch(/delicios[oa]s?|el mejor|la mejor|los mejores|las mejores/i);
   });
 
   it("buscarProducto devuelve undefined para un id inexistente", () => {
     expect(buscarProducto("no-existe")).toBeUndefined();
+  });
+});
+
+describe("cambios de carta con las fotos nuevas (D24)", () => {
+  const ids = (categoria: Parameters<typeof productosDeCategoria>[0]): string[] =>
+    productosDeCategoria(categoria).map((p) => p.id);
+
+  it("Combos es la primera categoría y 'Para compartir' reemplaza a Nachos", () => {
+    expect(CATEGORIAS[0]).toMatchObject({ id: "combos", nombre: "Combos" });
+    const compartir = CATEGORIAS.find((c) => c.id === "para-compartir");
+    expect(compartir?.nombre).toBe("Para compartir");
+    expect(compartir?.acento).toBe("compartir");
+    expect(CATEGORIAS.map((c) => c.id)).not.toContain("nachos");
+  });
+
+  it("se eliminó cuyana y se conservan brasa-picante y doble-malbec; se suma La Vegana diferenciada de La Huerta", () => {
+    expect(buscarProducto("cuyana")).toBeUndefined();
+    expect(buscarProducto("brasa-picante")?.imagen.id).toBe("brasa-picante");
+    expect(buscarProducto("doble-malbec")?.imagen.id).toBe("doble-malbec");
+
+    const vegana = buscarProducto("vegana");
+    expect(vegana?.nombre).toBe("La Vegana");
+    expect(vegana?.categoria).toBe("hamburguesas");
+    expect(vegana?.imagen.id).toBe("vegana");
+    expect(vegana?.etiquetas).toContain("vegana");
+    expect(vegana?.etiquetas).not.toContain("veggie");
+    expect(vegana?.ingredientes).toEqual(
+      expect.arrayContaining([
+        "medallón de tempeh grillado",
+        "pan integral con semillas",
+        "tomate",
+        "pepinillos",
+        "mix de hojas",
+        "mayonesa vegetal",
+        "papas fritas",
+        "chucrut",
+        "salsa de tomate ahumada",
+      ])
+    );
+
+    const huerta = buscarProducto("huerta");
+    expect(huerta?.etiquetas).toContain("veggie");
+    expect(huerta?.etiquetas).not.toContain("vegana");
+  });
+
+  it("la nueva categoría 'Dips' va después de 'Para compartir' con provoleta, hummus y tabla de quesos", () => {
+    const ordenCategorias = CATEGORIAS.map((c) => c.id);
+    const idxCompartir = ordenCategorias.indexOf("para-compartir");
+    const idxDips = ordenCategorias.indexOf("dips");
+    expect(idxCompartir).toBeGreaterThanOrEqual(0);
+    expect(idxDips).toBe(idxCompartir + 1);
+    expect(CATEGORIAS[idxDips]?.nombre).toBe("Dips");
+
+    expect(ids("para-compartir")).toEqual(["nachos-cheddar", "nachos-cargados", "pollo-frito"]);
+    expect(ids("dips")).toEqual(["provoleta", "hummus", "tabla-quesos"]);
+
+    const tamaniosRef = buscarProducto("nachos-cheddar")?.tamanios;
+    const provoleta = buscarProducto("provoleta");
+    expect(provoleta?.nombre).toBe("Provoleta grillada");
+    expect(provoleta?.categoria).toBe("dips");
+    expect(provoleta?.imagen.id).toBe("provoleta");
+    expect(provoleta?.tamanios).toEqual(tamaniosRef);
+    expect(provoleta?.ingredientes).toEqual(
+      expect.arrayContaining(["provoleta", "tomates confitados", "romero fresco", "pan tostado"])
+    );
+
+    const hummus = buscarProducto("hummus");
+    expect(hummus?.nombre).toBe("Hummus de garbanzos");
+    expect(hummus?.categoria).toBe("dips");
+    expect(hummus?.imagen.id).toBe("hummus");
+    expect(hummus?.tamanios).toEqual(tamaniosRef);
+    expect(hummus?.ingredientes).toEqual(
+      expect.arrayContaining(["garbanzos", "pimentón ahumado", "aceite de oliva", "garbanzos enteros"])
+    );
+
+    const tabla = buscarProducto("tabla-quesos");
+    expect(tabla?.nombre).toBe("Tabla de quesos");
+    expect(tabla?.categoria).toBe("dips");
+    expect(tabla?.imagen.id).toBe("tabla-quesos");
+    expect(tabla?.tamanios).toEqual(tamaniosRef);
+    expect(tabla?.ingredientes).toEqual(
+      expect.arrayContaining(["danbo", "queso azul", "pategrás", "pan de campo tostado"])
+    );
+  });
+
+  it("hotdog-aleman conserva el id y pasa a 'Hot dog cheddar y bacon'", () => {
+    const hotdog = buscarProducto("hotdog-aleman");
+    expect(hotdog?.nombre).toBe("Hot dog cheddar y bacon");
+    expect(hotdog?.imagen.id).toBe("hotdog-aleman");
+    expect(hotdog?.ingredientes).toEqual(
+      expect.arrayContaining(["cheddar fundido", "bacon crocante", "salsa de la casa"])
+    );
+  });
+
+  it("Bebidas suma la línea 'Jugos de autor' (tamaño único, jugos naturales, sin alcohol)", () => {
+    const jugosIds = ["drink-pina", "drink-mojito", "drink-frutos-rojos"] as const;
+    const nombres = jugosIds.map((id) => buscarProducto(id)?.nombre);
+    expect(nombres).toEqual(["Ananá y coco", "Lima, pepino y menta", "Frutos rojos y pitaya"]);
+    for (const id of jugosIds) {
+      const jugo = buscarProducto(id);
+      expect(jugo?.categoria, id).toBe("bebidas");
+      expect(jugo?.imagen.id, id).toBe(id);
+      expect(jugo?.tamanios, id).toHaveLength(1);
+      expect(jugo?.tamanios[0].id, id).toBe("unico");
+      expect(jugo?.linea, id).toContain("Jugos de autor");
+      expect(jugo?.linea?.toLowerCase(), id).toContain("jugos naturales, sin alcohol");
+    }
+  });
+
+  it("el pollo frito usa los tamaños de los nachos y su propia foto", () => {
+    const pollo = buscarProducto("pollo-frito");
+    expect(pollo?.nombre).toBe("Pollo frito crocante");
+    expect(pollo?.ingredientes).toContain("salsa barbacoa");
+    expect(pollo?.imagen.id).toBe("pollo-frito");
+    expect(pollo?.tamanios).toEqual(buscarProducto("nachos-cheddar")?.tamanios);
+  });
+
+  it("el hot dog crispy pasa a ser el Hot dog clásico (id nuevo, en la rueda)", () => {
+    expect(buscarProducto("hotdog-crispy")).toBeUndefined();
+    const hotdog = buscarProducto("hotdog-clasico");
+    expect(hotdog?.nombre).toBe("Hot dog clásico");
+    expect(hotdog?.imagen.id).toBe("hotdog-clasico");
+    expect(hotdog?.ingredientes).toEqual(
+      expect.arrayContaining(["salchicha grillada", "mostaza", "lechuga", "jalapeño"])
+    );
+    expect(hotdog?.destacado?.orden).toBe(4);
+  });
+
+  it("el volcán pasa a ser de chocolate con helado (id nuevo)", () => {
+    expect(buscarProducto("volcan-ddl")).toBeUndefined();
+    const volcan = buscarProducto("volcan-chocolate");
+    expect(volcan?.nombre).toBe("Volcán de chocolate con helado");
+    expect(volcan?.imagen.id).toBe("volcan-chocolate");
+    expect(volcan?.categoria).toBe("postres");
+  });
+
+  it("papas-rusticas conserva el id pero ahora son Papas cargadas (ya no veggie)", () => {
+    const papas = buscarProducto("papas-rusticas");
+    expect(papas?.nombre).toBe("Papas cargadas");
+    expect(papas?.ingredientes).toEqual(expect.arrayContaining(["cheddar fundido", "carne picada"]));
+    expect(papas?.etiquetas).not.toContain("veggie");
+  });
+
+  it("la gaseosa se divide en cola y lima-limón, cada una con su foto", () => {
+    expect(buscarProducto("gaseosa")).toMatchObject({ nombre: "Gaseosa cola", imagen: { id: "gaseosa" } });
+    expect(buscarProducto("gaseosa-lima")).toMatchObject({
+      nombre: "Gaseosa lima-limón",
+      imagen: { id: "gaseosa-lima" },
+      categoria: "bebidas",
+    });
+  });
+
+  it("ningún texto de la carta nombra marcas reales", () => {
+    const textos = [
+      ...CATEGORIAS.flatMap((c) => [c.nombre, c.frase]),
+      ...CATALOGO.flatMap((p) => [p.nombre, p.descripcion, p.imagen.alt, ...p.ingredientes]),
+    ].join(" | ");
+    expect(textos).not.toMatch(/coca|sprite|pepsi|fanta|seven ?up|7 ?up|schweppes/i);
+  });
+
+  // Lo que incluye cada combo, para comparar con la suma de las partes.
+  const PARTES: Record<string, readonly [productoId: string, tamanioId: string, cantidad: number][]> = {
+    "combo-pareja": [
+      ["smash-clasica", "simple", 2],
+      ["papas-rusticas", "grande", 1],
+      ["gaseosa", "500ml", 2],
+    ],
+    "combo-familiar": [
+      ["smash-clasica", "simple", 4],
+      ["papas-rusticas", "porcion", 2],
+      ["gaseosa", "1l", 1],
+    ],
+  };
+
+  const precioDe = (productoId: string, tamanioId: string): number => {
+    const p = buscarProducto(productoId);
+    const t = p?.tamanios.find((x) => x.id === tamanioId);
+    if (!p || !t) throw new Error(`No existe ${productoId}/${tamanioId}`);
+    return p.precioBase + t.precioExtra;
+  };
+
+  it("Combos queda con Combo para dos y Combo familiar (se eliminó Combo veggie)", () => {
+    expect(buscarProducto("combo-veggie")).toBeUndefined();
+    expect(ids("combos")).toEqual(["combo-pareja", "combo-familiar"]);
+    expect(productosDeCategoria("combos").map((p) => p.nombre)).toEqual([
+      "Combo para dos",
+      "Combo familiar",
+    ]);
+    for (const combo of productosDeCategoria("combos")) {
+      expect(combo.imagen.id, combo.id).toBe(combo.id);
+      expect(combo.tamanios, combo.id).toHaveLength(1);
+      expect(combo.extras, combo.id).toEqual([]);
+      expect(combo.descripcion.length, combo.id).toBeGreaterThan(20);
+    }
+  });
+
+  it.each(Object.entries(PARTES))("%s cuesta menos que la suma de sus partes", (id, partes) => {
+    const suma = partes.reduce((total, [p, t, n]) => total + precioDe(p, t) * n, 0);
+    const combo = buscarProducto(id);
+    expect(combo).toBeDefined();
+    expect(combo?.precioBase).toBeLessThan(suma);
   });
 });
 

@@ -2,9 +2,11 @@
 export type ImagenId = string;
 
 export type CategoriaId =
+  | "combos"
   | "hamburguesas"
   | "pizzas"
-  | "nachos"
+  | "para-compartir"
+  | "dips"
   | "hot-dogs"
   | "papas"
   | "postres"
@@ -20,7 +22,7 @@ export type Alergeno =
   | "frutos-secos"
   | "sulfitos";
 
-export type Etiqueta = "veggie" | "picante" | "nuevo" | "para-compartir";
+export type Etiqueta = "veggie" | "vegana" | "picante" | "nuevo" | "para-compartir";
 
 export interface Categoria {
   readonly id: CategoriaId;
@@ -54,6 +56,7 @@ export interface Producto {
   readonly id: string; // slug, también id de la imagen
   readonly nombre: string;
   readonly acento?: string; // parte del nombre que va en cursiva
+  readonly linea?: string; // sub-línea dentro de la categoría (p. ej. "Jugos de autor · jugos naturales, sin alcohol")
   readonly descripcion: string; // 1–2 oraciones
   readonly categoria: CategoriaId;
   readonly precioBase: number; // precio del primer tamaño

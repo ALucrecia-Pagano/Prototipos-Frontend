@@ -7,11 +7,16 @@ export interface StorageLike {
 
 // Claves propias: prefijo fs: y versión (D10: users y userData no se tocan).
 export const CLAVES = {
-  carrito: "fs:carrito:v1",
+  carrito: "fs:carrito:v2", // v2 (D24): cambiaron ids del catálogo (hotdog-crispy, volcan-ddl…)
   pedidos: "fs:pedidos:v1",
   secuencia: "fs:pedidos:secuencia:v1",
   mesa: "fs:mesa:v1",
+  pistaRueda: "fs:rueda-pista:v1",
 } as const;
+
+// Versiones anteriores que ya no se leen: se borran al arrancar para no dejar
+// basura en el origen compartido de GitHub Pages.
+export const CLAVES_OBSOLETAS: readonly string[] = ["fs:carrito:v1"];
 
 export const crearStorageMemoria = (): StorageLike => {
   const datos = new Map<string, string>();
@@ -42,6 +47,10 @@ const borrarSinRomper = (storage: StorageLike, clave: string): void => {
   } catch {
     // Si ni siquiera se puede borrar, se ignora: la próxima lectura vuelve a validar.
   }
+};
+
+export const limpiarObsoletas = (storage: StorageLike): void => {
+  for (const clave of CLAVES_OBSOLETAS) borrarSinRomper(storage, clave);
 };
 
 // Lee y valida. `validar` devuelve el valor (posiblemente saneado) o null si la

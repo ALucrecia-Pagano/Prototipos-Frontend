@@ -58,6 +58,7 @@ const SVG_COMPARTIR =
 
 const ETIQUETAS: Record<Etiqueta, { texto: string; icono: string }> = {
   veggie: { texto: "Veggie", icono: icono("veggie") },
+  vegana: { texto: "Vegana", icono: icono("vegana") },
   picante: { texto: "Picante", icono: icono("picante") },
   nuevo: { texto: "Nuevo", icono: SVG_NUEVO },
   "para-compartir": { texto: "Para compartir", icono: SVG_COMPARTIR },
@@ -82,6 +83,7 @@ export const tarjetaProducto = (p: Producto): string => `
         ${imagenProducto(p, { clase: "tarjeta__foto", ancho: 800, alto: 800 })}
       </div>
       <div class="tarjeta__info">
+        ${p.linea ? `<p class="tarjeta__linea">${escapar(p.linea)}</p>` : ""}
         <h3 class="tarjeta__nombre">
           <button type="button" class="tarjeta__abrir" data-abrir-ficha="${p.id}" aria-haspopup="dialog">${nombreConAcento(p)}</button>
         </h3>

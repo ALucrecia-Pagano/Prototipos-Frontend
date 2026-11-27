@@ -1,36 +1,38 @@
-import { crearRuedaPlancha } from "../ui/plancha";
+import { urlIngrediente } from "../assets/imagenes";
+import { CLAVES, storageSeguro } from "../store/persistencia";
+import { CLIP_PATH_PIZARRA, URL_PIZARRA, crearRuedaPlancha } from "../ui/plancha";
 import {
+  CURSOR_INICIAL,
+  PAUSA_ACOMODO_CURSOR_MS,
+  RUEDA_INICIAL,
+  acomodoAlSalirCursor,
+  acomodoPorPausaCursor,
   destinoAlSoltar,
+  entrarZonaCursor,
   giroArrastrando,
+  moverCursorEnZona,
   pasoMasCercano,
   procesarRueda,
   pxPorPaso,
-  RUEDA_INICIAL,
   velocidadHorizontal,
+  type EstadoCursor,
   type Muestra,
 } from "./arrastre";
 import { conMovimiento, gsap, iniciarMovimiento } from "./setup";
 
-// La rueda del hero (3.1, E6): una RUEDA GIGANTE de plancha de hierro cuyo
-// centro queda fuera de la pantalla; solo se ve un arco enorme y los 6
-// destacados viajan montados sobre ella, uno cada 60°. Cada paso gira la rueda
-// entera 60°: el siguiente sube a la posición de lectura y el activo sale.
-//
-// La rueda NO gira con el scroll: la sección tiene su altura natural y el
-// scroll vertical de la página es 100 % nativo. Gira cuando la persona la
-// arrastra hacia un costado (mouse, dedo o lápiz: pointer events), con el
-// deltaX del trackpad, con las flechas, los puntos o las teclas ← →. Siempre
-// de a 60° y termina alineada a un producto. Reduced-motion: no se monta
-// nada; queda el carrusel estático de E4.
+// La rueda del hero (3.1, E6): tabla gigante de pizarra negra con borde partido
+// a mano, anillo de texto en caramelo, platos con su propio texto circular lento,
+// recortes de ingredientes flotando alrededor con parallax y giro tanto por
+// desplazamiento del cursor sin clic (escritorio con puntero fino, solo en la
+// zona de la rueda) como por arrastre, flechas, puntos, teclado y swipe táctil.
 
 export interface DepsRuedaAnimada {
   readonly alCambiarPaso: (paso: number) => void; // aria-current de slides y puntos
   readonly alVolverAEstatico: (paso: number) => void; // re-sincroniza el carrusel
-  readonly alAnunciar: (paso: number) => void; // aviso aria-live: solo cuando lo provoca la persona
+  readonly alAnunciar: (paso: number) => void; // aviso aria-live al acomodar el producto
 }
 
 export interface RuedaAnimada {
-  // Lleva al paso (puntos y flechas). false si la rueda no está animada.
   irAPaso(paso: number): boolean;
 }
 
@@ -43,17 +45,13 @@ export interface Punto {
 
 export interface Geometria {
   readonly centro: Punto;
-  readonly radioOrbita: number; // donde van montados los productos
-  readonly radioRueda: number; // borde de la plancha
-  readonly lectura: Punto; // centro del producto activo
-  readonly anguloLectura: number; // rad, horario desde las 12
-  readonly tamanio: number; // lado del producto activo
+  readonly radioOrbita: number;
+  readonly radioRueda: number;
+  readonly lectura: Punto;
+  readonly anguloLectura: number;
+  readonly tamanio: number;
 }
 
-// El activo (lectura), el siguiente y el centro forman un triángulo
-// equilátero: con 60° por paso, la distancia entre dos productos vecinos es
-// igual al radio de la órbita. Así el siguiente siempre cae donde se pidió
-// (asomando por el borde) en cualquier tamaño de ventana.
 export const geometriaDesde = (
   lectura: Punto,
   siguiente: Punto,
@@ -67,7 +65,7 @@ export const geometriaDesde = (
   let ny = dx / lado;
   if (ny < 0) {
     nx = -nx;
-    ny = -ny; // el centro va por debajo
+    ny = -ny;
   }
   const altura = (lado * Math.sqrt(3)) / 2;
   const centro = { x: (lectura.x + siguiente.x) / 2 + nx * altura, y: (lectura.y + siguiente.y) / 2 + ny * altura };
@@ -81,42 +79,50 @@ export const geometriaDesde = (
   };
 };
 
-// areaArriba/areaAbajo: zona libre debajo de la fila del título (en px desde
-// el borde superior de la sección). El activo se centra y se dimensiona ahí
-// adentro, así nunca sube hasta el título aunque la pantalla sea baja.
+// Desktop (>= 768): la tabla queda del lado derecho y su tope superior nunca
+// invade .rueda__intro ("Los destacados de la casa" y "Ver toda la carta").
+// El radio abraza la órbita de platos + anillo del plato + margen para el texto
+// curvo del borde, evitando superposiciones en todas las resoluciones.
 export const geometriaDesktop = (
   ancho: number,
   alto: number,
-  areaArriba = 0.1 * alto,
-  areaAbajo = alto
+  areaArriba = 0.18 * alto,
+  areaAbajo = 0.92 * alto
 ): Geometria => {
   const disponible = Math.max(1, areaAbajo - areaArriba);
-  const lectura = { x: 0.66 * ancho, y: areaArriba + disponible / 2 };
+  const tamanio = Math.min(0.22 * ancho, 0.39 * alto, 0.48 * disponible);
+  const lecturaX = Math.max(0.73 * ancho, Math.min(0.77 * ancho, ancho - 1.38 * tamanio));
+  const lecturaYMin = areaArriba + 0.9 * tamanio + 14;
+  const lecturaYMax = Math.max(lecturaYMin, areaAbajo - 0.62 * tamanio);
+  const lectura = {
+    x: lecturaX,
+    y: Math.min(lecturaYMax, Math.max(lecturaYMin, areaArriba + disponible * 0.5)),
+  };
+  const siguiente = { x: lectura.x + 1.35 * tamanio, y: lectura.y + 0.6 * tamanio };
   return geometriaDesde(
     lectura,
-    { x: 0.98 * ancho, y: Math.max(0.93 * alto, lectura.y + 0.32 * alto) },
-    (c) => c.y - 0.05 * alto, // el arco toca casi el borde superior
-    Math.min(0.3 * ancho, 0.48 * alto, 0.94 * disponible)
+    siguiente,
+    (c, r) => Math.min(c.y - (areaArriba + 12), (r + 0.62 * tamanio) / 0.89),
+    tamanio
   );
 };
 
-export const geometriaMobile = (ancho: number, lecturaY: number, tamanio: number): Geometria =>
-  geometriaDesde(
-    { x: 0.5 * ancho, y: lecturaY },
-    { x: 0.97 * ancho, y: lecturaY + 1.9 * tamanio },
-    (_c, r) => r * 1.2,
-    tamanio
-  );
+// Mobile (< 768): plato centrado arriba dentro de .rueda__zona con aire arriba y
+// abajo para que el borde de la tabla ni el texto curvo pisen el título ni los controles.
+export const geometriaMobile = (ancho: number, lecturaY: number, tamanio: number): Geometria => {
+  const lectura = { x: 0.5 * ancho, y: lecturaY };
+  const siguiente = { x: lectura.x + 1.28 * tamanio, y: lecturaY + 0.72 * tamanio };
+  return geometriaDesde(lectura, siguiente, (_c, r) => (r + 0.64 * tamanio) / 0.88, tamanio);
+};
 
-// Escala y opacidad según la distancia (en pasos) a la posición de lectura.
 export const escalaPorDistancia = (d: number): number => {
   const a = Math.abs(d);
   return a <= 1 ? 1 - 0.32 * a : Math.max(0.5, 0.68 - 0.18 * (a - 1));
 };
 
 export const opacidadPorDistancia = (d: number): number => {
-  if (d >= 0) return d <= 1 ? 1 - 0.58 * d : Math.max(0, 0.42 * (2 - d)); // el siguiente al 42 %
-  return Math.max(0, 1 + 1.25 * d); // el anterior se apaga hacia la izquierda
+  if (d >= 0) return d <= 1 ? 1 - 0.58 * d : Math.max(0, 0.42 * (2 - d));
+  return Math.max(0, 1 + 1.35 * d);
 };
 
 const crear = <K extends keyof HTMLElementTagNameMap>(tag: K, clase: string, html = ""): HTMLElementTagNameMap[K] => {
@@ -137,7 +143,126 @@ const medirSvh = (): number => {
 const ICONO_ARRASTRE =
   '<svg class="rueda__indicador-flechas" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5 3 12l9 7M3 12h42M36 5l9 7-9 7"/></svg>';
 
-const UMBRAL_ARRASTRE_PX = 6; // desplazamiento mínimo para que sea un arrastre y no un clic
+const ICONO_PISTA_CURSOR =
+  '<svg class="rueda__pista-icono" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 2.5 1.5 7l4 4.5M1.5 7h17M14.5 2.5 18.5 7l-4 4.5"/></svg>';
+
+const UMBRAL_ARRASTRE_PX = 6;
+const DURACION_PISTA_MS = 4000;
+
+interface ConfigFlotante {
+  readonly id: string;
+  readonly velocidad: number; // parallax distinto cada uno, menor que el giro de la tabla
+  readonly duracionFlote: number; // s
+  readonly demoraFlote: number; // s
+  readonly enMobile: boolean;
+  readonly posDesktop: (g: Geometria, limiteIzq: number, areaArriba: number, ancho: number, areaAbajo: number) => {
+    x: number;
+    y: number;
+    lado: number;
+  };
+  readonly posMobile: (g: Geometria, topZona: number, ancho: number) => { x: number; y: number; lado: number };
+}
+
+const entre = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
+
+// 5 recortes alrededor de la tabla en desktop (fuera de platos, texto curvo y
+// controles); en mobile solo los primeros 2, más chicos.
+const CONFIG_FLOTANTES: readonly ConfigFlotante[] = [
+  {
+    id: "albahaca",
+    velocidad: 0.58,
+    duracionFlote: 6.8,
+    demoraFlote: 0,
+    enMobile: true,
+    posDesktop: (g, _limiteIzq, areaArriba) => {
+      const lado = entre(0.14 * g.tamanio, 32, 52);
+      return {
+        x: g.lectura.x - 0.78 * g.tamanio,
+        y: Math.max(areaArriba + lado * 0.8, g.lectura.y - 0.34 * g.tamanio),
+        lado,
+      };
+    },
+    posMobile: (g, topZona) => {
+      const lado = entre(0.13 * g.tamanio, 24, 32);
+      return {
+        x: Math.max(lado * 0.75, g.lectura.x - 0.74 * g.tamanio),
+        y: Math.max(topZona + lado * 0.75, g.lectura.y - 0.3 * g.tamanio),
+        lado,
+      };
+    },
+  },
+  {
+    id: "aji",
+    velocidad: 0.38,
+    duracionFlote: 7.6,
+    demoraFlote: -2.1,
+    enMobile: true,
+    posDesktop: (g, _limiteIzq, areaArriba, ancho) => {
+      const lado = entre(0.135 * g.tamanio, 30, 48);
+      return {
+        x: Math.min(ancho - lado * 0.75, g.lectura.x + 0.68 * g.tamanio),
+        y: Math.max(areaArriba + lado * 0.8, g.lectura.y - 0.46 * g.tamanio),
+        lado,
+      };
+    },
+    posMobile: (g, topZona, ancho) => {
+      const lado = entre(0.125 * g.tamanio, 22, 30);
+      return {
+        x: Math.min(ancho - lado * 0.75, g.lectura.x + 0.74 * g.tamanio),
+        y: Math.max(topZona + lado * 0.75, g.lectura.y - 0.26 * g.tamanio),
+        lado,
+      };
+    },
+  },
+  {
+    id: "ajo-dientes",
+    velocidad: 0.26,
+    duracionFlote: 8.4,
+    demoraFlote: -3.5,
+    enMobile: false,
+    posDesktop: (g) => {
+      const lado = entre(0.12 * g.tamanio, 26, 42);
+      return {
+        x: g.lectura.x - 0.84 * g.tamanio,
+        y: g.lectura.y + 0.22 * g.tamanio,
+        lado,
+      };
+    },
+    posMobile: (g) => ({ x: g.lectura.x, y: g.lectura.y, lado: 24 }),
+  },
+  {
+    id: "hoja-albahaca",
+    velocidad: 0.48,
+    duracionFlote: 7.2,
+    demoraFlote: -1.4,
+    enMobile: false,
+    posDesktop: (g, _limiteIzq, _areaArriba, ancho) => {
+      const lado = entre(0.12 * g.tamanio, 28, 44);
+      return {
+        x: Math.min(ancho - lado * 0.8, g.lectura.x + 0.82 * g.tamanio),
+        y: g.lectura.y - 0.06 * g.tamanio,
+        lado,
+      };
+    },
+    posMobile: (g) => ({ x: g.lectura.x, y: g.lectura.y, lado: 24 }),
+  },
+  {
+    id: "ajo-cabeza",
+    velocidad: 0.32,
+    duracionFlote: 8.9,
+    demoraFlote: -4.2,
+    enMobile: false,
+    posDesktop: (g, _limiteIzq, _areaArriba, _ancho, areaAbajo) => {
+      const lado = entre(0.125 * g.tamanio, 28, 46);
+      return {
+        x: g.lectura.x - 0.52 * g.tamanio,
+        y: Math.min(areaAbajo - lado * 0.8, g.lectura.y + 0.66 * g.tamanio),
+        lado,
+      };
+    },
+    posMobile: (g) => ({ x: g.lectura.x, y: g.lectura.y, lado: 24 }),
+  },
+];
 
 export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
   iniciarMovimiento();
@@ -147,6 +272,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
   conMovimiento((c) => {
     const seccion = document.querySelector<HTMLElement>("#rueda");
     const carrusel = seccion?.querySelector<HTMLElement>(".rueda__carrusel");
+    const controles = seccion?.querySelector<HTMLElement>(".rueda__controles");
     const lista = document.querySelector<HTMLOListElement>("#rueda-lista");
     const puntos = document.querySelector<HTMLElement>("#rueda-puntos");
     const slides = lista ? Array.from(lista.querySelectorAll<HTMLElement>(".rueda__slide")) : [];
@@ -156,31 +282,54 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     const pasos = n - 1;
     totalPasos = pasos;
     const desktop = c.desktop;
+    const consultaPunteroFino = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const consultaReducir = window.matchMedia("(prefers-reduced-motion: reduce)");
     seccion.classList.add("rueda--animada", desktop ? "rueda--escena" : "rueda--compacta");
 
-    // --- Capas de la escena (solo existen en la versión animada) ---
+    // --- Capas de la escena ---
     const fondo = crear("div", "rueda__fondo");
+    const sombraRueda = crear("div", "rueda__sombra-tabla");
     const rueda = crear("div", "rueda__rueda");
+    rueda.style.setProperty("--pizarra-img", `url("${URL_PIZARRA}")`);
+    rueda.style.clipPath = CLIP_PATH_PIZARRA;
     rueda.append(crearRuedaPlancha().raiz);
     const humo = crear("div", "rueda__humo");
     const capaProductos = crear("div", "rueda__productos");
+    const capaFlotantes = crear("div", "rueda__flotantes-escena");
     const oscuro = crear("div", "rueda__oscuro");
-    for (const capa of [fondo, rueda, humo, capaProductos, oscuro]) capa.setAttribute("aria-hidden", "true");
-    seccion.prepend(fondo, rueda, humo, capaProductos, oscuro);
+    // Zona interactiva exclusiva de la rueda en escritorio (plato y tabla, lado derecho)
+    const zonaRueda = crear("div", "rueda__zona-rueda");
+    for (const capa of [fondo, sombraRueda, rueda, humo, capaProductos, capaFlotantes, oscuro, zonaRueda]) {
+      capa.setAttribute("aria-hidden", "true");
+    }
+    seccion.prepend(fondo, sombraRueda, rueda, humo, capaProductos, capaFlotantes, oscuro, zonaRueda);
 
-    // Mobile: hueco en el flujo para el producto activo (el texto va debajo).
+    // Ingredientes flotantes alrededor de la tabla
+    const nodosFlotantes = CONFIG_FLOTANTES.map((cfg) => {
+      const url = urlIngrediente(cfg.id);
+      if (!url) return null;
+      const nodo = crear(
+        "div",
+        "rueda__flotante rueda__flotante--escena",
+        `<img class="rueda__flotante-img" src="${url}" alt="" width="400" height="400" loading="lazy" decoding="async" draggable="false" style="--dur-flote: ${cfg.duracionFlote}s; --demora-flote: ${cfg.demoraFlote}s">`
+      );
+      nodo.querySelector("img")?.addEventListener("error", () => nodo.remove(), { once: true });
+      capaFlotantes.append(nodo);
+      return { cfg, nodo };
+    }).filter((x): x is { cfg: ConfigFlotante; nodo: HTMLDivElement } => x !== null);
+
+    // Mobile: hueco en el flujo para el plato activo y el arco superior de la tabla
     const zona = crear("div", "rueda__zona");
     zona.setAttribute("aria-hidden", "true");
     carrusel.prepend(zona);
 
-    // Los productos (foto + flotantes) se mudan a montajes sobre la rueda y
-    // vuelven a su slide al revertir.
+    // Los platos (foto + texto circular) se mudan a montajes sobre la rueda
     const mudanzas: { nodo: Element; padre: Node; antes: Node | null }[] = [];
     const montajes = slides.map((s) => {
       const montaje = crear("div", "rueda__montaje");
-      s.querySelectorAll(".rueda__foto, .rueda__flotante").forEach((nodo) => {
+      s.querySelectorAll(".rueda__plato-anillo, .rueda__foto").forEach((nodo) => {
         mudanzas.push({ nodo, padre: nodo.parentNode as Node, antes: nodo.nextSibling });
-        nodo.setAttribute("draggable", "false"); // el arrastre nativo de imágenes le robaría el gesto a la rueda
+        nodo.setAttribute("draggable", "false");
         montaje.append(nodo);
       });
       capaProductos.append(montaje);
@@ -188,7 +337,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     });
     const fotos = montajes.map((m) => m.querySelector<HTMLImageElement>(".rueda__foto"));
 
-    // Contador con rodillo
+    // Contador con rodillo ("01 — 06")
     const digitos = slides.map((_, i) => `<span>${String(i + 1).padStart(2, "0")}</span>`).join("");
     const rodillo = crear(
       "p",
@@ -199,27 +348,29 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     puntos?.before(rodillo);
     const columna = rodillo.querySelector<HTMLElement>(".rueda__rodillo-columna");
 
-    // Flechas: en la escena animada son botones de ícono con aria-label.
     const flechas = [
       { boton: document.querySelector<HTMLButtonElement>("#rueda-anterior"), label: "Producto anterior" },
       { boton: document.querySelector<HTMLButtonElement>("#rueda-siguiente"), label: "Producto siguiente" },
     ];
     flechas.forEach(({ boton, label }) => boton?.setAttribute("aria-label", label));
 
-    // El carrusel se puede enfocar para girarlo con ← → (el foco visible lo da el CSS).
     const teniaTabindex = carrusel.getAttribute("tabindex");
     carrusel.setAttribute("tabindex", "0");
 
-    // Indicador: desaparece con el primer giro
+    // Texto de ayuda inferior: cambia según puntero fino (escritorio) vs táctil
+    const textoAyuda = (): string =>
+      consultaPunteroFino.matches
+        ? "Mové el cursor hacia los costados para girar la tabla"
+        : "Deslizá hacia un costado para girar la tabla";
+
     const indicador = crear(
       "div",
       "rueda__indicador",
-      `<span class="rueda__indicador-texto">${
-        desktop ? "Arrastrá hacia un costado para girar la tabla" : "Deslizá para girar la tabla"
-      }</span>${ICONO_ARRASTRE}`
+      `<span class="rueda__indicador-texto">${textoAyuda()}</span>${ICONO_ARRASTRE}`
     );
     indicador.setAttribute("aria-hidden", "true");
     (desktop ? seccion : carrusel).append(indicador);
+    const indicadorTextoEl = indicador.querySelector<HTMLElement>(".rueda__indicador-texto");
     let indicadorOculto = false;
     const ocultarIndicador = (): void => {
       if (indicadorOculto) return;
@@ -227,14 +378,78 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       gsap.to(indicador, { autoAlpha: 0, duration: 0.3 });
     };
 
-    // --- Estado y render ---
-    const estado = { giro: 0 }; // en pasos (1 paso = 60°); sigue al arrastre en tiempo real
+    // Pastilla flotante sutil junto al cursor ("Deslizá el cursor")
+    const sesion = storageSeguro(() => window.sessionStorage);
+    let pistaDescartada = sesion.getItem(CLAVES.pistaRueda) === "1";
+    const pista = crear("div", "rueda__pista-cursor", `${ICONO_PISTA_CURSOR}<span>Deslizá el cursor</span>`);
+    pista.setAttribute("aria-hidden", "true");
+    if (desktop && !pistaDescartada) seccion.append(pista);
+
+    const moverPistaX = gsap.quickTo(pista, "x", { duration: 0.22, ease: "power3.out" });
+    const moverPistaY = gsap.quickTo(pista, "y", { duration: 0.22, ease: "power3.out" });
+    let timerPista = 0;
+    let pistaMostrada = false;
+
+    const posicionarPista = (clientX: number, clientY: number, inmediato: boolean): void => {
+      if (consultaReducir.matches) return;
+      const rect = seccion.getBoundingClientRect();
+      const anchoPista = pista.offsetWidth || 148;
+      const altoPista = pista.offsetHeight || 32;
+      const x = entre(clientX - rect.left + 16, 12, Math.max(12, rect.width - anchoPista - 12));
+      const y = entre(clientY - rect.top + 18, 12, Math.max(12, rect.height - altoPista - 12));
+      if (inmediato) gsap.set(pista, { x, y });
+      else {
+        moverPistaX(x);
+        moverPistaY(y);
+      }
+    };
+
+    const descartarPistaDefinitivo = (): void => {
+      if (pistaDescartada) return;
+      pistaDescartada = true;
+      window.clearTimeout(timerPista);
+      try {
+        sesion.setItem(CLAVES.pistaRueda, "1");
+      } catch {
+        // continúa en memoria si sessionStorage está restringido
+      }
+      pista.classList.remove("rueda__pista-cursor--visible");
+    };
+
+    const mostrarPista = (clientX: number, clientY: number): void => {
+      if (pistaDescartada || !desktop || !consultaPunteroFino.matches) return;
+      posicionarPista(clientX, clientY, !pistaMostrada);
+      pista.classList.add("rueda__pista-cursor--visible");
+      if (!pistaMostrada) {
+        pistaMostrada = true;
+        timerPista = window.setTimeout(descartarPistaDefinitivo, DURACION_PISTA_MS);
+      }
+    };
+
+    const ocultarPistaTemporal = (): void => {
+      pista.classList.remove("rueda__pista-cursor--visible");
+    };
+
+    // --- Estado y render de la escena ---
+    const estado = { giro: 0 };
     let g: Geometria = geometriaDesktop(1440, 900);
+    const anclasFlotantes: { x: number; y: number }[] = nodosFlotantes.map(() => ({ x: 0, y: 0 }));
+
     const setX = montajes.map((m) => gsap.quickSetter(m, "x", "px") as (v: number) => void);
     const setY = montajes.map((m) => gsap.quickSetter(m, "y", "px") as (v: number) => void);
     const setS = montajes.map((m) => gsap.quickSetter(m, "scale") as (v: number) => void);
     const setO = montajes.map((m) => gsap.quickSetter(m, "opacity") as (v: number) => void);
     const setGiro = gsap.quickSetter(rueda, "rotation", "deg") as (v: number) => void;
+    const setFlotX = nodosFlotantes.map(({ nodo }) => gsap.quickSetter(nodo, "x", "px") as (v: number) => void);
+    const setFlotY = nodosFlotantes.map(({ nodo }) => gsap.quickSetter(nodo, "y", "px") as (v: number) => void);
+    const setFlotRot = nodosFlotantes.map(({ nodo }) => gsap.quickSetter(nodo, "rotation", "deg") as (v: number) => void);
+
+    let girandoActivo = false;
+    const marcarWillChange = (activo: boolean): void => {
+      if (activo === girandoActivo) return;
+      girandoActivo = activo;
+      rueda.style.willChange = activo ? "transform" : "auto";
+    };
 
     const render = (): void => {
       const giro = estado.giro;
@@ -247,80 +462,111 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         setS[k](escalaPorDistancia(d));
         setO[k](opacidadPorDistancia(d));
       }
+      // Parallax suave de los ingredientes flotantes (menor que la tabla y distinto por pieza)
+      const rel = giro - pasos / 2;
+      for (let i = 0; i < nodosFlotantes.length; i += 1) {
+        const vel = nodosFlotantes[i].cfg.velocidad;
+        setFlotX[i](anclasFlotantes[i].x - rel * vel * 14);
+        setFlotY[i](anclasFlotantes[i].y + rel * vel * 7);
+        setFlotRot[i](-rel * vel * 9);
+      }
     };
 
     const svh = medirSvh();
     const layout = (): void => {
       const ancho = seccion.clientWidth;
+      const rectSeccion = seccion.getBoundingClientRect();
       if (desktop) {
-        const arriba = carrusel.getBoundingClientRect().top - seccion.getBoundingClientRect().top;
+        const arriba = carrusel.getBoundingClientRect().top - rectSeccion.top;
         const libreAbajo = parseFloat(getComputedStyle(carrusel).paddingBottom) || 0;
-        g = geometriaDesktop(ancho, seccion.clientHeight, arriba, arriba + carrusel.clientHeight - libreAbajo);
+        const areaAbajo = arriba + carrusel.clientHeight - libreAbajo;
+        g = geometriaDesktop(ancho, seccion.clientHeight, arriba, areaAbajo);
+
+        // Límite derecho de la columna izquierda (texto + controles) para no pisar ni activar giro ahí
+        const textoEl = slides[Math.max(0, pasoMostrado)]?.querySelector<HTMLElement>(".rueda__texto");
+        const derTexto = textoEl ? textoEl.getBoundingClientRect().right - rectSeccion.left : 0.4 * ancho;
+        const derControles = controles ? controles.getBoundingClientRect().right - rectSeccion.left : 0;
+        const limiteIzq = Math.max(derTexto, derControles, 0.42 * ancho) + 16;
+
+        Object.assign(zonaRueda.style, {
+          display: "block",
+          left: `${Math.round(limiteIzq)}px`,
+          top: `${Math.round(arriba)}px`,
+          right: "0px",
+          bottom: "0px",
+        });
+
+        // Indicador inferior centrado bajo el plato activo, dentro de la zona de la rueda
+        indicador.style.left = `${Math.round(g.lectura.x)}px`;
+
+        nodosFlotantes.forEach(({ cfg, nodo }, i) => {
+          nodo.hidden = false;
+          const pos = cfg.posDesktop(g, limiteIzq, arriba, ancho, areaAbajo);
+          anclasFlotantes[i] = { x: pos.x - pos.lado / 2, y: pos.y - pos.lado / 2 };
+          Object.assign(nodo.style, { width: `${Math.round(pos.lado)}px`, height: `${Math.round(pos.lado)}px` });
+        });
       } else {
-        const tamanio = Math.min(0.55 * ancho, 0.34 * svh, 280);
+        zonaRueda.style.display = "none";
+        indicador.style.removeProperty("left");
+        const tamanio = Math.min(0.48 * ancho, 0.29 * svh, 232);
         seccion.style.setProperty("--rueda-tamanio", `${Math.round(tamanio)}px`);
-        const top = zona.getBoundingClientRect().top - seccion.getBoundingClientRect().top;
-        g = geometriaMobile(ancho, top + 8 + tamanio / 2, tamanio);
-        seccion.style.setProperty("--oscuro-desde", `${Math.round(g.lectura.y + tamanio / 2 - 24)}px`);
+        const top = zona.getBoundingClientRect().top - rectSeccion.top;
+        g = geometriaMobile(ancho, top + 0.98 * tamanio, tamanio);
+        seccion.style.setProperty("--oscuro-desde", `${Math.round(g.lectura.y + tamanio * 0.58)}px`);
+
+        nodosFlotantes.forEach(({ cfg, nodo }, i) => {
+          nodo.hidden = !cfg.enMobile;
+          const pos = cfg.posMobile(g, top, ancho);
+          anclasFlotantes[i] = { x: pos.x - pos.lado / 2, y: pos.y - pos.lado / 2 };
+          Object.assign(nodo.style, { width: `${Math.round(pos.lado)}px`, height: `${Math.round(pos.lado)}px` });
+        });
       }
+
       const r = g.radioRueda;
-      Object.assign(rueda.style, {
+      const cajaTabla = {
         width: `${2 * r}px`,
         height: `${2 * r}px`,
         left: `${g.centro.x - r}px`,
         top: `${g.centro.y - r}px`,
-      });
+      };
+      Object.assign(rueda.style, cajaTabla);
+      Object.assign(sombraRueda.style, cajaTabla);
       montajes.forEach((m) => Object.assign(m.style, { width: `${g.tamanio}px`, height: `${g.tamanio}px` }));
       Object.assign(humo.style, {
-        width: `${g.tamanio * 1.25}px`,
-        height: `${g.tamanio * 1.25}px`,
-        left: `${g.lectura.x - g.tamanio * 0.625}px`,
-        top: `${g.lectura.y - g.tamanio * 0.625}px`,
+        width: `${g.tamanio * 1.2}px`,
+        height: `${g.tamanio * 1.2}px`,
+        left: `${g.lectura.x - g.tamanio * 0.6}px`,
+        top: `${g.lectura.y - g.tamanio * 0.6}px`,
       });
       render();
     };
 
-    // --- Textos, fondo, contador ---
+    // --- Sincronización del producto activo (texto izquierdo, contador, tono, aria-live) ---
     const textos = slides.map((s) => Array.from(s.querySelectorAll<HTMLElement>(".rueda__texto > :not(.rueda__contador)")));
-    const flotantes = montajes.map((m) => Array.from(m.querySelectorAll<HTMLElement>(".rueda__flotante")));
     const tonos = slides.map((s) => s.style.getPropertyValue("--tono").trim() || "#a87c56");
-    const profundidad = (el: Element): number => Number((el as HTMLElement).dataset.profundidad ?? 0.5);
 
-    textos.forEach((t, i) => gsap.set(t, i === 0 ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }));
-    flotantes.forEach((fl, i) => fl.length && gsap.set(fl, { opacity: i === 0 ? 1 : 0 }));
+    textos.forEach((t, i) => gsap.set(t, i === 0 ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }));
     gsap.set(fondo, { "--tono-rueda": tonos[0] });
 
-    // 1 unidad de tiempo = 1 paso; el tiempo de la línea ES el giro (lineal, así
-    // la rueda acompaña al dedo 1:1). El easing va en el asentado, no acá.
-    const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-    for (let i = 0; i < pasos; i += 1) {
-      tl.to(textos[i], { opacity: 0, y: -24, duration: 0.35, stagger: 0.03, ease: "power1.in" }, i);
-      tl.to(textos[i + 1], { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: "power2.out" }, i + 0.45);
-      if (flotantes[i].length) {
-        tl.to(flotantes[i], { opacity: 0, yPercent: (_k: number, el: Element) => -120 * profundidad(el), duration: 0.8 }, i);
-      }
-      if (flotantes[i + 1].length) {
-        tl.fromTo(
-          flotantes[i + 1],
-          { opacity: 0, yPercent: (_k: number, el: Element) => 120 * profundidad(el) },
-          { opacity: 1, yPercent: 0, duration: 1, ease: "power2.out" },
-          i + 0.2
-        );
-      }
-      tl.to(fondo, { "--tono-rueda": tonos[i + 1], duration: 1 }, i);
-      if (columna) tl.to(columna, { yPercent: (-100 * (i + 1)) / n, duration: 0.5, ease: "power2.inOut" }, i + 0.25);
-      tl.fromTo(humo, { opacity: 0.55, scale: 0.94 }, { opacity: 1, scale: 1.06, duration: 0.5, yoyo: true, repeat: 1 }, i);
-    }
+    let pasoMostrado = -1;
+    let ultimoAnunciado = 0;
 
-    // --- Paso activo: inert, aria-current, precarga de vecinos ---
-    let pasoActual = -1;
     const precargar = (k: number): void => {
       const img = fotos[k];
       if (img && img.loading === "lazy") img.loading = "eager";
     };
-    const marcar = (paso: number): void => {
-      if (paso === pasoActual) return;
-      pasoActual = paso;
+
+    const anunciarSiCambio = (paso: number): void => {
+      if (paso === ultimoAnunciado) return;
+      ultimoAnunciado = paso;
+      deps.alAnunciar(paso);
+    };
+
+    const sincronizarProducto = (paso: number, inmediato: boolean): void => {
+      if (paso === pasoMostrado) return;
+      const anterior = pasoMostrado;
+      pasoMostrado = paso;
+
       slides.forEach((s, j) => {
         s.inert = j !== paso;
         s.classList.toggle("rueda__slide--activa", j === paso);
@@ -330,53 +576,79 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       precargar(paso - 1);
       precargar(paso + 1);
       deps.alCambiarPaso(paso);
-    };
-    tl.eventCallback("onUpdate", () => {
-      estado.giro = tl.time();
-      render();
-      marcar(pasoMasCercano(estado.giro, pasos));
-    });
 
-    // --- Giro: arrastre en vivo + asentado en el producto más cercano ---
-    let animacion: gsap.core.Tween | null = null;
-    let objetivo = 0; // paso al que va (o en el que está) la rueda
-    let ultimoAnunciado = 0;
-    const anunciarSiCambio = (paso: number): void => {
-      if (paso === ultimoAnunciado) return;
-      ultimoAnunciado = paso;
-      deps.alAnunciar(paso);
-    };
-
-    // Fija el giro continuo (en pasos); fuera de rango la línea queda en el
-    // borde y el resto es solo el "elástico" visual.
-    const fijarGiro = (giro: number): void => {
-      tl.time(Math.min(pasos, Math.max(0, giro)), false);
-      if (giro !== tl.time()) {
-        estado.giro = giro;
-        render();
+      if (inmediato || anterior < 0) {
+        textos.forEach((t, j) => gsap.set(t, j === paso ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }));
+        gsap.set(fondo, { "--tono-rueda": tonos[paso] });
+        if (columna) gsap.set(columna, { yPercent: (-100 * paso) / n });
+        return;
       }
+
+      gsap.killTweensOf(textos[anterior]);
+      gsap.killTweensOf(textos[paso]);
+      gsap.to(textos[anterior], { opacity: 0, y: -18, duration: 0.2, stagger: 0.02, ease: "power1.in" });
+      gsap.fromTo(
+        textos[paso],
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.34, delay: 0.08, stagger: 0.04, ease: "power2.out" }
+      );
+      gsap.to(fondo, { "--tono-rueda": tonos[paso], duration: 0.42, ease: "power2.out", overwrite: "auto" });
+      if (columna) {
+        gsap.to(columna, { yPercent: (-100 * paso) / n, duration: 0.38, ease: "power2.out", overwrite: "auto" });
+      }
+      gsap.fromTo(
+        humo,
+        { opacity: 0.55, scale: 0.95 },
+        { opacity: 0.95, scale: 1.04, duration: 0.28, yoyo: true, repeat: 1, overwrite: "auto" }
+      );
     };
 
-    const asentar = (destino: number): void => {
-      const paso = Math.min(pasos, Math.max(0, destino));
+    // --- Acomodo suave en el producto destino ---
+    let animacion: gsap.core.Tween | null = null;
+    let objetivo = 0;
+    let cursorEst: EstadoCursor = CURSOR_INICIAL;
+    let timerAcomodoCursor = 0;
+
+    const limpiarTimerCursor = (): void => {
+      window.clearTimeout(timerAcomodoCursor);
+      timerAcomodoCursor = 0;
+    };
+
+    const asentar = (destino: number, desdeCursor = false): void => {
+      const paso = entre(destino, 0, pasos);
+      limpiarTimerCursor();
       animacion?.kill();
       objetivo = paso;
-      const distancia = Math.abs(paso - estado.giro);
-      if (paso !== pasoActual) ocultarIndicador();
-      rueda.style.willChange = "transform";
-      const alTerminar = (): void => {
-        rueda.style.willChange = "auto";
-        anunciarSiCambio(paso);
-      };
-      const duracion = Math.min(1.2, 0.4 + 0.22 * distancia);
-      if (estado.giro < 0 || estado.giro > pasos) {
-        // Soltó pasado del borde: vuelve del elástico sin saltar.
-        animacion = gsap.to(estado, { giro: paso, duration: 0.45, ease: "power3.out", onUpdate: render, onComplete: alTerminar });
-      } else {
-        animacion = tl.tweenTo(paso, { duration: duracion, ease: "power3.out", onComplete: alTerminar });
+      if (!desdeCursor && cursorEst.dentro) {
+        cursorEst = entrarZonaCursor(cursorEst.ultimoX, paso, performance.now());
       }
+      if (paso !== pasoMostrado || Math.abs(paso - estado.giro) > 0.08) {
+        ocultarIndicador();
+        descartarPistaDefinitivo();
+      }
+      sincronizarProducto(paso, false);
+      anunciarSiCambio(paso);
+
+      const distancia = Math.abs(paso - estado.giro);
+      if (distancia < 0.002) {
+        estado.giro = paso;
+        render();
+        marcarWillChange(false);
+        return;
+      }
+      marcarWillChange(true);
+      const duracion = Math.min(0.95, 0.36 + 0.18 * distancia);
+      animacion = gsap.to(estado, {
+        giro: paso,
+        duration: duracion,
+        ease: "power3.out",
+        onUpdate: render,
+        onComplete: () => {
+          marcarWillChange(false);
+        },
+      });
     };
-    navegar = asentar;
+    navegar = (paso) => asentar(paso, false);
 
     const limpiezas: (() => void)[] = [];
     const escuchar = <K extends keyof HTMLElementEventMap>(
@@ -389,9 +661,13 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       limpiezas.push(() => el.removeEventListener(tipo, fn as EventListener, opciones));
     };
 
-    // Arrastre con pointer events (mouse, dedo y lápiz). El gesto vertical no
-    // se toca: touch-action: pan-y deja el scroll vertical al navegador y un
-    // arrastre del mouse que va más hacia arriba/abajo se descarta.
+    const alCambiarPuntero = (): void => {
+      if (indicadorTextoEl) indicadorTextoEl.textContent = textoAyuda();
+    };
+    consultaPunteroFino.addEventListener("change", alCambiarPuntero);
+    limpiezas.push(() => consultaPunteroFino.removeEventListener("change", alCambiarPuntero));
+
+    // --- 1. Giro con el cursor sin clic (solo escritorio + hover fine + zona de la rueda) ---
     let arrastre: {
       id: number;
       x0: number;
@@ -401,53 +677,114 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       activo: boolean;
       muestras: Muestra[];
     } | null = null;
+
+    const dispararAcomodoCursorPorPausa = (): void => {
+      const r = acomodoPorPausaCursor(cursorEst, pasos, performance.now());
+      cursorEst = r.estado;
+      if (r.destino !== null) asentar(r.destino, true);
+    };
+
+    escuchar(zonaRueda, "pointerenter", (e) => {
+      if (!desktop || !consultaPunteroFino.matches || e.pointerType === "touch" || arrastre) return;
+      cursorEst = entrarZonaCursor(e.clientX, estado.giro, performance.now());
+      mostrarPista(e.clientX, e.clientY);
+    });
+
+    escuchar(zonaRueda, "pointermove", (e) => {
+      if (!desktop || !consultaPunteroFino.matches || e.pointerType === "touch" || arrastre || e.buttons !== 0) return;
+      const ahora = performance.now();
+      if (!cursorEst.dentro) cursorEst = entrarZonaCursor(e.clientX, estado.giro, ahora);
+      if (!pistaDescartada) mostrarPista(e.clientX, e.clientY);
+
+      const mov = moverCursorEnZona(cursorEst, e.clientX, pasos, ahora);
+      cursorEst = mov.estado;
+      if (!cursorEst.girando) return;
+
+      if (mov.inicioGiro) {
+        animacion?.kill();
+        ocultarIndicador();
+        descartarPistaDefinitivo();
+        marcarWillChange(true);
+      }
+      estado.giro = mov.giro;
+      render();
+
+      limpiarTimerCursor();
+      timerAcomodoCursor = window.setTimeout(dispararAcomodoCursorPorPausa, PAUSA_ACOMODO_CURSOR_MS);
+    });
+
+    escuchar(zonaRueda, "pointerleave", (e) => {
+      if (!desktop || e.pointerType === "touch") return;
+      ocultarPistaTemporal();
+      limpiarTimerCursor();
+      if (arrastre?.activo) return;
+      const salida = acomodoAlSalirCursor(cursorEst, pasos);
+      cursorEst = salida.estado;
+      if (salida.destino !== null) asentar(salida.destino, true);
+      else marcarWillChange(false);
+    });
+
+    // --- 2. Arrastre con clic (mouse) y swipe de a un producto (táctil / lápiz) ---
     let anularClick = false;
     let vencimientoClick = 0;
-    const ancho = (): number => seccion.clientWidth;
+    const anchoSeccion = (): number => seccion.clientWidth;
 
     const alBajar = (e: PointerEvent): void => {
       if (!e.isPrimary || e.button !== 0 || arrastre) return;
-      animacion?.kill(); // agarrar la rueda en pleno giro la frena
+      if ((e.target as Element | null)?.closest("a, button")) return;
+      limpiarTimerCursor();
+      cursorEst = CURSOR_INICIAL;
+      animacion?.kill();
       const base = estado.giro;
-      arrastre = { id: e.pointerId, x0: e.clientX, y0: e.clientY, base, inicio: pasoMasCercano(base, pasos), activo: false, muestras: [] };
+      arrastre = {
+        id: e.pointerId,
+        x0: e.clientX,
+        y0: e.clientY,
+        base,
+        inicio: pasoMasCercano(base, pasos),
+        activo: false,
+        muestras: [],
+      };
     };
+
     const alMover = (e: PointerEvent): void => {
       if (!arrastre || e.pointerId !== arrastre.id) return;
       const dx = e.clientX - arrastre.x0;
       const dy = e.clientY - arrastre.y0;
       if (!arrastre.activo) {
         if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
-          arrastre = null; // gesto vertical: no es de la rueda
+          arrastre = null;
           if (estado.giro !== Math.round(estado.giro)) asentar(pasoMasCercano(estado.giro, pasos));
           return;
         }
         if (Math.abs(dx) < UMBRAL_ARRASTRE_PX) return;
         arrastre.activo = true;
         seccion.classList.add("rueda--arrastrando");
+        marcarWillChange(true);
         try {
           seccion.setPointerCapture(e.pointerId);
         } catch {
-          // el puntero ya terminó: se sigue sin captura
+          // sigue sin captura
         }
         ocultarIndicador();
+        descartarPistaDefinitivo();
       }
       arrastre.muestras.push({ x: e.clientX, t: performance.now() });
       if (arrastre.muestras.length > 12) arrastre.muestras.shift();
-      fijarGiro(giroArrastrando(arrastre.base, dx, pxPorPaso(ancho()), pasos));
+      estado.giro = giroArrastrando(arrastre.base, dx, pxPorPaso(anchoSeccion()), pasos);
+      render();
     };
+
     const terminar = (e: PointerEvent, cancelado: boolean): void => {
       if (!arrastre || e.pointerId !== arrastre.id) return;
       const a = arrastre;
       arrastre = null;
       if (!a.activo) {
-        // Fue un clic común; si agarró la rueda en pleno giro, la deja asentarse.
         if (estado.giro !== Math.round(estado.giro)) asentar(pasoMasCercano(estado.giro, pasos));
         return;
       }
       seccion.classList.remove("rueda--arrastrando");
       if (seccion.hasPointerCapture(e.pointerId)) seccion.releasePointerCapture(e.pointerId);
-      // Si el arrastre termina sobre un botón, ese click no cuenta (con mouse
-      // sí se genera; con touch no, por eso la bandera vence sola).
       anularClick = true;
       window.clearTimeout(vencimientoClick);
       vencimientoClick = window.setTimeout(() => (anularClick = false), 350);
@@ -457,11 +794,12 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
             giro: estado.giro,
             inicio: a.inicio,
             vx: velocidadHorizontal(a.muestras, performance.now()),
-            pxPaso: pxPorPaso(ancho()),
+            pxPaso: pxPorPaso(anchoSeccion()),
             pasos,
           });
       asentar(destino);
     };
+
     const alSoltar = (e: PointerEvent): void => terminar(e, false);
     const alCancelar = (e: PointerEvent): void => terminar(e, true);
     const alClick = (e: MouseEvent): void => {
@@ -477,17 +815,16 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
     escuchar(seccion, "click", alClick, { capture: true });
     escuchar(seccion, "dragstart", (e) => e.preventDefault());
 
-    // Trackpad: solo el deltaX dominante gira (un gesto = un paso). El scroll
-    // vertical nunca se bloquea: ni se consume ni se mira.
+    // Trackpad: solo en la zona de la rueda en desktop (o toda la sección en mobile)
     let ruedaEstado = RUEDA_INICIAL;
     escuchar(
-      seccion,
+      desktop ? zonaRueda : seccion,
       "wheel",
       (e) => {
-        const k = e.deltaMode === 1 ? 16 : 1; // líneas → px (Firefox)
+        const k = e.deltaMode === 1 ? 16 : 1;
         const r = procesarRueda(ruedaEstado, e.deltaX * k, e.deltaY * k, e.timeStamp);
         ruedaEstado = r.estado;
-        if (r.consumir) e.preventDefault(); // evita el "atrás" del navegador con el swipe lateral
+        if (r.consumir) e.preventDefault();
         if (r.paso !== 0 && !arrastre?.activo) asentar(objetivo + r.paso);
       },
       { passive: false }
@@ -501,7 +838,6 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       asentar(objetivo + (e.key === "ArrowRight" ? 1 : -1));
     });
 
-    // El layout depende del tamaño de la sección y de las tipografías.
     const alRedimensionar = (): void => layout();
     window.addEventListener("resize", alRedimensionar);
     const observador = new ResizeObserver(alRedimensionar);
@@ -511,25 +847,39 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       window.removeEventListener("resize", alRedimensionar);
       observador.disconnect();
       window.clearTimeout(vencimientoClick);
+      window.clearTimeout(timerPista);
+      limpiarTimerCursor();
       animacion?.kill();
     });
 
-    layout();
-    tl.time(0, false);
+    sincronizarProducto(0, true);
     estado.giro = 0;
-    render();
-    marcar(0);
+    layout();
 
-    // gsap.matchMedia revierte tweens y sets; acá se limpia el DOM.
     return () => {
-      const ultimoPaso = Math.max(0, pasoActual);
+      const ultimoPaso = Math.max(0, pasoMostrado);
       navegar = null;
       limpiezas.forEach((f) => f());
       for (const { nodo, padre, antes } of mudanzas) {
         nodo.removeAttribute("draggable");
         padre.insertBefore(nodo, antes);
       }
-      for (const capa of [fondo, rueda, humo, capaProductos, oscuro, zona, rodillo, indicador]) capa.remove();
+      for (const capa of [
+        fondo,
+        sombraRueda,
+        rueda,
+        humo,
+        capaProductos,
+        capaFlotantes,
+        oscuro,
+        zonaRueda,
+        zona,
+        rodillo,
+        indicador,
+        pista,
+      ]) {
+        capa.remove();
+      }
       if (teniaTabindex === null) carrusel.removeAttribute("tabindex");
       else carrusel.setAttribute("tabindex", teniaTabindex);
       flechas.forEach(({ boton }) => {
@@ -550,7 +900,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
   return {
     irAPaso: (paso) => {
       if (!navegar) return false;
-      navegar(Math.min(totalPasos, Math.max(0, paso)));
+      navegar(entre(paso, 0, totalPasos));
       return true;
     },
   };
