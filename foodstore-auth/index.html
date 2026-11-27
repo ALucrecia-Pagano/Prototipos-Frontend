@@ -239,10 +239,14 @@
             <div><dt>Horario</dt><dd data-local="horario"></dd></div>
             <div><dt>Teléfono</dt><dd data-local="telefono"></dd></div>
             <div><dt>Envío</dt><dd data-local="envio"></dd></div>
+            <div><dt>Redes <span class="local__ficticio">(ficticias)</span></dt><dd data-local="redes"></dd></div>
           </dl>
           <h3 class="local__subtitulo">Zonas de delivery</h3>
           <ul class="local__zonas" data-local="zonas"></ul>
-          <a class="btn btn--borde local__cta" href="#carta">Pedí ahora</a>
+          <div class="local__acciones">
+            <a class="btn btn--primario local__cta" href="#carta">Pedí ahora</a>
+            <a class="btn btn--borde local__cta" href="#reservar">Reservá una mesa</a>
+          </div>
         </div>
         <div class="local__pasos">
           <h3 class="local__subtitulo">Cómo funciona</h3>
@@ -316,16 +320,17 @@
   <footer id="footer" class="footer">
     <div class="contenedor footer__grid">
       <div>
-        <p class="header__logo">Food <em>Store</em></p>
-        <p class="footer__aviso">Demo de portfolio: local, precios y pedidos son ficticios. No se procesan pagos.</p>
+        <a class="header__logo" href="#rueda">Food <em>Store</em></a>
+        <p class="footer__aviso"><strong>Demo ficticia:</strong> no se procesan pedidos ni pagos reales.</p>
+        <p class="footer__horario"><span class="footer__etiqueta">Horario</span> <span data-local="horario"></span></p>
       </div>
       <nav aria-label="Pie de página">
         <ul class="footer__links">
           <li><a href="#carta">Carta</a></li>
           <li><a href="#armado">Armá tu burger</a></li>
           <li><a href="#local">El local</a></li>
-          <li><a href="https://github.com/ALucrecia-Pagano/Prototipos-Frontend/tree/main/foodstore-auth#cr%C3%A9ditos-de-im%C3%A1genes" rel="noopener">Créditos de fotos</a></li>
-          <li><a href="https://github.com/ALucrecia-Pagano/Prototipos-Frontend" rel="noopener">Código en GitHub</a></li>
+          <li><a href="src/pages/client/home/home.html">Mis pedidos</a></li>
+          <li><a href="https://github.com/ALucrecia-Pagano/Prototipos-Frontend/blob/main/foodstore-auth/CREDITOS-FOTOS.md" rel="noopener">Créditos de fotos</a></li>
         </ul>
       </nav>
       <div class="footer__demo">
@@ -334,7 +339,14 @@
         <p>Admin: <span class="footer__cred">admin@foodstore.com / admin123</span></p>
       </div>
     </div>
-    <p class="contenedor footer__copy">© <span id="footer-anio">2026</span> Food Store · Plancha &amp; Horno (ficticio)</p>
+    <div class="contenedor footer__pie">
+      <p class="footer__credito">Demo de portfolio de Amanda Pagano ·
+        <a href="https://github.com/ALucrecia-Pagano" rel="noopener">GitHub</a> ·
+        <a href="https://www.linkedin.com/in/amanda-pagano-dev" rel="noopener">LinkedIn</a> ·
+        <a href="https://github.com/ALucrecia-Pagano/Prototipos-Frontend/tree/main/foodstore-auth" rel="noopener">Código</a>
+      </p>
+      <p class="footer__copy">© <span id="footer-anio">2026</span> Food Store · Plancha &amp; Horno (ficticio)</p>
+    </div>
   </footer>
 
   <button id="volver-arriba" type="button" class="btn btn--icono volver-arriba" aria-label="Volver arriba" hidden>

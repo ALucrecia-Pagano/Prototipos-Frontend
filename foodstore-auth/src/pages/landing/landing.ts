@@ -292,6 +292,7 @@ const montarLocal = (): void => {
   poner("direccion", LOCAL.direccion);
   poner("horario", LOCAL.horario);
   poner("telefono", `${LOCAL.telefono} (ficticio)`);
+  poner("redes", LOCAL.redes.map((r) => `${r.red} ${r.usuario}`).join(" · "));
   const franjas = LOCAL.reservas.franjas;
   poner("franjas", `Reservas de ${franjas[0]} a ${franjas[franjas.length - 1]}, cada media hora. Los lunes cerramos.`);
   poner(

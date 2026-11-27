@@ -86,6 +86,16 @@
   color: var(--c-caramelo-hover);
 }
 
+.co__demo {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.co__demo strong {
+  color: var(--text);
+}
+
 .co__titulo {
   margin: 0;
   font-family: "Playfair Display", Georgia, serif;

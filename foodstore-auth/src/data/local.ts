@@ -10,6 +10,11 @@ export const LOCAL = {
   telefono: "+54 261 000-0000",
   email: "hola@foodstore.demo",
   horario: "Martes a domingo, 19:30 a 00:30",
+  // Redes inventadas: se muestran como texto, nunca como link (podrían existir cuentas reales).
+  redes: [
+    { red: "Instagram", usuario: "@foodstore.plancha" },
+    { red: "TikTok", usuario: "@foodstore.mza" },
+  ],
   envio: { costo: 2900, gratisDesde: 45000 },
   mesas: { min: 1, max: 40 },
   // Reservas (demo): días que abre (0 = domingo … 6 = sábado; los lunes cierra),

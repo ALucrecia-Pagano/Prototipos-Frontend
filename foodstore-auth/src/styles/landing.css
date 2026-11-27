@@ -2325,7 +2325,16 @@ html {
   margin-top: var(--sp-3);
 }
 
-.local__cta {
+.local__ficticio {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.local__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
   margin-top: var(--sp-6);
 }
 
@@ -2421,9 +2430,47 @@ html {
   overflow-wrap: anywhere;
 }
 
-.footer__copy {
-  margin-top: var(--sp-6);
+.footer__aviso strong {
+  color: var(--text);
+}
+
+.footer__horario {
+  margin-top: var(--sp-3);
+}
+
+.footer__etiqueta {
+  display: block;
   font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.footer__pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-5);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-linea);
+}
+
+.footer__credito a {
+  display: inline-block;
+  padding-block: var(--sp-2);
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.footer__credito a:hover {
+  color: var(--c-caramelo-hover);
+}
+
+.footer__copy {
+  font-size: var(--fs-xs);
+  align-self: center;
 }
 
 @media (min-width: 768px) {
