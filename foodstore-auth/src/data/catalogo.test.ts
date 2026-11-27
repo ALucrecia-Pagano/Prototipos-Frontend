@@ -3,8 +3,8 @@ import { CATALOGO, CATEGORIAS, buscarProducto, productosDeCategoria, destacados 
 import { LOCAL } from "./local";
 
 describe("CATALOGO", () => {
-  it("tiene 33 productos tras sumar papas fritas clásicas a la carta", () => {
-    expect(CATALOGO).toHaveLength(33);
+  it("tiene 34 productos tras sumar las bombas de papa a la carta", () => {
+    expect(CATALOGO).toHaveLength(34);
   });
 
   it("los ids son únicos", () => {
@@ -155,7 +155,7 @@ describe("cambios de carta con las fotos nuevas (D24)", () => {
     expect(idxDips).toBe(idxCompartir + 1);
     expect(CATEGORIAS[idxDips]?.nombre).toBe("Dips");
 
-    expect(ids("para-compartir")).toEqual(["nachos-cheddar", "nachos-cargados", "pollo-frito"]);
+    expect(ids("para-compartir")).toEqual(["nachos-cheddar", "nachos-cargados", "pollo-frito", "bombas-papa"]);
     expect(ids("dips")).toEqual(["provoleta", "hummus", "tabla-quesos"]);
 
     const tamaniosRef = buscarProducto("nachos-cheddar")?.tamanios;
@@ -282,33 +282,51 @@ describe("cambios de carta con las fotos nuevas (D24)", () => {
     expect(textos).not.toMatch(/coca|sprite|pepsi|fanta|seven ?up|7 ?up|schweppes/i);
   });
 
-  // Lo que incluye cada combo según el acompañamiento elegido, para comparar con la suma de las partes.
+  it("'Para compartir' suma Bombas de papa en 6 y 12 unidades, con su foto", () => {
+    const bombas = buscarProducto("bombas-papa");
+    expect(bombas).toMatchObject({
+      nombre: "Bombas de papa",
+      categoria: "para-compartir",
+      imagen: { id: "bombas-papa" },
+    });
+    expect(bombas?.descripcion).toMatch(/puré/i);
+    expect(bombas?.descripcion).toMatch(/muzzarella/i);
+    expect(bombas?.descripcion).toMatch(/panko/i);
+    expect(bombas?.descripcion).toMatch(/pimentón ahumado/i);
+    expect(bombas?.imagen.alt).toMatch(/bombas de papa/i);
+    expect(bombas?.tamanios.map((t) => [t.id, t.nombre])).toEqual([
+      ["6u", "6 unidades"],
+      ["12u", "12 unidades"],
+    ]);
+    expect(bombas?.tamanios[1].precioExtra).toBeGreaterThan(0);
+    expect(bombas?.alergenos).toEqual(expect.arrayContaining(["gluten", "lacteos", "huevo"]));
+  });
+
+  // Lo que incluye cada combo según la opción elegida, para comparar con la suma de las partes.
+  // La malteada no está suelta en la carta: se valúa como el jugo de autor más barato.
+  const MALTEADA_REF = "drink-mojito";
   const PARTES: Record<
     string,
     Record<string, readonly [productoId: string, tamanioId: string, cantidad: number][]>
   > = {
     "combo-pareja": {
-      "papas-clasicas": [
+      unico: [
         ["smash-clasica", "simple", 2],
-        ["papas-clasicas", "grande", 1],
-        ["gaseosa", "500ml", 2],
-      ],
-      "papas-rusticas": [
-        ["smash-clasica", "simple", 2],
-        ["papas-rusticas", "grande", 1],
+        ["papas-clasicas", "mediana", 1],
+        ["bombas-papa", "6u", 1],
         ["gaseosa", "500ml", 2],
       ],
     },
     "combo-familiar": {
-      "papas-clasicas": [
-        ["smash-clasica", "simple", 4],
-        ["papas-clasicas", "mediana", 2],
-        ["gaseosa", "1l", 1],
+      gaseosas: [
+        ["smash-clasica", "simple", 3],
+        ["papas-clasicas", "grande", 2],
+        ["gaseosa", "500ml", 3],
       ],
-      "papas-rusticas": [
-        ["smash-clasica", "simple", 4],
-        ["papas-rusticas", "porcion", 2],
-        ["gaseosa", "1l", 1],
+      malteadas: [
+        ["smash-clasica", "simple", 3],
+        ["papas-clasicas", "grande", 2],
+        [MALTEADA_REF, "unico", 3],
       ],
     },
   };
@@ -320,7 +338,7 @@ describe("cambios de carta con las fotos nuevas (D24)", () => {
     return p.precioBase + t.precioExtra;
   };
 
-  it("Combos queda con Combo para dos y Combo familiar y permite elegir papas clásicas como acompañamiento", () => {
+  it("Combos queda con Combo para dos y Combo familiar, sin extras", () => {
     expect(buscarProducto("combo-veggie")).toBeUndefined();
     expect(ids("combos")).toEqual(["combo-pareja", "combo-familiar"]);
     expect(productosDeCategoria("combos").map((p) => p.nombre)).toEqual([
@@ -329,18 +347,41 @@ describe("cambios de carta con las fotos nuevas (D24)", () => {
     ]);
     for (const combo of productosDeCategoria("combos")) {
       expect(combo.imagen.id, combo.id).toBe(combo.id);
-      const idsAcomp = combo.tamanios.map((t) => t.id);
-      expect(idsAcomp, combo.id).toContain("papas-clasicas");
-      expect(idsAcomp, combo.id).toContain("papas-rusticas");
       expect(combo.extras, combo.id).toEqual([]);
       expect(combo.descripcion.length, combo.id).toBeGreaterThan(20);
     }
   });
 
-  it.each(Object.entries(PARTES))("%s cuesta menos que la suma de sus partes en cada acompañamiento", (id, variantes) => {
-    for (const [acompId, partes] of Object.entries(variantes)) {
+  it("Combo para dos: 2 Clásicas Smash, papas clásicas medianas, 6 bombas de papa y 2 gaseosas, sin opciones", () => {
+    const pareja = buscarProducto("combo-pareja");
+    expect(pareja?.tamanios.map((t) => t.id)).toEqual(["unico"]);
+    expect(pareja?.ingredientes).toEqual([
+      "2 hamburguesas Clásica Smash",
+      "papas fritas clásicas medianas",
+      "6 bombas de papa",
+      "2 gaseosas de 500 ml",
+    ]);
+    expect(pareja?.descripcion).toMatch(/bombas de papa/i);
+  });
+
+  it("Combo familiar es para 3: 3 Clásicas Smash, 2 papas grandes y 3 bebidas a elegir entre gaseosas y malteadas", () => {
+    const familiar = buscarProducto("combo-familiar");
+    expect(familiar?.tamanios.map((t) => t.id)).toEqual(["gaseosas", "malteadas"]);
+    expect(familiar?.ingredientes).toEqual([
+      "3 hamburguesas Clásica Smash",
+      "2 papas fritas clásicas grandes",
+      "3 gaseosas de 500 ml o 3 malteadas",
+    ]);
+    expect(familiar?.descripcion).toMatch(/tres/i);
+    expect(familiar?.descripcion).not.toMatch(/cuatro/i);
+    expect(familiar?.imagen.alt).toMatch(/tres hamburguesas/i);
+  });
+
+  it.each(Object.entries(PARTES))("%s cuesta menos que la suma de sus partes en cada opción", (id, variantes) => {
+    expect(Object.keys(variantes)).toEqual(buscarProducto(id)?.tamanios.map((t) => t.id));
+    for (const [opcionId, partes] of Object.entries(variantes)) {
       const suma = partes.reduce((total, [p, t, n]) => total + precioDe(p, t) * n, 0);
-      expect(precioDe(id, acompId), `${id}/${acompId}`).toBeLessThan(suma);
+      expect(precioDe(id, opcionId), `${id}/${opcionId}`).toBeLessThan(suma);
     }
   });
 });

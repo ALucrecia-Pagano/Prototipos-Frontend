@@ -23,7 +23,7 @@ export const TARJETAS_CATEGORIAS: readonly ConfigTarjetaCategoria[] = [
   },
   {
     categoria: "para-compartir",
-    frase: "Pollo frito crocante y nachos para el centro de la mesa, de esos que se terminan rápido.",
+    frase: "Bombas de papa, pollo frito crocante y nachos para el centro de la mesa, de esos que se terminan rápido.",
     insignia: "pollo-frito",
     tono: "carbon",
   },

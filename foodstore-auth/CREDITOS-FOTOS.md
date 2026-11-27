@@ -19,8 +19,8 @@ Fotos de [Unsplash](https://unsplash.com) y [Pexels](https://www.pexels.com) (li
 | `gaseosa.webp` | Janesca | https://unsplash.com/photos/UTVUeJktL7c |
 | `gaseosa-lima.webp` | Nicole Wilcox | https://unsplash.com/photos/UuDkyYN4_BY |
 | `agua.webp` | Sanchit Singh | https://unsplash.com/photos/KCc0jge74oo |
-| `combo-pareja.webp` | David De Gendt | https://unsplash.com/photos/YRUtSUtnt64 |
-| `combo-familiar.webp` | Diego Arenas de Rodrigo | https://unsplash.com/photos/xB_A5kbLrQ8 |
+| `combo-pareja.webp` | Natan Machado (Pexels) | https://www.pexels.com/photo/15141035/ |
+| `combo-familiar.webp` | Shaafi Ali | https://unsplash.com/photos/I0IXBZDEAHo |
 | `combo-veggie.webp` | Mae Mu | https://unsplash.com/photos/I7A_pHLcQK8 |
 | `huerta.webp` | Mae Mu | https://unsplash.com/photos/I7A_pHLcQK8 |
 | `provoleta.webp` | Tiago Morheto (Pexels) | https://www.pexels.com/photo/29095928/ |
@@ -37,6 +37,7 @@ Fotos de [Unsplash](https://unsplash.com) y [Pexels](https://www.pexels.com) (li
 | `doble-malbec.webp` | César O'Neill (Pexels) | https://www.pexels.com/photo/35628174/ |
 | `vegana.webp` | Peggy Anke (Pexels) | https://www.pexels.com/photo/6156277/ |
 | `papas-clasicas.webp` | Mitchell Luo | https://unsplash.com/photos/ChXHveqrb28 |
+| `bombas-papa.webp` | Rogério Souza (Pexels) | https://www.pexels.com/photo/17780794/ |
 
 ## Imágenes generadas con IA
 

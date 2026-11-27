@@ -45,7 +45,7 @@ export const precioDeSeleccion = (seleccion: NuevoItem): number | null =>
 const masPrecio = (monto: number): string => (monto > 0 ? `+${formatearARS(monto)}` : "");
 
 const plantilla = (p: Producto): string => {
-  const leyendaTamanio = p.categoria === "combos" ? "Acompañamiento" : "Tamaño";
+  const leyendaTamanio = p.categoria === "combos" ? "Bebidas" : "Tamaño";
   const tamanios =
     p.tamanios.length > 1
       ? `<fieldset class="ficha__grupo">

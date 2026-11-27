@@ -81,7 +81,7 @@ const RECETAS: readonly Receta[] = [
     entrega: { modo: "local", nombre: "Familia Ortiz", mesa: 12 },
     pago: "efectivo",
     items: [
-      { productoId: "combo-familiar", tamanioId: "papas-clasicas", extrasIds: [], cantidad: 1 },
+      { productoId: "combo-familiar", tamanioId: "malteadas", extrasIds: [], cantidad: 1 },
       { productoId: "gaseosa", tamanioId: "1l", extrasIds: [], cantidad: 2 },
     ],
     nota: "Traer los platos de los chicos primero",

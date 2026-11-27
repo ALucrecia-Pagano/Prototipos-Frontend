@@ -91,6 +91,7 @@ describe("imágenes de productos (D23)", () => {
     "drink-frutos-rojos",
     "combo-pareja",
     "combo-familiar",
+    "bombas-papa",
   ])("%s tiene su foto real en webp", (id) => {
     expect(tieneFoto(id)).toBe(true);
     expect(urlProducto(id).endsWith(`/${id}.webp`)).toBe(true);

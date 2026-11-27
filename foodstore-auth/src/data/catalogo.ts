@@ -79,18 +79,14 @@ const EXTRAS_PAPAS_CLASICAS: readonly Extra[] = [
   { id: "alioli", nombre: "Alioli casero", precio: 900 },
 ];
 
-const ACOMP_COMBO_PAREJA: Tamanios = [
-  { id: "papas-clasicas", nombre: "Papas fritas clásicas", detalle: "Grande · doble fritura y sal marina", precioExtra: 0 },
-  { id: "batatas-alioli", nombre: "Batatas fritas con alioli", detalle: "Grande · pimentón ahumado y alioli", precioExtra: 1400 },
-  { id: "papas-cheddar-bacon", nombre: "Papas cheddar y bacon", detalle: "Grande · cheddar y bacon crocante", precioExtra: 2000 },
-  { id: "papas-rusticas", nombre: "Papas cargadas", detalle: "Grande · cheddar fundido y carne picada", precioExtra: 2400 },
+const OPCIONES_COMBO_FAMILIAR: Tamanios = [
+  { id: "gaseosas", nombre: "Con gaseosas", detalle: "3 gaseosas de 500 ml, cola o lima-limón", precioExtra: 0 },
+  { id: "malteadas", nombre: "Con malteadas", detalle: "3 malteadas de vainilla, chocolate o frutilla", precioExtra: 4800 },
 ];
 
-const ACOMP_COMBO_FAMILIAR: Tamanios = [
-  { id: "papas-clasicas", nombre: "Papas fritas clásicas", detalle: "2 porciones · doble fritura y sal marina", precioExtra: 0 },
-  { id: "batatas-alioli", nombre: "Batatas fritas con alioli", detalle: "2 porciones · pimentón ahumado y alioli", precioExtra: 1800 },
-  { id: "papas-cheddar-bacon", nombre: "Papas cheddar y bacon", detalle: "2 porciones · cheddar y bacon crocante", precioExtra: 2400 },
-  { id: "papas-rusticas", nombre: "Papas cargadas", detalle: "2 porciones · cheddar fundido y carne picada", precioExtra: 3000 },
+const TAMANIOS_BOMBAS: Tamanios = [
+  { id: "6u", nombre: "6 unidades", precioExtra: 0 },
+  { id: "12u", nombre: "12 unidades", precioExtra: 7900 },
 ];
 
 const TAMANIO_POSTRE: Tamanios = [{ id: "porcion", nombre: "Porción", precioExtra: 0 }];
@@ -106,13 +102,19 @@ export const CATALOGO: readonly Producto[] = [
     id: "combo-pareja",
     nombre: "Combo para dos",
     acento: "para dos",
-    descripcion: "Dos Clásicas Smash, acompañamiento de papas grandes a elección y dos gaseosas de 500 ml.",
+    descripcion:
+      "Dos Clásicas Smash recién salidas de la plancha, papas fritas clásicas medianas, seis bombas de papa con su mayonesa de pimentón ahumado y dos gaseosas de 500 ml.",
     categoria: "combos",
-    precioBase: 40500,
-    ingredientes: ["2 hamburguesas Clásica Smash", "papas grandes a elección", "2 gaseosas de 500 ml"],
+    precioBase: 46900,
+    ingredientes: [
+      "2 hamburguesas Clásica Smash",
+      "papas fritas clásicas medianas",
+      "6 bombas de papa",
+      "2 gaseosas de 500 ml",
+    ],
     alergenos: ["gluten", "lacteos", "huevo", "mostaza"],
     etiquetas: ["para-compartir"],
-    tamanios: ACOMP_COMBO_PAREJA,
+    tamanios: TAMANIO_UNICO,
     extras: [],
     imagen: { id: "combo-pareja", alt: "Dos hamburguesas con queso servidas en platos sobre una mesa de madera" },
   },
@@ -120,15 +122,16 @@ export const CATALOGO: readonly Producto[] = [
     id: "combo-familiar",
     nombre: "Combo familiar",
     acento: "familiar",
-    descripcion: "Cuatro Clásicas Smash, dos porciones de papas a elección y una gaseosa de 1 L.",
+    descripcion:
+      "Para tres: tres Clásicas Smash, dos papas fritas clásicas grandes para el centro y tres bebidas, gaseosas o malteadas.",
     categoria: "combos",
-    precioBase: 69900,
-    ingredientes: ["4 hamburguesas Clásica Smash", "2 porciones de papas a elección", "1 gaseosa de 1 L"],
+    precioBase: 63900,
+    ingredientes: ["3 hamburguesas Clásica Smash", "2 papas fritas clásicas grandes", "3 gaseosas de 500 ml o 3 malteadas"],
     alergenos: ["gluten", "lacteos", "huevo", "mostaza"],
     etiquetas: ["para-compartir"],
-    tamanios: ACOMP_COMBO_FAMILIAR,
+    tamanios: OPCIONES_COMBO_FAMILIAR,
     extras: [],
-    imagen: { id: "combo-familiar", alt: "Mesa con varias hamburguesas, papas fritas y salsas para compartir" },
+    imagen: { id: "combo-familiar", alt: "Mesa con tres hamburguesas, papas fritas y bebidas para compartir" },
   },
 
   // — Hamburguesas —
@@ -367,6 +370,21 @@ export const CATALOGO: readonly Producto[] = [
     tamanios: TAMANIOS_COMPARTIR,
     extras: [],
     imagen: { id: "pollo-frito", alt: "Presas de pollo frito rebozado con un pote de salsa barbacoa" },
+  },
+  {
+    id: "bombas-papa",
+    nombre: "Bombas de papa",
+    acento: "papa",
+    descripcion:
+      "Bombas de puré con corazón de muzzarella, rebozadas en panko y fritas hasta dorar, con mayonesa de pimentón ahumado para mojar.",
+    categoria: "para-compartir",
+    precioBase: 9500,
+    ingredientes: ["puré de papa", "muzzarella", "panko", "mayonesa de pimentón ahumado"],
+    alergenos: ["gluten", "lacteos", "huevo"],
+    etiquetas: ["veggie", "nuevo"],
+    tamanios: TAMANIOS_BOMBAS,
+    extras: [],
+    imagen: { id: "bombas-papa", alt: "Bombas de papa doradas y crocantes con un pote de mayonesa de pimentón ahumado" },
   },
 
   // — Dips —
