@@ -166,6 +166,8 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       const ancho = seccion.clientWidth;
       const rectSeccion = seccion.getBoundingClientRect();
       if (desktop) {
+        // Medir con la escena en su alto base (100svh): el crecimiento se recalcula cada vez
+        seccion.style.removeProperty("--rueda-crecer");
         const arriba = carrusel.getBoundingClientRect().top - rectSeccion.top;
         const libreAbajo = parseFloat(getComputedStyle(carrusel).paddingBottom) || 0;
         // Ni el plato ni sus vecinos bajan hasta la línea de ayuda (anclada al fondo de la escena)
@@ -179,7 +181,11 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         const limiteIzq = Math.max(derTexto, derControles, 0.42 * ancho) + 16;
 
         const zonaEscena: Zona = { izq: limiteIzq, der: ancho, arriba, abajo: areaAbajo };
-        g = geometriaEscritorio(seccion.clientHeight, zonaEscena);
+        const escritorio = geometriaEscritorio(seccion.clientHeight, zonaEscena);
+        g = escritorio;
+        // Pantallas bajas: si el plato mínimo no entra, la escena crece hacia abajo
+        // (la línea de ayuda, anclada al fondo, baja con ella)
+        if (escritorio.crecer > 0) seccion.style.setProperty("--rueda-crecer", `${Math.ceil(escritorio.crecer)}px`);
 
         Object.assign(zonaRueda.style, {
           display: "block",
@@ -197,6 +203,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
         // Línea de ayuda centrada bajo el plato activo
         ayuda.style.left = `${Math.round(g.lectura.x)}px`;
       } else {
+        seccion.style.removeProperty("--rueda-crecer");
         zonaRueda.style.display = "none";
         ayuda.style.removeProperty("left");
         capaProductos.style.removeProperty("--productos-izq");
@@ -547,6 +554,7 @@ export const montarRuedaAnimada = (deps: DepsRuedaAnimada): RuedaAnimada => {
       seccion.classList.remove("rueda--animada", "rueda--escena", "rueda--compacta", "rueda--arrastrando");
       seccion.style.removeProperty("--rueda-tamanio");
       seccion.style.removeProperty("--rueda-zona");
+      seccion.style.removeProperty("--rueda-crecer");
       deps.alVolverAEstatico(ultimoPaso);
     };
   });

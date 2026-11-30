@@ -6,6 +6,7 @@ import {
   geometriaCompacta,
   geometriaEscritorio,
   poseDelPlato,
+  tamanioMinimoPlato,
   textoAyudaGiro,
   type Zona,
 } from "./escena";
@@ -70,6 +71,89 @@ describe("geometriaCompacta", () => {
   it("en una pantalla baja el alto manda sobre el ancho", () => {
     const g = geometriaCompacta(768, 1024, 100);
     expect(g.tamanio).toBeCloseTo(0.42 * 1024);
+  });
+});
+
+// Alturas bajas: zonas medidas en el navegador (px dentro de la sección) en cada viewport.
+describe("plato mínimo en pantallas bajas", () => {
+  const solapa = (
+    a: { izq: number; der: number; arriba: number; abajo: number },
+    b: { izq: number; der: number; arriba: number; abajo: number }
+  ): boolean => a.izq < b.der && b.izq < a.der && a.arriba < b.abajo && b.arriba < a.abajo;
+
+  it("el mínimo es 220 px, o 60 % del ancho disponible si eso es menor", () => {
+    expect(tamanioMinimoPlato(444)).toBe(220);
+    expect(tamanioMinimoPlato(1366)).toBe(220);
+    expect(tamanioMinimoPlato(320)).toBeCloseTo(192);
+    expect(tamanioMinimoPlato(300)).toBeLessThan(300);
+  });
+
+  // Compacta: el texto y la ayuda van en el flujo debajo de la zona reservada.
+  for (const { vp, ancho, svh, top } of [
+    { vp: "444×552", ancho: 444, svh: 552, top: 312 },
+    { vp: "568×320 (celular horizontal)", ancho: 568, svh: 320, top: 268 },
+  ]) {
+    it(`${vp}: el plato activo no baja del mínimo y la zona crece para que entre`, () => {
+      const g = geometriaCompacta(ancho, svh, top);
+      expect(g.tamanio).toBeGreaterThanOrEqual(tamanioMinimoPlato(ancho));
+      expect(g.tamanio).toBeLessThan(ancho);
+      expect(g.lectura.y - g.tamanio / 2).toBeGreaterThanOrEqual(top - 0.001);
+      // el texto empieza donde termina la zona reservada: ni el activo ni los vecinos lo pisan
+      expect(bordeInferiorPlatos(g)).toBeLessThanOrEqual(top + g.altoZona + 0.001);
+      expect(g.lectura.y + g.tamanio / 2).toBeLessThanOrEqual(top + g.altoZona + 0.001);
+    });
+  }
+
+  // Escritorio: texto/controles a la izquierda de zona.izq; la ayuda debajo de zona.abajo.
+  for (const { vp, altoEscena, zona, texto } of [
+    {
+      vp: "1280×600",
+      altoEscena: 600,
+      zona: { izq: 547, der: 1265, arriba: 170, abajo: 554 },
+      texto: { izq: 48, der: 509, arriba: 290, abajo: 488 },
+    },
+    {
+      vp: "1366×650",
+      altoEscena: 650,
+      zona: { izq: 583, der: 1351, arriba: 175, abajo: 603 },
+      texto: { izq: 84, der: 548, arriba: 282, abajo: 550 },
+    },
+    {
+      vp: "escena aplastada (la zona queda con alto ≤ 0)",
+      altoEscena: 360,
+      zona: { izq: 520, der: 1200, arriba: 170, abajo: 150 },
+      texto: { izq: 48, der: 480, arriba: 200, abajo: 330 },
+    },
+  ] satisfies { vp: string; altoEscena: number; zona: Zona; texto: Zona }[]) {
+    it(`${vp}: el plato activo no baja del mínimo ni pisa el texto ni la ayuda`, () => {
+      const g = geometriaEscritorio(altoEscena, zona);
+      expect(g.tamanio).toBeGreaterThanOrEqual(tamanioMinimoPlato(zona.der - zona.izq));
+      const activo = {
+        izq: g.lectura.x - g.tamanio / 2,
+        der: g.lectura.x + g.tamanio / 2,
+        arriba: g.lectura.y - g.tamanio / 2,
+        abajo: g.lectura.y + g.tamanio / 2,
+      };
+      expect(solapa(activo, texto)).toBe(false);
+      expect(activo.arriba).toBeGreaterThanOrEqual(zona.arriba - 0.001);
+      // si no entra por alto, la escena crece hacia abajo y la ayuda baja con ella
+      const arribaAyuda = zona.abajo + g.crecer;
+      expect(bordeInferiorPlatos(g)).toBeLessThanOrEqual(arribaAyuda + 0.001);
+      expect(g.crecer).toBeGreaterThanOrEqual(0);
+    });
+  }
+
+  it("si el plato entra por alto, la escena no crece", () => {
+    const g = geometriaEscritorio(900, { izq: 600, der: 1440, arriba: 200, abajo: 840 });
+    expect(g.crecer).toBe(0);
+  });
+
+  it("si no entra, crece lo justo para el activo y sus vecinos", () => {
+    const zona: Zona = { izq: 583, der: 1351, arriba: 175, abajo: 375 };
+    const g = geometriaEscritorio(450, zona);
+    expect(g.tamanio).toBe(220);
+    expect(bordeInferiorPlatos(g)).toBeCloseTo(zona.abajo + g.crecer);
+    expect(g.crecer).toBeCloseTo(1.1 * 220 - 200);
   });
 });
 

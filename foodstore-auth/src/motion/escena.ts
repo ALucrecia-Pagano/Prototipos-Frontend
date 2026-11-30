@@ -23,6 +23,10 @@ export interface GeometriaEscena {
   readonly radioOrbita: number;
 }
 
+export interface GeometriaEscritorio extends GeometriaEscena {
+  readonly crecer: number; // px que la escena debe crecer hacia abajo para que entre el plato mínimo (0 si entra)
+}
+
 export interface GeometriaCompacta extends GeometriaEscena {
   readonly altoZona: number; // alto que se reserva en el flujo para plato + vecinos
 }
@@ -30,6 +34,8 @@ export interface GeometriaCompacta extends GeometriaEscena {
 export const FRACCION_ALTO_PLATO = 0.6; // escritorio: el plato ocupa ≈ 60 % del alto de la escena
 export const RADIO_ORBITA = 0.8; // × tamaño del plato
 export const ESCALA_VECINO = 0.4;
+export const TAMANIO_MINIMO_PLATO = 220; // px: el plato activo nunca se achica por debajo de esto
+const FRACCION_MINIMA_ANCHO = 0.6; // … salvo que el ancho disponible sea chico: 60 % de ese ancho
 const ESCALA_MINIMA = 0.25;
 const ANGULO_PASO = Math.PI / 3; // 60° de arco por producto
 const ROTACION_POR_PASO = 36; // grados de giro propio del plato por producto de distancia
@@ -52,20 +58,34 @@ const conArco = (tamanio: number, lectura: Punto): GeometriaEscena => {
 // Borde inferior (px) de lo más bajo que se dibuja en reposo: los vecinos.
 export const bordeInferiorPlatos = (g: GeometriaEscena): number => g.lectura.y + BAJADA_VECINO * g.tamanio;
 
+// Tamaño mínimo del plato activo: 220 px, o el 60 % del ancho disponible si es
+// menor (así nunca es más ancho que su lugar). En pantallas bajas el alto que
+// queda después del texto y los controles puede dar ≤ 0: el plato no se achica
+// a nada, la escena crece hacia abajo.
+export const tamanioMinimoPlato = (anchoDisponible: number): number =>
+  Math.min(TAMANIO_MINIMO_PLATO, FRACCION_MINIMA_ANCHO * Math.max(0, anchoDisponible));
+
 // Escritorio: plato centrado en la zona derecha (a la derecha de la columna de
 // texto); el conjunto activo + vecinos se centra en vertical dentro de la zona.
-export const geometriaEscritorio = (altoEscena: number, zona: Zona): GeometriaEscena => {
-  const alto = Math.max(1, zona.abajo - zona.arriba);
+// Si ni el mínimo entra por alto, `crecer` dice cuánto alargar la escena.
+export const geometriaEscritorio = (altoEscena: number, zona: Zona): GeometriaEscritorio => {
+  const alto = Math.max(0, zona.abajo - zona.arriba);
   const ancho = Math.max(1, zona.der - zona.izq);
-  const tamanio = Math.min(FRACCION_ALTO_PLATO * altoEscena, alto / ALTO_CONJUNTO, 0.86 * ancho);
+  const ideal = Math.min(FRACCION_ALTO_PLATO * altoEscena, alto / ALTO_CONJUNTO, 0.86 * ancho);
+  const tamanio = Math.max(tamanioMinimoPlato(ancho), ideal);
   const sobra = alto - ALTO_CONJUNTO * tamanio;
-  return conArco(tamanio, { x: (zona.izq + zona.der) / 2, y: zona.arriba + sobra / 2 + tamanio / 2 });
+  return {
+    ...conArco(tamanio, { x: (zona.izq + zona.der) / 2, y: zona.arriba + Math.max(0, sobra) / 2 + tamanio / 2 }),
+    // desde el borde real de la zona (puede quedar por encima de `arriba`)
+    crecer: Math.max(0, zona.arriba + ALTO_CONJUNTO * tamanio - zona.abajo),
+  };
 };
 
 // Mobile / tablet vertical: el plato ocupa casi todo el ancho; la zona del
-// flujo reserva lo justo para que los vecinos se asomen a los costados.
+// flujo reserva lo justo para que los vecinos se asomen a los costados (con
+// el plato mínimo en celulares horizontales, la zona y el hero crecen).
 export const geometriaCompacta = (ancho: number, altoVentana: number, arribaZona: number): GeometriaCompacta => {
-  const tamanio = Math.min(0.86 * ancho, 0.42 * altoVentana);
+  const tamanio = Math.max(tamanioMinimoPlato(ancho), Math.min(0.86 * ancho, 0.42 * altoVentana));
   return {
     ...conArco(tamanio, { x: ancho / 2, y: arribaZona + tamanio / 2 }),
     altoZona: ALTO_CONJUNTO * tamanio,

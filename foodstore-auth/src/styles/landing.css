@@ -545,7 +545,8 @@
 .rueda--escena {
   display: flex;
   flex-direction: column;
-  height: 100svh;
+  /* --rueda-crecer: pantallas bajas, la escena se alarga para que entre el plato mínimo */
+  height: calc(100svh + var(--rueda-crecer, 0px));
   padding-top: calc(var(--header-h) + clamp(8px, 2svh, 20px)) !important;
   padding-bottom: 0 !important;
 }
