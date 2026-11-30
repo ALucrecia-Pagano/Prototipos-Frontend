@@ -2,11 +2,13 @@ import {
   contarPendientes,
   haceCuanto,
   textoAnuncio,
+  textoDetalle,
   textoTipo,
   type Llamado,
 } from "../../../domain/llamados";
 import { llamados } from "../../../store/instancias";
 import { icono } from "../../../ui/iconos";
+import { escapar } from "../../../ui/tarjetaProducto";
 import { anunciar, avisar } from "../../../ui/toast";
 
 // "Llamados de mesa" del panel admin (E11). Lista en vivo de lo que piden las
@@ -41,7 +43,7 @@ export const montarLlamados = (): void => {
           ${nuevo ? `<span class="adm-nuevo">Nuevo</span>` : ""}
           <span class="adm-llamado__estado">${pendiente ? "Pendiente" : "En camino"}</span>
         </div>
-        <p class="adm-llamado__tipo">${iconoTipo(l)}<span>${textoTipo(l)}</span></p>
+        <p class="adm-llamado__tipo">${iconoTipo(l)}<span>${escapar(textoDetalle(l))}</span></p>
         <p class="adm-llamado__hace"><time datetime="${l.creadoEn}" data-hace="${l.creadoEn}">${haceCuanto(l.creadoEn, ahora)}</time></p>
         <div class="adm-llamado__acciones">
           ${

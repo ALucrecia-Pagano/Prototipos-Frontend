@@ -38,10 +38,17 @@ export const puedeTransicionar = (desde: EstadoPedido, hacia: EstadoPedido): boo
   transicionesPosibles(desde).includes(hacia);
 
 // D19: un solo lugar para el texto de cada estado según el modo de entrega.
+// Solo cambian los textos visibles: el modelo de estados es el mismo.
 const ETIQUETA_EN_CAMINO: Readonly<Record<ModoEntrega, string>> = {
   delivery: "En camino",
   retiro: "Listo para retirar",
-  local: "Te lo llevamos a la mesa",
+  local: "En camino a tu mesa",
+};
+
+const ETIQUETA_ENTREGADO: Readonly<Record<ModoEntrega, string>> = {
+  delivery: "Entregado",
+  retiro: "Retirado",
+  local: "En tu mesa",
 };
 
 export const etiquetaEstado = (estado: EstadoPedido, modo: ModoEntrega): string => {
@@ -53,7 +60,7 @@ export const etiquetaEstado = (estado: EstadoPedido, modo: ModoEntrega): string 
     case "en_camino":
       return ETIQUETA_EN_CAMINO[modo];
     case "entregado":
-      return "Entregado";
+      return ETIQUETA_ENTREGADO[modo];
     case "cancelado":
       return "Cancelado";
   }

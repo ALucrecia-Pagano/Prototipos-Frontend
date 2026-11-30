@@ -25,7 +25,7 @@ describe("mesaActiva", () => {
   it("una mesa inválida en la URL se ignora y se conserva la guardada", () => {
     const sesion = crearStorageMemoria();
     mesaActiva("?mesa=12", sesion);
-    expect(mesaActiva("?mesa=41", sesion)).toBe(12);
+    expect(mesaActiva("?mesa=13", sesion)).toBe(12);
     expect(mesaActiva("?mesa=12abc", sesion)).toBe(12);
   });
 

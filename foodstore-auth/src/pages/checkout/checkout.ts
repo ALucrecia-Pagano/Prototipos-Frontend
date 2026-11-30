@@ -11,10 +11,10 @@ import {
   type FormularioCheckout,
 } from "../../domain/checkout";
 import { formatearARS } from "../../domain/dinero";
-import { erroresEntrega, type CampoEntrega, type ErroresEntrega } from "../../domain/entrega";
+import { erroresEntrega, mesasDisponibles, type CampoEntrega, type ErroresEntrega } from "../../domain/entrega";
 import { crearPedido } from "../../domain/pedido";
 import { conVolver } from "../../domain/rutas";
-import { nombreVisible, textoBienvenida } from "../../domain/sesion";
+import { nombreGuardado, nombreVisible, textoBienvenida } from "../../domain/sesion";
 import { guardarBorrador, leerBorrador, olvidarBorrador } from "../../store/borrador";
 import { carrito, pedidos, sesion } from "../../store/instancias";
 import { mesaActiva, olvidarMesa } from "../../store/mesa";
@@ -78,6 +78,14 @@ if (zona) {
   zona.innerHTML =
     `<option value="">Elegí tu zona</option>` +
     LOCAL.zonas.map((z) => `<option value="${z.id}">${z.nombre}</option>`).join("");
+}
+
+// Sin QR la mesa se elige de la lista (1 a 12); con QR queda fija como "Mesa N".
+const selectMesa = $<HTMLSelectElement>("#mesa");
+if (selectMesa) {
+  selectMesa.innerHTML =
+    `<option value="">Elegí tu mesa</option>` +
+    mesasDisponibles().map((n) => `<option value="${n}">Mesa ${n}</option>`).join("");
 }
 
 const campo = (nombre: string): HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null =>
@@ -300,7 +308,7 @@ escribirFormularioDom(
   formularioInicial({
     borrador: leerBorrador(sesion),
     mesa: mesaQr,
-    nombreSesion: sesionActual ? nombreVisible(sesionActual.email) : null,
+    nombreCuenta: sesionActual ? nombreGuardado(sesionActual) : null,
   })
 );
 notaActualizada();

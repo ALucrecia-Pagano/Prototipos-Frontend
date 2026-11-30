@@ -13,7 +13,7 @@ Demo de portfolio de una hamburguesería ficticia de Mendoza: landing animada, c
 3. **Checkout.** Tres modos de entrega: delivery (con zona), retiro o comer en el local (con número de mesa). El pago es solo un radio (efectivo, tarjeta o transferencia), sin datos de tarjeta. Si no hay sesión, guarda el formulario, pasa por el login y lo recupera al volver.
 4. **Seguimiento.** Stepper de 4 pasos con la hora estimada; en delivery, una moto recorre el camino. El botón **"Adelantar (demo)"** avanza el estado.
 5. **Admin.** KPIs del día, filtros por estado, acciones para avanzar o cancelar, y pedidos de ejemplo para cargar. Se actualiza solo cuando entra un pedido desde otra pestaña.
-6. **Servicio en mesa.** Con un QR de mesa el checkout arranca en modo local, y desde la carta se puede llamar al mozo o pedir la cuenta. Los llamados aparecen en el panel admin. También hay un formulario de reservas (de demo, no envía nada).
+6. **Servicio en mesa.** Con un QR de mesa el checkout arranca en modo local, y desde la carta o el seguimiento del pedido se puede llamar al mozo (con un mensaje opcional) o pedir la cuenta. Los llamados aparecen en el panel admin. También hay un formulario de reservas (de demo, no envía nada).
 
 ## Cuentas demo
 
@@ -26,7 +26,7 @@ Las dos se crean solas al cargar la app. También podés registrar clientes nuev
 
 ## Probar la mesa
 
-Abrí la landing con `?mesa=12` (cualquier número del 1 al 40):
+Abrí la landing con `?mesa=12` (cualquier número del 1 al 12):
 
 ```
 https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/?mesa=12

@@ -89,13 +89,13 @@ export const leerFormulario = (valor: unknown): FormularioCheckout | null => {
 export interface DatosIniciales {
   readonly borrador: FormularioCheckout | null;
   readonly mesa: number | null; // mesa activa del QR simulado (D19)
-  readonly nombreSesion: string | null;
+  readonly nombreCuenta: string | null; // solo un nombre real guardado (nunca derivado del email)
 }
 
 // Con mesa activa el checkout arranca en modo local con esa mesa (D19).
-export const formularioInicial = ({ borrador, mesa, nombreSesion }: DatosIniciales): FormularioCheckout => {
+export const formularioInicial = ({ borrador, mesa, nombreCuenta }: DatosIniciales): FormularioCheckout => {
   const base = borrador ?? FORMULARIO_VACIO;
-  const nombre = base.nombre.trim() ? base.nombre : (nombreSesion ?? "");
+  const nombre = base.nombre.trim() ? base.nombre : (nombreCuenta ?? "");
   const conNombre = { ...base, nombre };
   return mesa !== null ? { ...conNombre, modo: "local", mesa: String(mesa) } : conNombre;
 };

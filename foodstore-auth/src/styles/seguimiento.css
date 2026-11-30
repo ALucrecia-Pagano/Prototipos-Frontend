@@ -233,6 +233,37 @@
   height: 20px;
 }
 
+/* — Servicio en mesa: barra "Mesa N" con mozo y cuenta — */
+
+.sg-mesa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-md, 12px);
+  background-color: var(--surface);
+}
+
+.sg-mesa__titulo {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.sg-mesa__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.sg-mesa__boton {
+  min-height: 44px;
+}
+
 /* — Demo — */
 
 .sg__demo {

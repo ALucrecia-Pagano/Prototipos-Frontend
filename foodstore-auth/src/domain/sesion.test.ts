@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nombreVisible, textoBienvenida } from "./sesion";
+import { nombreGuardado, nombreVisible, textoBienvenida } from "./sesion";
 
 describe("nombreVisible", () => {
   it("toma la parte local del email y la capitaliza", () => {
@@ -25,5 +25,17 @@ describe("textoBienvenida", () => {
   it("saluda por nombre e invita a pedir", () => {
     expect(textoBienvenida("Cliente")).toBe("¡Hola, Cliente! Ya podés hacer tu pedido");
     expect(textoBienvenida("Ana")).toBe("¡Hola, Ana! Ya podés hacer tu pedido");
+  });
+});
+
+describe("nombreGuardado (para precargar el checkout)", () => {
+  it("devuelve el nombre real de la cuenta, recortado", () => {
+    expect(nombreGuardado({ email: "luz123@x.com", nombre: "  Luz Gómez " })).toBe("Luz Gómez");
+  });
+
+  it("sin nombre guardado no inventa uno desde el email", () => {
+    expect(nombreGuardado({ email: "luz123@x.com" })).toBeNull();
+    expect(nombreGuardado({ email: "cliente@foodstore.demo", nombre: "   " })).toBeNull();
+    expect(nombreGuardado({ email: "x@x.com", nombre: 42 })).toBeNull();
   });
 });

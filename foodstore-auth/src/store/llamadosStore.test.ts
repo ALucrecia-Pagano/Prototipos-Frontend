@@ -41,10 +41,29 @@ describe("crearLlamadosStore", () => {
     expect(store.todos().filter((l) => l.tipo === "mozo")).toHaveLength(1);
   });
 
+  it("el mensaje del mozo viaja con el llamado, limpio, y otra pestaña lo lee", () => {
+    const storage = crearStorageMemoria();
+    const { ahora } = reloj();
+    const store = crearLlamadosStore({ storage, ahora });
+    expect(store.llamar({ mesa: 7, tipo: "mozo", mensaje: "  ¿me traen <b>otra</b> salsa? " }).ok).toBe(true);
+    expect(crearLlamadosStore({ storage, ahora }).todos()[0]?.mensaje).toBe("¿me traen otra salsa?");
+  });
+
+  it("con mensaje también respeta el cooldown, y un mensaje inválido no escribe", () => {
+    const storage = crearStorageMemoria();
+    const { ahora, avanzar } = reloj();
+    const store = crearLlamadosStore({ storage, ahora });
+    expect(store.llamar({ mesa: 7, tipo: "mozo", mensaje: "a".repeat(121) })).toEqual({ ok: false, error: "mensaje" });
+    expect(storage.getItem(CLAVES.llamados)).toBeNull();
+    store.llamar({ mesa: 7, tipo: "mozo", mensaje: "sal" });
+    avanzar(5_000);
+    expect(store.llamar({ mesa: 7, tipo: "mozo", mensaje: "pimienta" })).toEqual({ ok: false, error: "espera", segundos: 25 });
+  });
+
   it("rechaza llamados inválidos sin escribir", () => {
     const storage = crearStorageMemoria();
     const store = crearLlamadosStore({ storage, ahora: reloj().ahora });
-    expect(store.llamar({ mesa: 41, tipo: "mozo" })).toEqual({ ok: false, error: "mesa" });
+    expect(store.llamar({ mesa: 13, tipo: "mozo" })).toEqual({ ok: false, error: "mesa" });
     expect(store.llamar({ mesa: 3, tipo: "cuenta" })).toEqual({ ok: false, error: "pago" });
     expect(storage.getItem(CLAVES.llamados)).toBeNull();
   });

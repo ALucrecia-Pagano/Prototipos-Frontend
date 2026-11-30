@@ -9,6 +9,7 @@ import {
   textoEntregaSeguimiento,
   textoHoraEstimada,
   vistaSeguimiento,
+  servicioMesa,
 } from "./seguimiento";
 
 const CREADO = "2026-11-26T23:40:00.000Z";
@@ -75,7 +76,7 @@ describe("pasosSeguimiento", () => {
   it("el tercer paso cambia de texto según el modo (D19)", () => {
     expect(pasosSeguimiento("recibido", "delivery")[2]?.etiqueta).toBe("En camino");
     expect(pasosSeguimiento("recibido", "retiro")[2]?.etiqueta).toBe("Listo para retirar");
-    expect(pasosSeguimiento("recibido", "local")[2]?.etiqueta).toBe("Te lo llevamos a la mesa");
+    expect(pasosSeguimiento("recibido", "local")[2]?.etiqueta).toBe("En camino a tu mesa");
   });
 
   it("cancelado no deja ningún paso como actual", () => {
@@ -95,11 +96,47 @@ describe("progresoSeguimiento", () => {
   });
 });
 
+describe("estado final según el modo", () => {
+  it("el último paso dice Entregado, Retirado o En tu mesa", () => {
+    expect(pasosSeguimiento("entregado", "delivery")[3]?.etiqueta).toBe("Entregado");
+    expect(pasosSeguimiento("entregado", "retiro")[3]?.etiqueta).toBe("Retirado");
+    expect(pasosSeguimiento("entregado", "local")[3]?.etiqueta).toBe("En tu mesa");
+  });
+
+  it("en la mesa la frase final es Servido. ¡Buen provecho!", () => {
+    expect(fraseEstado("entregado", "local")).toBe("En tu mesa. Servido. ¡Buen provecho!");
+    expect(fraseEstado("entregado", "retiro")).toMatch(/^Retirado\. /);
+    expect(fraseEstado("entregado", "delivery")).toMatch(/^Entregado\. /);
+  });
+});
+
+describe("servicioMesa (barra Mesa N del seguimiento)", () => {
+  it("solo aparece en pedidos de mesa, desde que se crean", () => {
+    expect(servicioMesa(pedido({ entrega: LOCAL_MESA }), "recibido", null)).toEqual({ mesa: 12, cuentaDestacada: false });
+    expect(servicioMesa(pedido(), "recibido", null)).toBeNull();
+  });
+
+  it("destaca Pedir la cuenta cuando el pedido llega a En tu mesa", () => {
+    expect(servicioMesa(pedido({ entrega: LOCAL_MESA }), "entregado", null)?.cuentaDestacada).toBe(true);
+    expect(servicioMesa(pedido({ entrega: LOCAL_MESA }), "en_camino", null)?.cuentaDestacada).toBe(false);
+  });
+
+  it("usa la mesa del pedido si coincide con la activa o no hay activa; si es otra mesa, no se ofrece", () => {
+    expect(servicioMesa(pedido({ entrega: LOCAL_MESA }), "entregado", 12)?.mesa).toBe(12);
+    expect(servicioMesa(pedido({ entrega: LOCAL_MESA }), "entregado", null)?.mesa).toBe(12);
+    expect(servicioMesa(pedido({ entrega: LOCAL_MESA }), "entregado", 3)).toBeNull();
+  });
+
+  it("un pedido cancelado no ofrece el servicio", () => {
+    expect(servicioMesa(pedido({ entrega: LOCAL_MESA }), "cancelado", null)).toBeNull();
+  });
+});
+
 describe("fraseEstado", () => {
   it("incluye el texto del estado según el modo", () => {
     expect(fraseEstado("en_camino", "delivery")).toMatch(/^En camino/);
     expect(fraseEstado("en_camino", "retiro")).toMatch(/^Listo para retirar/);
-    expect(fraseEstado("en_camino", "local")).toMatch(/^Te lo llevamos a la mesa/);
+    expect(fraseEstado("en_camino", "local")).toMatch(/^En camino a tu mesa/);
   });
 
   it("es distinta para cada estado", () => {

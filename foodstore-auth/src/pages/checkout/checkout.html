@@ -80,7 +80,7 @@
                     <div class="co__campos">
                         <div class="campo">
                             <label class="campo__label" for="nombre">Nombre</label>
-                            <input class="campo__input" id="nombre" name="nombre" type="text" autocomplete="name" aria-describedby="error-nombre">
+                            <input class="campo__input" id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" aria-describedby="error-nombre">
                             <p class="campo__error" id="error-nombre"></p>
                         </div>
 
@@ -112,8 +112,10 @@
 
                         <div class="campo" data-solo="local" id="campo-mesa">
                             <label class="campo__label" for="mesa">Número de mesa</label>
-                            <input class="campo__input campo__input--corto" id="mesa" name="mesa" type="text" inputmode="numeric" autocomplete="off" aria-describedby="ayuda-mesa error-mesa">
-                            <p class="campo__ayuda" id="ayuda-mesa">Está en el QR de tu mesa (del 1 al 40).</p>
+                            <select class="campo__input campo__input--corto" id="mesa" name="mesa" aria-describedby="ayuda-mesa error-mesa">
+                                <option value="">Elegí tu mesa</option>
+                            </select>
+                            <p class="campo__ayuda" id="ayuda-mesa">Está en el QR de tu mesa.</p>
                             <p class="campo__error" id="error-mesa"></p>
                         </div>
                         <p class="co__mesa" data-solo="local" id="mesa-fija" hidden></p>

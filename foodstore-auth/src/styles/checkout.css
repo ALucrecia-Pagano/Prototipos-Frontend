@@ -262,6 +262,11 @@
   max-width: 10ch;
 }
 
+/* El select de mesa necesita lugar para "Elegí tu mesa" y la flecha */
+select.campo__input--corto {
+  max-width: 15rem;
+}
+
 select.campo__input {
   appearance: none;
   padding-right: var(--sp-7);

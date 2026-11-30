@@ -195,7 +195,9 @@ describe("accionesPosibles", () => {
 describe("textoAccion", () => {
   it("nombra cada transición con un verbo claro", () => {
     expect(textoAccion("en_plancha", "delivery")).toBe("Pasar a la plancha");
-    expect(textoAccion("entregado", "retiro")).toBe("Marcar entregado");
+    expect(textoAccion("entregado", "delivery")).toBe("Marcar entregado");
+    expect(textoAccion("entregado", "retiro")).toBe("Marcar retirado");
+    expect(textoAccion("entregado", "local")).toBe("Marcar en la mesa");
     expect(textoAccion("cancelado", "local")).toBe("Cancelar");
   });
 

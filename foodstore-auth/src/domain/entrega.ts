@@ -9,13 +9,17 @@ export const esMesaValida = (mesa: number): boolean =>
 // Solo dígitos, sin ceros a la izquierda ni signos: "12" sí; "012", "+5", "1e1", " 12" no.
 const ENTERO_ESTRICTO = /^[1-9][0-9]*$/;
 
-// QR de mesa simulado (D19): `?mesa=N` con N entero de 1 a 40.
+// QR de mesa simulado (D19): `?mesa=N` con N entero de 1 a 12 (LOCAL.mesas).
 export const resolverMesa = (search: string): number | null => {
   const valor = new URLSearchParams(search).get(PARAM_MESA);
   if (valor === null || !ENTERO_ESTRICTO.test(valor)) return null;
   const mesa = Number(valor);
   return esMesaValida(mesa) ? mesa : null;
 };
+
+// Opciones del <select> del checkout cuando no se llegó por QR.
+export const mesasDisponibles = (): number[] =>
+  Array.from({ length: LOCAL.mesas.max - LOCAL.mesas.min + 1 }, (_, i) => LOCAL.mesas.min + i);
 
 const TELEFONO_MIN_DIGITOS = 8;
 
@@ -37,7 +41,7 @@ export const MENSAJES_ENTREGA = {
   telefonoInvalido: "Revisá el teléfono: solo números, con al menos 8 dígitos.",
   direccion: "Indicá la dirección de entrega.",
   zona: "Elegí tu zona de entrega.",
-  mesa: `Elegí un número de mesa del ${LOCAL.mesas.min} al ${LOCAL.mesas.max}.`,
+  mesa: `Elegí tu mesa (del ${LOCAL.mesas.min} al ${LOCAL.mesas.max}).`,
 } as const;
 
 const errorTelefono = (telefono: string): string | null => {

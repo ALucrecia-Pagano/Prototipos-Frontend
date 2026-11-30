@@ -46,18 +46,43 @@ const COMPLEMENTO_EN_CAMINO: Readonly<Record<ModoEntrega, string>> = {
   local: "Ya sale de la cocina para tu mesa.",
 };
 
-const COMPLEMENTO: Readonly<Record<Exclude<EstadoPedido, "en_camino">, string>> = {
+const COMPLEMENTO_ENTREGADO: Readonly<Record<ModoEntrega, string>> = {
+  delivery: "Que lo disfrutes.",
+  retiro: "Que lo disfrutes.",
+  local: "Servido. ¡Buen provecho!",
+};
+
+const COMPLEMENTO: Readonly<Record<"recibido" | "en_plancha" | "cancelado", string>> = {
   recibido: "Ya tenemos tu pedido y en un ratito va a la plancha.",
   en_plancha: "Tu pedido se está cocinando.",
-  entregado: "Que lo disfrutes.",
   cancelado: "Este pedido no se va a preparar.",
+};
+
+const complemento = (estado: EstadoPedido, modo: ModoEntrega): string => {
+  if (estado === "en_camino") return COMPLEMENTO_EN_CAMINO[modo];
+  if (estado === "entregado") return COMPLEMENTO_ENTREGADO[modo];
+  return COMPLEMENTO[estado];
 };
 
 // Frase del estado actual (aria-live): siempre arranca con el texto del paso.
 export const fraseEstado = (estado: EstadoPedido, modo: ModoEntrega): string =>
-  `${etiquetaEstado(estado, modo)}. ${
-    estado === "en_camino" ? COMPLEMENTO_EN_CAMINO[modo] : COMPLEMENTO[estado]
-  }`;
+  `${etiquetaEstado(estado, modo)}. ${complemento(estado, modo)}`;
+
+export interface ServicioMesa {
+  readonly mesa: number;
+  readonly cuentaDestacada: boolean; // "Pedir la cuenta" resalta al llegar a "En tu mesa"
+}
+
+// Barra "Mesa N" del seguimiento (llamar al mozo / pedir la cuenta): solo en
+// pedidos de mesa no cancelados, desde que se crean. Usa la mesa del pedido si
+// coincide con la mesa activa (QR) o si no hay mesa activa; si la persona ya
+// está en otra mesa, no se ofrece para no avisar a la mesa equivocada.
+export const servicioMesa = (pedido: Pedido, estado: EstadoPedido, mesaActiva: number | null): ServicioMesa | null => {
+  const { entrega } = pedido;
+  if (entrega.modo !== "local" || estado === "cancelado") return null;
+  if (mesaActiva !== null && mesaActiva !== entrega.mesa) return null;
+  return { mesa: entrega.mesa, cuentaDestacada: estado === "entregado" };
+};
 
 export const esDelCliente = (pedido: Pedido | null, email: string): pedido is Pedido => {
   const objetivo = email.trim().toLowerCase();

@@ -117,7 +117,7 @@ describe("vistaPedido", () => {
       id: "FS-1001",
       modo: "Mesa 4",
       estado: "en_camino",
-      etiqueta: "Te lo llevamos a la mesa",
+      etiqueta: "En camino a tu mesa",
       cantidad: "3 productos",
       total: expect.stringContaining("37.000"),
     });

@@ -2410,6 +2410,23 @@ html {
   font-size: var(--fs-sm);
 }
 
+/* "¿Qué necesitás?" opcional del llamado al mozo, con contador */
+.mesa-mensaje {
+  margin: 0;
+}
+
+.mesa-mensaje__input {
+  min-height: 3.25rem;
+  resize: vertical;
+}
+
+.mesa-mensaje__contador {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  text-align: right;
+}
+
 .mesa-boton {
   display: flex;
   flex-direction: column;

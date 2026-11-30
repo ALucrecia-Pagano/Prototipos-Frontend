@@ -5,12 +5,15 @@ import {
   contarPendientes,
   crearLlamado,
   esLlamado,
+  MENSAJE_MAX,
   haceCuanto,
+  limpiarMensaje,
   llamadosActivos,
   podar,
   registrar,
   segundosDeEspera,
   textoAnuncio,
+  textoDetalle,
   textoEstadoCliente,
   textoTipo,
   ultimoDeMesa,
@@ -40,7 +43,7 @@ describe("crearLlamado", () => {
 
   it.each([
     ["mesa 0", { mesa: 0 }, "mesa"],
-    ["mesa 41", { mesa: 41 }, "mesa"],
+    ["mesa 13", { mesa: 13 }, "mesa"],
     ["mesa decimal", { mesa: 1.5 }, "mesa"],
     ["tipo desconocido", { tipo: "postre" as never }, "tipo"],
     ["cuenta sin forma de pago", { tipo: "cuenta" as const }, "pago"],
@@ -52,7 +55,52 @@ describe("crearLlamado", () => {
   });
 });
 
+describe("limpiarMensaje (¿Qué necesitás? del mozo)", () => {
+  it("recorta espacios y junta los repetidos", () => {
+    expect(limpiarMensaje("  ¿me traen   otra\n\t salsa?  ")).toBe("¿me traen otra salsa?");
+  });
+
+  it("quita etiquetas HTML y los < > sueltos", () => {
+    expect(limpiarMensaje("<b>sal</b> por favor <script>x</script>")).toBe("sal por favor x");
+    expect(limpiarMensaje("a < b > c")).toBe("a b c");
+  });
+
+  it("vacío o solo espacios/HTML queda vacío", () => {
+    expect(limpiarMensaje("   ")).toBe("");
+    expect(limpiarMensaje("<br>")).toBe("");
+  });
+
+  it("corta en 120 caracteres", () => {
+    expect(MENSAJE_MAX).toBe(120);
+    expect(limpiarMensaje("a".repeat(200))).toHaveLength(120);
+  });
+});
+
+describe("crearLlamado con mensaje", () => {
+  it("el mozo lleva el mensaje limpio", () => {
+    expect(llamado({ mensaje: "  ¿me traen <i>otra</i> salsa? " }).mensaje).toBe("¿me traen otra salsa?");
+  });
+
+  it("un mensaje vacío no se guarda", () => {
+    expect(llamado({ mensaje: "   " })).not.toHaveProperty("mensaje");
+  });
+
+  it("solo el mozo acepta mensaje", () => {
+    expect(crearLlamado({ mesa: 12, tipo: "agua", mensaje: "fría", ahora: T0 })).toEqual({ ok: false, error: "mensaje" });
+    expect(crearLlamado({ mesa: 12, tipo: "cuenta", pago: "qr", mensaje: "x", ahora: T0 })).toEqual({ ok: false, error: "mensaje" });
+  });
+
+  it("rechaza un mensaje de más de 120 caracteres en vez de cortarlo en silencio", () => {
+    expect(crearLlamado({ mesa: 12, tipo: "mozo", mensaje: "a".repeat(121), ahora: T0 })).toEqual({ ok: false, error: "mensaje" });
+    expect(crearLlamado({ mesa: 12, tipo: "mozo", mensaje: "a".repeat(120), ahora: T0 }).ok).toBe(true);
+  });
+});
+
 describe("esLlamado", () => {
+  it("acepta un llamado al mozo con mensaje", () => {
+    expect(esLlamado(llamado({ mensaje: "¿me traen otra salsa?" }))).toBe(true);
+  });
+
   it("acepta lo que crea el dominio, también atendido", () => {
     expect(esLlamado(llamado())).toBe(true);
     expect(esLlamado(atender(llamado({ tipo: "cuenta", pago: "qr" }), mas(1000)))).toBe(true);
@@ -61,12 +109,16 @@ describe("esLlamado", () => {
   it.each<[string, (l: Llamado) => unknown]>([
     ["no es objeto", () => "L-1"],
     ["versión desconocida", (l) => ({ ...l, version: 2 })],
-    ["mesa fuera de rango", (l) => ({ ...l, mesa: 99 })],
+    ["mesa fuera de rango", (l) => ({ ...l, mesa: 13 })],
     ["tipo desconocido", (l) => ({ ...l, tipo: "postre" })],
     ["estado desconocido", (l) => ({ ...l, estado: "perdido" })],
     ["fecha no texto", (l) => ({ ...l, creadoEn: 5 })],
     ["cuenta sin pago", (l) => ({ ...l, tipo: "cuenta" })],
     ["atendidoEn no texto", (l) => ({ ...l, atendidoEn: 3 })],
+    ["mensaje no texto", (l) => ({ ...l, mensaje: 7 })],
+    ["mensaje con HTML", (l) => ({ ...l, mensaje: "<img src=x onerror=alert(1)>" })],
+    ["mensaje largo", (l) => ({ ...l, mensaje: "a".repeat(121) })],
+    ["mensaje en otro tipo", (l) => ({ ...l, tipo: "agua", mensaje: "fría" })],
   ])("rechaza: %s", (_, romper) => {
     expect(esLlamado(romper(llamado()))).toBe(false);
   });
@@ -192,5 +244,20 @@ describe("textos", () => {
     expect(haceCuanto(T0.toISOString(), mas(14 * 60_000 + 59_000))).toBe("hace 14 min");
     expect(haceCuanto(T0.toISOString(), mas(2 * 3_600_000 + 60_000))).toBe("hace 2 h");
     expect(haceCuanto(T0.toISOString(), mas(-5000))).toBe("recién");
+  });
+});
+
+describe("textoDetalle (tarjeta del admin)", () => {
+  it("el mozo con mensaje lo muestra entre comillas", () => {
+    expect(textoDetalle(llamado({ mensaje: "¿me traen otra salsa?" }))).toBe("Mozo: “¿me traen otra salsa?”");
+  });
+
+  it("sin mensaje es igual que el tipo", () => {
+    expect(textoDetalle(llamado())).toBe("Mozo");
+    expect(textoDetalle(llamado({ tipo: "cuenta", pago: "qr" }))).toBe("Cuenta · QR");
+  });
+
+  it("el anuncio aria-live sigue corto aunque haya mensaje", () => {
+    expect(textoAnuncio(llamado({ mesa: 7, mensaje: "¿me traen otra salsa?" }))).toBe("Mesa 7 llama al mozo");
   });
 });

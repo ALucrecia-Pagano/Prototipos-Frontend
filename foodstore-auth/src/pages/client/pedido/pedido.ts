@@ -3,13 +3,15 @@ import { PLACEHOLDER_PRODUCTO } from "../../../assets/imagenes";
 import { formatearARS } from "../../../domain/dinero";
 import { textoEnvio } from "../../../domain/checkout";
 import { detalleLinea } from "../../../domain/misPedidos";
-import { esDelCliente, vistaSeguimiento, type VistaSeguimiento } from "../../../domain/seguimiento";
-import { pedidos } from "../../../store/instancias";
+import { esDelCliente, servicioMesa, vistaSeguimiento, type VistaSeguimiento } from "../../../domain/seguimiento";
+import { pedidos, sesion } from "../../../store/instancias";
+import { mesaActiva } from "../../../store/mesa";
 import type { LineaPedido, Pedido } from "../../../types/Pedido";
 import { badgeEstado, iconoEstado } from "../../../ui/badgeEstado";
 import { montarDrawerCarrito } from "../../../ui/drawerCarrito";
 import { montarHeader } from "../../../ui/header";
 import { icono } from "../../../ui/iconos";
+import { montarPanelMesa, type PanelMesa } from "../../../ui/panelMesa";
 import { escapar, imagenProducto } from "../../../ui/tarjetaProducto";
 import { getSession } from "../../../utils/localStorage";
 import { RUTAS } from "../../../utils/navigate";
@@ -36,6 +38,10 @@ const el = {
   cancelado: $("sg-cancelado"),
   nota: $("sg-nota"),
   adelantar: $<HTMLButtonElement>("sg-adelantar"),
+  mesa: $("sg-mesa"),
+  mesaNumero: $("sg-mesa-numero"),
+  llamarMozo: $<HTMLButtonElement>("sg-llamar-mozo"),
+  pedirCuenta: $<HTMLButtonElement>("sg-pedir-cuenta"),
   lineas: $<HTMLUListElement>("sg-lineas"),
   entrega: $("sg-entrega"),
   pago: $("sg-pago"),
@@ -115,6 +121,37 @@ const pasoHtml = (paso: VistaSeguimiento["pasos"][number], i: number, v: VistaSe
     </li>`;
 };
 
+// — Servicio en mesa (pedidos de mesa) —
+// La mesa activa (QR de esta pestaña) se lee una vez; el panel se monta la
+// primera vez que hace falta, sin botón flotante: lo abre la barra "Mesa N".
+const mesaDeLaPestania = mesaActiva(window.location.search, sesion);
+let panelMesa: { mesa: number; panel: PanelMesa } | null = null;
+
+const panelDe = (mesa: number): PanelMesa => {
+  if (panelMesa?.mesa !== mesa) panelMesa = { mesa, panel: montarPanelMesa(mesa, { conBotonFlotante: false }) };
+  return panelMesa.panel;
+};
+
+const pintarMesa = (p: Pedido, v: VistaSeguimiento): void => {
+  const servicio = servicioMesa(p, v.estado, mesaDeLaPestania);
+  if (el.mesa) el.mesa.hidden = servicio === null;
+  if (!servicio) return;
+  if (el.mesaNumero) el.mesaNumero.textContent = String(servicio.mesa);
+  // Al llegar a "En tu mesa", "Pedir la cuenta" pasa a ser el botón destacado.
+  el.pedirCuenta?.classList.toggle("btn--primario", servicio.cuentaDestacada);
+  el.pedirCuenta?.classList.toggle("btn--borde", !servicio.cuentaDestacada);
+};
+
+const abrirServicio = (seccion: "mozo" | "cuenta", origen: HTMLElement | null): void => {
+  const p = pedidos.buscar(id);
+  if (!esDelCliente(p, email)) return;
+  const servicio = servicioMesa(p, vistaSeguimiento(p, new Date()).estado, mesaDeLaPestania);
+  if (servicio) panelDe(servicio.mesa).abrir(seccion, origen);
+};
+
+el.llamarMozo?.addEventListener("click", () => abrirServicio("mozo", el.llamarMozo));
+el.pedirCuenta?.addEventListener("click", () => abrirServicio("cuenta", el.pedirCuenta));
+
 const NOTA_SIMULADA = "Seguimiento simulado: el estado avanza solo cada unos segundos.";
 const NOTA_EN_VIVO = "Seguimiento simulado: ahora lo actualiza el local en vivo.";
 
@@ -166,6 +203,8 @@ const pintar = (): void => {
     el.cancelado.hidden = !cancelado;
     el.cancelado.innerHTML = cancelado ? badgeEstado("cancelado", p.entrega.modo, "sg__badge") : "";
   }
+
+  pintarMesa(p, v);
 
   if (el.nota) el.nota.textContent = v.simulado ? NOTA_SIMULADA : NOTA_EN_VIVO;
   if (el.adelantar) {

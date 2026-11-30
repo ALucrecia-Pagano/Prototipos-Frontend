@@ -119,6 +119,15 @@
 
                 <div id="sg-cancelado" class="sg__cancelado" hidden></div>
 
+                <!-- Pedido de mesa: servicio en mesa desde que se crea (abre el panel de E11) -->
+                <div id="sg-mesa" class="sg-mesa" role="group" aria-labelledby="sg-mesa-titulo" hidden>
+                    <p class="sg-mesa__titulo" id="sg-mesa-titulo">Mesa <span class="num" id="sg-mesa-numero"></span></p>
+                    <div class="sg-mesa__acciones">
+                        <button type="button" class="btn btn--borde sg-mesa__boton" id="sg-llamar-mozo" aria-haspopup="dialog">Llamar al mozo</button>
+                        <button type="button" class="btn btn--borde sg-mesa__boton" id="sg-pedir-cuenta" aria-haspopup="dialog">Pedir la cuenta</button>
+                    </div>
+                </div>
+
                 <div class="sg__demo">
                     <p id="sg-nota" class="sg__nota"></p>
                     <button id="sg-adelantar" type="button" class="btn btn--borde">Adelantar (demo)</button>

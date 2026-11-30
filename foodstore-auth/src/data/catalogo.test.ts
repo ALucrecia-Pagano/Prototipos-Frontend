@@ -391,8 +391,8 @@ describe("LOCAL", () => {
     expect(LOCAL.envio).toEqual({ costo: 2900, gratisDesde: 45000 });
   });
 
-  it("mesas de la 1 a la 40 (D19)", () => {
-    expect(LOCAL.mesas).toEqual({ min: 1, max: 40 });
+  it("mesas de la 1 a la 12 (D19)", () => {
+    expect(LOCAL.mesas).toEqual({ min: 1, max: 12 });
   });
 
   it("zonas de delivery con ids únicos, incluida Ciudad de Mendoza", () => {

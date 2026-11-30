@@ -87,23 +87,26 @@ describe("leerFormulario (borrador guardado)", () => {
 });
 
 describe("formularioInicial", () => {
-  it("sin nada: formulario vacío con el nombre de la sesión", () => {
-    expect(formularioInicial({ borrador: null, mesa: null, nombreSesion: "Ana" })).toEqual({
-      ...FORMULARIO_VACIO,
-      nombre: "Ana",
-    });
+  it("sin nada: formulario vacío, también el nombre (no se deriva del email)", () => {
+    expect(formularioInicial({ borrador: null, mesa: null, nombreCuenta: null })).toEqual(FORMULARIO_VACIO);
+    expect(FORMULARIO_VACIO.nombre).toBe("");
   });
 
-  it("el borrador manda sobre el nombre de la sesión", () => {
-    expect(formularioInicial({ borrador: completo, mesa: null, nombreSesion: "Otra" })).toEqual(completo);
+  it("si la cuenta tiene un nombre real guardado, se precarga", () => {
+    expect(formularioInicial({ borrador: null, mesa: null, nombreCuenta: "Luz Gómez" }).nombre).toBe("Luz Gómez");
   });
 
-  it("borrador sin nombre toma el de la sesión", () => {
-    expect(formularioInicial({ borrador: { ...completo, nombre: "" }, mesa: null, nombreSesion: "Ana" }).nombre).toBe("Ana");
+  it("el borrador manda sobre el nombre de la cuenta", () => {
+    expect(formularioInicial({ borrador: completo, mesa: null, nombreCuenta: "Otra" })).toEqual(completo);
+  });
+
+  it("borrador sin nombre toma el de la cuenta, si hay", () => {
+    expect(formularioInicial({ borrador: { ...completo, nombre: "" }, mesa: null, nombreCuenta: "Ana" }).nombre).toBe("Ana");
+    expect(formularioInicial({ borrador: { ...completo, nombre: "" }, mesa: null, nombreCuenta: null }).nombre).toBe("");
   });
 
   it("con mesa activa (QR) arranca en modo local con esa mesa, aunque el borrador diga otra cosa", () => {
-    const f = formularioInicial({ borrador: completo, mesa: 12, nombreSesion: null });
+    const f = formularioInicial({ borrador: completo, mesa: 12, nombreCuenta: null });
     expect(f.modo).toBe("local");
     expect(f.mesa).toBe("12");
     expect(f.nota).toBe("Sin cebolla");

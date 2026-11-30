@@ -100,16 +100,23 @@ describe("etiquetaEstado (D19)", () => {
   it.each<[ModoEntrega, string]>([
     ["delivery", "En camino"],
     ["retiro", "Listo para retirar"],
-    ["local", "Te lo llevamos a la mesa"],
+    ["local", "En camino a tu mesa"],
   ])("en_camino en %s → %s", (modo, texto) => {
     expect(etiquetaEstado("en_camino", modo)).toBe(texto);
   });
 
-  it("los demás estados dicen lo mismo en todos los modos", () => {
+  it.each<[ModoEntrega, string]>([
+    ["delivery", "Entregado"],
+    ["retiro", "Retirado"],
+    ["local", "En tu mesa"],
+  ])("el estado final en %s → %s", (modo, texto) => {
+    expect(etiquetaEstado("entregado", modo)).toBe(texto);
+  });
+
+  it("recibido, plancha y cancelado dicen lo mismo en todos los modos", () => {
     for (const modo of ["delivery", "retiro", "local"] as const) {
       expect(etiquetaEstado("recibido", modo)).toBe("Recibido");
       expect(etiquetaEstado("en_plancha", modo)).toBe("En la plancha");
-      expect(etiquetaEstado("entregado", modo)).toBe("Entregado");
       expect(etiquetaEstado("cancelado", modo)).toBe("Cancelado");
     }
   });
@@ -218,12 +225,12 @@ describe("crearPedido", () => {
     expect(fantasma).toEqual({ ok: false, error: "carrito-vacio" });
   });
 
-  it("entrega inválida → error (p. ej. mesa 41)", () => {
+  it("entrega inválida → error (p. ej. mesa 13)", () => {
     const r = crearPedido({
       id: "FS-1",
       items: ITEMS,
       catalogo: CATALOGO_PRUEBA,
-      entrega: { modo: "local", nombre: "Ana", mesa: 41 },
+      entrega: { modo: "local", nombre: "Ana", mesa: 13 },
       pago: "efectivo",
       clienteEmail: "a@a.com",
       ahora: T0,

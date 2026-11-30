@@ -1,4 +1,5 @@
 import {
+  MENSAJE_MAX,
   NOMBRE_PAGO,
   NOMBRE_TIPO,
   PAGOS_CUENTA,
@@ -13,10 +14,22 @@ import { llamados } from "../store/instancias";
 import { icono } from "./iconos";
 import { anunciar, avisar } from "./toast";
 
-// Servicio en mesa (E11). Solo aparece si la persona entró con `?mesa=N`
-// válido (QR simulado, D19). Un botón flotante abajo a la izquierda abre un
-// <dialog> modal: llamar al mozo, pedir la cuenta y pedidos rápidos. El aviso
-// le llega al panel del admin (otra pestaña) por localStorage + `storage`.
+// Servicio en mesa (E11). En la landing aparece si la persona entró con
+// `?mesa=N` válido (QR simulado, D19): un botón flotante abajo a la izquierda
+// abre un <dialog> modal. En el seguimiento de un pedido de mesa lo abre la
+// barra "Mesa N" (sin botón flotante). Llamar al mozo (con un "¿Qué
+// necesitás?" opcional), pedir la cuenta y pedidos rápidos; el aviso le llega
+// al panel del admin (otra pestaña) por localStorage + `storage`.
+
+export type SeccionPanelMesa = "mozo" | "cuenta";
+
+export interface PanelMesa {
+  abrir(seccion?: SeccionPanelMesa, origen?: HTMLElement | null): void;
+}
+
+export interface OpcionesPanelMesa {
+  readonly conBotonFlotante?: boolean; // true por defecto (landing)
+}
 
 const TIPOS_DEL_PANEL: readonly TipoLlamado[] = ["mozo", "cuenta", ...PEDIDOS_RAPIDOS];
 
@@ -57,6 +70,11 @@ const htmlPanel = (mesa: number): string => `
     <div class="dialogo__cuerpo mesa-panel__cuerpo">
       <section class="mesa-bloque" aria-labelledby="mesa-mozo-titulo">
         <h3 class="mesa-bloque__titulo" id="mesa-mozo-titulo">${icono("campana")}<span>¿Necesitás algo?</span></h3>
+        <div class="campo mesa-mensaje">
+          <label class="campo__label" for="mesa-mensaje">¿Qué necesitás? <span class="campo__opcional">(opcional)</span></label>
+          <textarea class="campo__input mesa-mensaje__input" id="mesa-mensaje" name="mensaje" rows="2" maxlength="${MENSAJE_MAX}" placeholder="¿Me traen otra salsa?" aria-describedby="mesa-mensaje-contador"></textarea>
+          <p class="mesa-mensaje__contador num" id="mesa-mensaje-contador" data-contador-mensaje>0 de ${MENSAJE_MAX} caracteres</p>
+        </div>
         <button type="button" class="mesa-boton mesa-boton--principal" data-tipo="mozo" aria-describedby="mesa-estado-mozo">
           <span class="mesa-boton__texto">Llamar al mozo</span>
           <span class="mesa-boton__espera" data-espera></span>
@@ -88,7 +106,8 @@ const htmlPanel = (mesa: number): string => `
     </div>
   </div>`;
 
-export const montarPanelMesa = (mesa: number): void => {
+export const montarPanelMesa = (mesa: number, opciones: OpcionesPanelMesa = {}): PanelMesa => {
+  const conFab = opciones.conBotonFlotante ?? true;
   const fab = document.createElement("button");
   fab.type = "button";
   fab.className = "mesa-fab";
@@ -101,9 +120,18 @@ export const montarPanelMesa = (mesa: number): void => {
   dialogo.className = "dialogo mesa-dialogo";
   dialogo.setAttribute("aria-labelledby", "mesa-titulo");
   dialogo.innerHTML = htmlPanel(mesa);
-  document.body.append(fab, dialogo);
+  if (conFab) document.body.append(fab);
+  document.body.append(dialogo);
 
   const titulo = dialogo.querySelector<HTMLElement>("#mesa-titulo")!;
+  const mensaje = dialogo.querySelector<HTMLTextAreaElement>("#mesa-mensaje")!;
+  const contador = dialogo.querySelector<HTMLElement>("[data-contador-mensaje]")!;
+  let origen: HTMLElement | null = null; // a quién vuelve el foco al cerrar
+
+  const pintarContador = (): void => {
+    contador.textContent = `${mensaje.value.length} de ${MENSAJE_MAX} caracteres`;
+  };
+  mensaje.addEventListener("input", pintarContador);
   const botones = [...dialogo.querySelectorAll<HTMLButtonElement>("[data-tipo]")];
   let reloj: number | undefined;
 
@@ -158,10 +186,16 @@ export const montarPanelMesa = (mesa: number): void => {
   });
 
   const pedir = (tipo: TipoLlamado, pago?: PagoCuenta): void => {
-    const r = llamados.llamar({ mesa, tipo, pago });
+    const texto = tipo === "mozo" ? mensaje.value : undefined;
+    const r = llamados.llamar({ mesa, tipo, pago, mensaje: texto });
     if (!r.ok) {
       if (r.error === "espera") anunciar(`Ya avisamos. Podés repetir en ${r.segundos} segundos.`);
+      if (r.error === "mensaje") anunciar(`El mensaje puede tener hasta ${MENSAJE_MAX} caracteres.`);
       return;
+    }
+    if (tipo === "mozo") {
+      mensaje.value = "";
+      pintarContador();
     }
     anunciar(`${textoEstado(r.llamado)}.`);
   };
@@ -182,18 +216,27 @@ export const montarPanelMesa = (mesa: number): void => {
     pedir(tipo, tipo === "cuenta" ? (boton.dataset.pago as PagoCuenta) : undefined);
   });
 
-  fab.addEventListener("click", () => {
+  const abrir = (seccion: SeccionPanelMesa = "mozo", desde: HTMLElement | null = null): void => {
+    origen = desde;
     pintar();
-    dialogo.showModal();
-    titulo.focus();
+    if (!dialogo.open) dialogo.showModal();
+    // "Pedir la cuenta" lleva directo a las formas de pago; si no, al título.
+    const destino = seccion === "cuenta" ? dialogo.querySelector<HTMLElement>("[data-pago]") : titulo;
+    destino?.scrollIntoView({ block: "nearest" });
+    destino?.focus();
+    window.clearInterval(reloj);
     reloj = window.setInterval(pintar, 1000);
-  });
+  };
 
-  // Escape lo maneja <dialog>; el foco vuelve solo al botón flotante.
+  fab.addEventListener("click", () => abrir("mozo", fab));
+
+  // Escape lo maneja <dialog>; el foco vuelve a quien lo abrió.
   dialogo.addEventListener("close", () => {
     window.clearInterval(reloj);
-    fab.focus();
+    const volver = origen?.isConnected ? origen : conFab ? fab : null;
+    volver?.focus();
   });
 
   pintar();
+  return { abrir };
 };

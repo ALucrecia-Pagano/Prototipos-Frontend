@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Entrega } from "../types/Pedido";
-import { erroresEntrega, esMesaValida, resolverMesa, validarEntrega } from "./entrega";
+import { erroresEntrega, esMesaValida, mesasDisponibles, resolverMesa, validarEntrega } from "./entrega";
 
 describe("erroresEntrega (mensajes inline por campo)", () => {
   const deliveryOk: Entrega = {
@@ -36,10 +36,10 @@ describe("erroresEntrega (mensajes inline por campo)", () => {
     expect(erroresEntrega({ ...deliveryOk, zona: "cordoba" }).zona).toBeDefined();
   });
 
-  it("retiro no pide dirección; local no pide teléfono, pero sí una mesa de 1 a 40", () => {
+  it("retiro no pide dirección; local no pide teléfono, pero sí una mesa de 1 a 12", () => {
     expect(Object.keys(erroresEntrega({ modo: "retiro", nombre: "Ana", telefono: "" }))).toEqual(["telefono"]);
-    expect(erroresEntrega({ modo: "local", nombre: "Ana", mesa: 41 })).toEqual({
-      mesa: "Elegí un número de mesa del 1 al 40.",
+    expect(erroresEntrega({ modo: "local", nombre: "Ana", mesa: 13 })).toEqual({
+      mesa: "Elegí tu mesa (del 1 al 12).",
     });
     expect(erroresEntrega({ modo: "local", nombre: "Ana", mesa: Number.NaN }).mesa).toBeDefined();
   });
@@ -59,9 +59,9 @@ describe("resolverMesa", () => {
   it.each([
     ["?mesa=1", 1],
     ["?mesa=12", 12],
-    ["?mesa=40", 40],
+    ["?mesa=11", 11],
     ["mesa=7", 7],
-    ["?foo=1&mesa=23&bar=2", 23],
+    ["?foo=1&mesa=9&bar=2", 9],
   ])("%s → %i", (search, mesa) => {
     expect(resolverMesa(search)).toBe(mesa);
   });
@@ -70,7 +70,8 @@ describe("resolverMesa", () => {
     ["sin parámetro", ""],
     ["vacío", "?mesa="],
     ["cero", "?mesa=0"],
-    ["mayor a 40", "?mesa=41"],
+    ["mayor a 12", "?mesa=13"],
+    ["la vieja mesa 40", "?mesa=40"],
     ["muy grande", "?mesa=400"],
     ["con letras", "?mesa=12abc"],
     ["negativo", "?mesa=-3"],
@@ -87,14 +88,20 @@ describe("resolverMesa", () => {
   });
 });
 
+describe("mesasDisponibles (select del checkout)", () => {
+  it("son las mesas 1 a 12, en orden", () => {
+    expect(mesasDisponibles()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  });
+});
+
 describe("esMesaValida", () => {
-  it("acepta enteros de 1 a 40", () => {
+  it("acepta enteros de 1 a 12", () => {
     expect(esMesaValida(1)).toBe(true);
-    expect(esMesaValida(40)).toBe(true);
+    expect(esMesaValida(12)).toBe(true);
   });
 
   it("rechaza fuera de rango, decimales y no finitos", () => {
-    for (const mesa of [0, 41, -1, 2.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    for (const mesa of [0, 13, 40, -1, 2.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(esMesaValida(mesa), String(mesa)).toBe(false);
     }
   });
@@ -132,11 +139,11 @@ describe("validarEntrega", () => {
     expect(validarEntrega({ modo: "retiro", nombre: "Ana", telefono: "12" })).toBe(false);
   });
 
-  it("local pide solo nombre y una mesa de 1 a 40", () => {
+  it("local pide solo nombre y una mesa de 1 a 12", () => {
     expect(validarEntrega({ modo: "local", nombre: "Ana", mesa: 12 })).toBe(true);
     expect(validarEntrega({ modo: "local", nombre: "", mesa: 12 })).toBe(false);
     expect(validarEntrega({ modo: "local", nombre: "Ana", mesa: 0 })).toBe(false);
-    expect(validarEntrega({ modo: "local", nombre: "Ana", mesa: 41 })).toBe(false);
+    expect(validarEntrega({ modo: "local", nombre: "Ana", mesa: 13 })).toBe(false);
     expect(validarEntrega({ modo: "local", nombre: "Ana", mesa: 3.5 })).toBe(false);
   });
 });

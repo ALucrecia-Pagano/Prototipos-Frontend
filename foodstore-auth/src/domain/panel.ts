@@ -116,7 +116,7 @@ export const TEXTO_FILTRO_ESTADO: Readonly<Record<FiltroEstado, string>> = {
   recibido: "Recibido",
   en_plancha: "En la plancha",
   en_camino: "En camino / Listo / A la mesa",
-  entregado: "Entregado",
+  entregado: "Entregado / Retirado / En la mesa",
   cancelado: "Cancelado",
 };
 
@@ -138,6 +138,12 @@ const ACCION_EN_CAMINO: Readonly<Record<ModoEntrega, string>> = {
   local: "Llevar a la mesa",
 };
 
+const ACCION_ENTREGADO: Readonly<Record<ModoEntrega, string>> = {
+  delivery: "Marcar entregado",
+  retiro: "Marcar retirado",
+  local: "Marcar en la mesa",
+};
+
 export const textoAccion = (hacia: EstadoPedido, modo: ModoEntrega): string => {
   switch (hacia) {
     case "recibido":
@@ -147,7 +153,7 @@ export const textoAccion = (hacia: EstadoPedido, modo: ModoEntrega): string => {
     case "en_camino":
       return ACCION_EN_CAMINO[modo];
     case "entregado":
-      return "Marcar entregado";
+      return ACCION_ENTREGADO[modo];
     case "cancelado":
       return "Cancelar";
   }

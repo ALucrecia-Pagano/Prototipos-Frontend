@@ -16,7 +16,7 @@ export const LOCAL = {
     { red: "TikTok", usuario: "@foodstore.mza" },
   ],
   envio: { costo: 2900, gratisDesde: 45000 },
-  mesas: { min: 1, max: 40 },
+  mesas: { min: 1, max: 12 },
   // Reservas (demo): días que abre (0 = domingo … 6 = sábado; los lunes cierra),
   // franjas de la casa cada media hora y hasta cuántos días adelante se reserva.
   reservas: {
