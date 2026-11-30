@@ -221,6 +221,34 @@ html {
   display: none;
 }
 
+/* Reservar: sutil, borde fino caramelo sin relleno. En mobile solo el ícono
+   (con aria-label); desde 480 px suma el texto, igual que "Tu pedido". */
+.header__reservar {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  gap: var(--sp-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  background-color: transparent;
+  color: var(--c-caramelo-hover);
+  font-size: var(--fs-sm);
+}
+
+.header__reservar svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.header__reservar:hover {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.header__reservar-texto {
+  display: none;
+}
+
 .header__pedido {
   min-height: 44px;
   padding: 0 var(--sp-3) 0 var(--sp-4);
@@ -253,7 +281,8 @@ html {
 }
 
 @media (min-width: 480px) {
-  .header__pedido-texto {
+  .header__pedido-texto,
+  .header__reservar-texto {
     display: inline;
   }
 }

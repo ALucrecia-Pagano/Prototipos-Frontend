@@ -1568,18 +1568,18 @@
   margin: var(--sp-1) 0 0;
 }
 
-.local__subtitulo {
-  margin-top: var(--sp-6);
-  font-family: "Poppins", system-ui, sans-serif;
-  font-size: var(--fs-base);
-  font-weight: 600;
-}
-
 .local__zonas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-top: var(--sp-3);
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+}
+
+/* Chips chicos: las zonas acompañan al dato de envío, no compiten con él. */
+.local__zona {
+  min-height: 0;
+  padding: 2px var(--sp-2);
+  font-size: var(--fs-xs);
 }
 
 .local__ficticio {
@@ -1588,53 +1588,36 @@
   text-transform: none;
 }
 
-.local__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-  margin-top: var(--sp-6);
-}
-
-.pasos {
-  display: grid;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-}
-
-.paso {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px solid var(--c-linea);
-  border-radius: var(--r-md);
-  background-color: var(--surface);
+.local__franjas,
+.local__redes {
+  display: block;
+  margin-top: var(--sp-1);
   color: var(--text-muted);
+  font-size: var(--fs-sm);
 }
 
-.paso strong {
-  color: var(--text);
+/* Único acceso a la reserva desde la sección: abre el panel (#panel-reserva). */
+.local__reservar {
+  margin-top: var(--sp-6);
+  border: 1px solid var(--accent);
+  background-color: transparent;
+  color: var(--c-caramelo-hover);
 }
 
-.paso__num {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--c-linea-fuerte);
-  border-radius: 50%;
-  font-weight: 600;
-  color: var(--accent);
+.local__reservar:hover {
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+@media (min-width: 768px) {
+  .local__datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-6);
+  }
 }
 
 @media (min-width: 1024px) {
-  .local__grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .local__pasos .local__subtitulo {
-    margin-top: var(--sp-3);
+  .local__datos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -1805,28 +1788,12 @@
   }
 }
 
-/* === Reserva de demo (E11, dentro de "El local") === */
+/* === Reserva de demo (E11): panel modal (#panel-reserva) sobre el drawer === */
 
-.reserva {
-  display: grid;
-  gap: var(--sp-6);
-  padding: var(--sp-5);
-  border: 1px solid var(--c-linea-fuerte);
-  border-radius: var(--r-lg);
-  background-color: var(--surface);
-  scroll-margin-top: calc(var(--header-h) + var(--sp-4));
-}
-
-.reserva__encabezado {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-
-.reserva__titulo {
-  font-size: var(--fs-xl);
+@media (min-width: 768px) {
+  dialog.drawer--reserva {
+    max-width: 480px;
+  }
 }
 
 .reserva__titulo:focus {
@@ -1865,7 +1832,7 @@
 }
 
 .reserva__enviar {
-  justify-self: start;
+  width: 100%;
 }
 
 .reserva__ok {
@@ -1897,6 +1864,7 @@
   display: grid;
   align-content: start;
   gap: var(--sp-2);
+  margin-top: var(--sp-6);
   padding-top: var(--sp-5);
   border-top: 1px solid var(--c-linea);
 }
@@ -1920,45 +1888,14 @@
   font-size: var(--fs-sm);
 }
 
-@media (min-width: 768px) {
-  .reserva {
-    padding: var(--sp-6);
-  }
-
+@media (min-width: 480px) {
   .reserva__form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .reserva__campo-ancho {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 1024px) {
-  .reserva {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) 280px;
-    gap: var(--sp-7);
-  }
-
-  .reserva__form {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .reserva__campo-ancho {
-    grid-column: span 2;
-  }
-
+  .reserva__campo-ancho,
   .reserva__enviar {
-    align-self: start;
-    margin-top: 30px; /* alinea con los inputs, debajo de su label */
-  }
-
-  .reserva__info {
-    padding-top: 0;
-    padding-left: var(--sp-6);
-    border-top: none;
-    border-left: 1px solid var(--c-linea);
+    grid-column: 1 / -1;
   }
 }
 

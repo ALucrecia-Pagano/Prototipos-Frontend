@@ -1,10 +1,12 @@
-import { cifraEnProgreso, partirCifra } from "./calculos";
+import { cifraEnProgreso, cifrasEnPantalla, partirCifra, pasoContador, type EventoContador, type FaseContador } from "./calculos";
 import { conMovimiento, gsap, ScrollTrigger } from "./setup";
 
-// 3.4 La plancha: las cifras suben de 0 al valor final una sola vez al entrar
-// en pantalla y el orbe de fuego crece y rota atado al scroll (scrub).
-// Accesibilidad: el valor final queda en el DOM (visually-hidden) y el número
-// que se anima es aria-hidden. Con reduced-motion no se monta: cifras finales
+// 3.4 La plancha: las cifras suben de 0 al valor final CADA VEZ que entran en
+// pantalla (bajando o volviendo a subir) y, cuando la sección sale del todo,
+// vuelven a 0 sin animación para la próxima entrada (ciclo en calculos.ts).
+// El orbe de fuego crece y rota atado al scroll (scrub).
+// Accesibilidad: el valor final queda en el DOM (visually-hidden, nunca cambia
+// ni se vuelve a anunciar) y el número que se anima es aria-hidden. Con reduced-motion no se monta: cifras finales
 // y orbe estático, tal como vienen en el HTML.
 
 export const montarPlancha = (): void => {
@@ -46,23 +48,53 @@ export const montarPlancha = (): void => {
 
     const progreso = { t: 0 };
     let conteo: gsap.core.Tween | null = null;
-    const contar = (): void => {
-      conteo = gsap.to(progreso, {
-        t: 1,
-        duration: 1.6,
-        ease: "power2.out",
-        onUpdate: () => animados.forEach(({ el, cifra }) => (el.textContent = cifraEnProgreso(cifra, progreso.t))),
-      });
+    let fase: FaseContador = "en-cero";
+    const pintar = (): void =>
+      animados.forEach(({ el, cifra }) => (el.textContent = cifraEnProgreso(cifra, progreso.t)));
+
+    const avisar = (evento: EventoContador): void => {
+      const paso = pasoContador(fase, evento);
+      fase = paso.fase;
+      if (paso.accion === "animar") {
+        conteo?.kill();
+        progreso.t = 0;
+        conteo = gsap.to(progreso, {
+          t: 1,
+          duration: 1.6,
+          ease: "power2.out",
+          onUpdate: pintar,
+          onComplete: () => avisar("terminar"),
+        });
+      } else if (paso.accion === "resetear") {
+        conteo?.kill();
+        conteo = null;
+        progreso.t = 0;
+        pintar();
+      }
     };
+
+    const cifras = seccion.querySelector(".plancha__cifras") ?? seccion;
+    const seVe = (): boolean => cifrasEnPantalla(cifras.getBoundingClientRect(), window.innerHeight);
+    // Arranca cuando las cifras ya se ven bien (bajando o subiendo)...
     const disparador = ScrollTrigger.create({
-      trigger: seccion.querySelector(".plancha__cifras") ?? seccion,
+      trigger: cifras,
       start: "top 85%",
-      once: true,
-      onEnter: contar,
+      end: "bottom 15%",
+      onEnter: () => seVe() && avisar("entrar"),
+      onEnterBack: () => seVe() && avisar("entrar"),
+    });
+    // ...y vuelve a 0 solo cuando salieron por completo de la pantalla.
+    const salida = ScrollTrigger.create({
+      trigger: cifras,
+      start: "top bottom",
+      end: "bottom top",
+      onLeave: () => !seVe() && avisar("salir"),
+      onLeaveBack: () => !seVe() && avisar("salir"),
     });
 
     return () => {
       disparador.kill();
+      salida.kill();
       conteo?.kill();
       valores.forEach((dd, i) => (dd.textContent = originales[i]));
     };

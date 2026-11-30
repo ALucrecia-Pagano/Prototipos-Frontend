@@ -11,7 +11,7 @@ import type { NuevoItem } from "../../types/Carrito";
 import type { CategoriaId, Producto } from "../../types/Producto";
 import { montarFicha } from "../../ui/fichaProducto";
 import { montarDrawerCarrito } from "../../ui/drawerCarrito";
-import { montarReserva } from "../../ui/formReserva";
+import { montarPanelReserva, montarReserva } from "../../ui/formReserva";
 import { montarHeader, textoAgregado } from "../../ui/header";
 import { icono } from "../../ui/iconos";
 import { montarPanelMesa } from "../../ui/panelMesa";
@@ -260,12 +260,10 @@ const montarLocal = (): void => {
   poner("redes", LOCAL.redes.map((r) => `${r.red} ${r.usuario}`).join(" · "));
   const franjas = LOCAL.reservas.franjas;
   poner("franjas", `Reservas de ${franjas[0]} a ${franjas[franjas.length - 1]}, cada media hora. Los lunes cerramos.`);
-  poner(
-    "envio",
-    `${formatearARS(LOCAL.envio.costo)} · gratis desde ${formatearARS(LOCAL.envio.gratisDesde)}. Retiro y salón sin costo.`
-  );
+  // Envío en una línea y zonas como chips chicos (versión compacta).
+  poner("envio", `${formatearARS(LOCAL.envio.costo)} · gratis desde ${formatearARS(LOCAL.envio.gratisDesde)}`);
   const zonas = $<HTMLElement>('[data-local="zonas"]');
-  if (zonas) zonas.innerHTML = LOCAL.zonas.map((z) => `<li class="chip chip--ingrediente">${escapar(z.nombre)}</li>`).join("");
+  if (zonas) zonas.innerHTML = LOCAL.zonas.map((z) => `<li class="chip chip--ingrediente local__zona">${escapar(z.nombre)}</li>`).join("");
 };
 
 // Scroll programático: siempre nativo (la página no tiene scroll suave propio).
@@ -345,6 +343,7 @@ montarCategorias();
 montarCarta();
 montarLocal();
 montarReserva();
+montarPanelReserva();
 montarVolverArriba();
 
 // Llegada tras ingresar/registrarse (#carta): la carta se arma con JS y la

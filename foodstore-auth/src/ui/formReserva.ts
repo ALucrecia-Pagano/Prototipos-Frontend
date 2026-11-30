@@ -11,8 +11,10 @@ import {
 import { icono } from "./iconos";
 import { anunciar } from "./toast";
 
-// Reserva de demo en "El local" (E11). No guarda ni envía nada: valida inline
-// (mismo patrón que el checkout) y muestra la confirmación en la página.
+// Reserva de demo (E11). No guarda ni envía nada: valida inline (mismo patrón
+// que el checkout) y muestra la confirmación dentro del panel. El formulario
+// vive en <dialog id="panel-reserva">, que abren el botón "Reservar" del header
+// y el enlace de "El local" (cualquier [data-abrir-reserva]).
 
 const CAMPOS: readonly CampoReserva[] = ["dia", "hora", "personas", "nombre", "celular"];
 
@@ -115,4 +117,50 @@ export const montarReserva = (): void => {
   });
 
   pintarOpciones();
+};
+
+// Panel de reserva: mismo comportamiento que el drawer del carrito (<dialog>
+// modal, foco atrapado, Escape o click en el fondo cierran y el foco vuelve a
+// quien lo abrió).
+export const montarPanelReserva = (): { abrir(origen?: HTMLElement | null): void } | null => {
+  const dialogo = document.querySelector<HTMLDialogElement>("#panel-reserva");
+  const titulo = dialogo?.querySelector<HTMLElement>("#reserva-titulo");
+  if (!dialogo || !titulo) return null;
+  let disparador: HTMLElement | null = null;
+
+  const cerrar = (): void => {
+    if (dialogo.open) dialogo.close();
+  };
+
+  const abrir = (origen?: HTMLElement | null): void => {
+    if (dialogo.open) return;
+    disparador = origen ?? (document.activeElement as HTMLElement | null);
+    document.documentElement.classList.add("con-drawer");
+    dialogo.showModal();
+    titulo.focus();
+  };
+
+  dialogo.querySelector("[data-cerrar-reserva]")?.addEventListener("click", cerrar);
+  dialogo.addEventListener("click", (e) => {
+    if (e.target === dialogo) cerrar();
+  });
+  dialogo.addEventListener("close", () => {
+    document.documentElement.classList.remove("con-drawer");
+    const volverA = disparador;
+    disparador = null;
+    if (volverA?.isConnected) volverA.focus();
+  });
+
+  document.addEventListener("click", (e) => {
+    const link = (e.target as Element).closest<HTMLElement>("[data-abrir-reserva]");
+    if (!link) return;
+    if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) return;
+    e.preventDefault();
+    abrir(link);
+  });
+
+  // Enlace directo (…/#reservar): abre el panel al llegar.
+  if (window.location.hash === "#reservar") abrir(document.querySelector<HTMLElement>(".header__reservar"));
+
+  return { abrir };
 };
