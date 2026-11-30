@@ -4,7 +4,6 @@ import {
   PLACEHOLDER_PRODUCTO,
   crearResolverImagenes,
   tieneFoto,
-  urlIngrediente,
   urlProducto,
 } from "./imagenes";
 
@@ -110,12 +109,5 @@ describe("imágenes de productos (D23)", () => {
     const sinFoto = CATALOGO.filter((p) => !tieneFoto(p.imagen.id));
     expect(sinFoto).toHaveLength(0);
     expect(PLACEHOLDER_PRODUCTO).toMatch(/^data:image\/svg\+xml|placeholder\.svg$/);
-  });
-
-  it("los recortes de ingredientes reales resuelven a webp y los inexistentes devuelven null", () => {
-    for (const id of ["albahaca", "aji", "ajo-dientes", "ajo-cabeza", "hoja-albahaca"]) {
-      expect(urlIngrediente(id), id).toMatch(/\.webp$/);
-    }
-    expect(urlIngrediente("bacon")).toBeNull();
   });
 });

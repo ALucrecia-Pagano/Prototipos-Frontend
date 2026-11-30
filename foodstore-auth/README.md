@@ -44,14 +44,14 @@ Como todo corre en el frontend, la sesión se puede modificar desde las DevTools
 
 - **Vite 7** como bundler, con varias páginas HTML de entrada.
 - **TypeScript estricto** (`strict`, `noUnusedLocals`, `noUnusedParameters`), sin `any`.
-- **GSAP** para las animaciones de la landing (rueda, cinta, armado de la burger, plancha, tarjetas apiladas). Todas tienen versión para `prefers-reduced-motion`.
+- **GSAP** para las animaciones de la landing (rueda del hero, plancha, tarjetas apiladas). Todas tienen versión para `prefers-reduced-motion`.
 - **Vitest** para los tests de dominio, stores y cálculos de animación.
 - CSS propio con tokens (`src/styles/tokens.css`), sin librerías de estilos.
 
 ## Estructura de carpetas
 
 ```
-index.html              Landing: carta, armado, plancha, el local y footer
+index.html              Landing: hero, plancha, categorías, carta, el local y footer
 src/
   main.ts               Guard de rutas por rol (protegerRuta)
   data/                 Catálogo, datos del local y pedidos de ejemplo
@@ -66,7 +66,7 @@ src/
     client/             Mis pedidos (home) y seguimiento (pedido)
     admin/              Panel de pedidos y llamados
   styles/               Tokens y estilos por página
-  assets/               Fotos de productos, ingredientes y texturas (WebP)
+  assets/               Fotos de productos (WebP)
   types/                Tipos de producto, carrito, pedido, usuario y rol
   test/                 Ayudas para los tests (navegador falso, catálogo de prueba)
 ```
@@ -97,7 +97,7 @@ El build usa la base de GitHub Pages (`/Prototipos-Frontend/foodstore-demo/`), a
 
 ## Créditos de fotos
 
-Las fotos de productos son de Unsplash y Pexels; el detalle por archivo, con autor y link a la foto original, está en [CREDITOS-FOTOS.md](CREDITOS-FOTOS.md). La textura de pizarra y los ingredientes flotantes (albahaca, ají, ajo) son **imágenes generadas con IA** para esta demo, así que no tienen autor que acreditar.
+Las fotos de productos son de Unsplash y Pexels; el detalle por archivo, con autor y link a la foto original, está en [CREDITOS-FOTOS.md](CREDITOS-FOTOS.md).
 
 Portadas del login y el registro: fotos de sk y de Amirhossein Shirdelan en Unsplash.
 

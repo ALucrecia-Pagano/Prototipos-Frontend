@@ -13,12 +13,17 @@ import {
 const comoNumero = (v: unknown): number | null => (typeof v === "number" ? v : null);
 
 describe("CLAVES", () => {
-  it("todas llevan prefijo fs: y versión, incluida pistaRueda, y no pisan users ni userData (D10)", () => {
-    expect(CLAVES.pistaRueda).toBe("fs:rueda-pista:v1");
+  it("todas llevan prefijo fs: y versión y no pisan users ni userData (D10)", () => {
     for (const clave of Object.values(CLAVES)) {
       expect(clave).toMatch(/^fs:.+:v\d+$/);
       expect(["users", "userData"]).not.toContain(clave);
     }
+  });
+});
+
+describe("CLAVES sin la pista del cursor del hero", () => {
+  it("la pastilla junto al cursor ya no existe, así que tampoco su clave", () => {
+    expect(CLAVES).not.toHaveProperty("pistaRueda");
   });
 });
 

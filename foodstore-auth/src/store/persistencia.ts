@@ -12,7 +12,6 @@ export const CLAVES = {
   secuencia: "fs:pedidos:secuencia:v1",
   mesa: "fs:mesa:v1",
   borrador: "fs:checkout:borrador:v1", // formulario del checkout (sessionStorage)
-  pistaRueda: "fs:rueda-pista:v1",
   avisoCarrito: "fs:aviso-carrito:v1", // "Repetir pedido" → landing (sessionStorage)
   llamados: "fs:llamados:v1", // servicio en mesa: mozo, cuenta, pedidos rápidos (E11)
 } as const;

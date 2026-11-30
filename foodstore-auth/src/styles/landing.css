@@ -340,6 +340,45 @@ html {
   overflow: hidden;
 }
 
+/* Espacio reservado desde el HTML/CSS (antes de que el JS arme la escena) para
+   que el hero no salte al cargar: en escritorio la escena es de 100svh y en
+   mobile se reserva el alto que luego ocupan el título, el plato (≈ 86 % del
+   ancho + vecinos), el texto y los controles. Mientras la escena no está
+   montada (html.hero-pendiente, que pone un script inline solo si se puede
+   animar) el carrusel estático se oculta sin quitarle su lugar: así no se ve
+   un carrusel que enseguida se reemplaza por la escena. */
+.rueda {
+  --hero-alto: auto;
+  min-height: var(--hero-alto);
+}
+
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+  .rueda {
+    --hero-alto: 100svh;
+  }
+}
+
+@media (max-width: 767.98px), (max-aspect-ratio: 99/100) {
+  .rueda {
+    --hero-alto: calc(680px + 1.2 * min(86vw, 42svh));
+  }
+}
+
+@media (min-width: 768px) and (max-aspect-ratio: 99/100) {
+  .rueda {
+    --hero-alto: calc(770px + 1.2 * min(86vw, 42svh));
+  }
+}
+
+.hero-pendiente .rueda:not(.rueda--animada) {
+  height: var(--hero-alto);
+  overflow: hidden;
+}
+
+.hero-pendiente .rueda:not(.rueda--animada) .rueda__carrusel {
+  visibility: hidden;
+}
+
 .rueda__intro {
   margin-bottom: var(--sp-5);
 }
@@ -388,17 +427,8 @@ html {
   margin-inline: auto;
 }
 
-.rueda__plancha {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.plancha-svg__anillo,
-.rueda__rueda-texto,
 .rueda__plato-texto {
-  fill: var(--c-pizarra-texto);
+  fill: var(--c-anillo-texto);
   font-family: "Poppins", system-ui, sans-serif;
   font-weight: 600;
   text-transform: uppercase;
@@ -408,10 +438,10 @@ html {
    exactamente el mismo centro en reposo, durante el giro y en todas las escalas */
 .rueda__plato {
   position: absolute;
-  inset: 8%;
+  inset: 0;
   z-index: 2;
-  width: 84%;
-  height: 84%;
+  width: 100%;
+  height: 100%;
 }
 
 /* Texto circular alrededor de cada plato: gira muy lento (48 s por vuelta) */
@@ -441,18 +471,6 @@ html {
   .rueda__plato-anillo-giro {
     animation: none !important;
   }
-}
-
-/* Brillo cálido entre la plancha y el producto */
-.rueda__visual::after {
-  content: "";
-  position: absolute;
-  inset: 18%;
-  z-index: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 58%, rgb(255 178 102 / 0.22), transparent 65%);
-  filter: blur(14px);
-  pointer-events: none;
 }
 
 /* Las fotos traen fondo: se recortan en círculo dentro de .rueda__plato dejando
@@ -637,9 +655,10 @@ html {
 
 .rueda__ver-carta {
   min-height: 44px;
+  margin-top: var(--sp-3); /* nunca pegado al header, aunque baje de línea */
   padding: 0 var(--sp-4);
   font-size: var(--fs-sm);
-  background-color: rgb(11 8 6 / 0.78);
+  background-color: var(--c-carbon);
 }
 
 /* --- Rueda animada (E6): la monta motion/rueda.ts solo si se puede animar.
@@ -694,65 +713,41 @@ html {
   z-index: 5;
 }
 
-/* Fondo teñido con el tono del producto activo (GSAP interpola --tono-rueda) */
+/* Fondo carbón liso con un degradé radial muy suave detrás del plato activo,
+   teñido apenas con el tono del producto (GSAP interpola --tono-rueda) */
 .rueda__fondo {
   position: absolute;
   inset: 0;
   z-index: -1;
+  background-color: var(--c-carbon);
   background-image: radial-gradient(
-    circle at 66% 45%,
-    color-mix(in srgb, var(--tono-rueda, #a87c56) 34%, transparent),
-    transparent 55%
+    circle at var(--lx, 66%) var(--ly, 45%),
+    color-mix(in srgb, var(--tono-rueda, #a87c56) 16%, transparent),
+    transparent 46%
   );
   pointer-events: none;
 }
 
-/* Sombra ambiental estática debajo de la tabla (no gira ni recalcula filtros) */
-.rueda__sombra-tabla {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  box-shadow: 0 -20px 64px rgb(0 0 0 / 0.68), 0 18px 48px rgb(0 0 0 / 0.5);
-  pointer-events: none;
-}
-
-/* La tabla gigante de pizarra: textura estática + velo sutil, gira entera sin filtros por frame */
-.rueda__rueda {
-  position: absolute;
-  z-index: 0;
-  background-color: var(--c-pizarra-base);
-  background-image:
-    radial-gradient(circle at 46% 28%, var(--c-pizarra-velo-luz), transparent 52%),
-    radial-gradient(circle at 50% 50%, var(--c-pizarra-velo-calido) 0%, transparent 64%, var(--c-pizarra-velo-borde) 100%),
-    var(--pizarra-img);
-  background-size: 100% 100%, 100% 100%, cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
-
-.rueda__rueda-svg {
-  width: 100%;
-  height: 100%;
-}
-
-.rueda__humo {
-  position: absolute;
-  z-index: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 58%, rgb(255 170 92 / 0.2), transparent 62%),
-    radial-gradient(ellipse 55% 35% at 42% 26%, rgb(243 235 225 / 0.07), transparent 70%);
-  filter: blur(22px);
-  pointer-events: none;
-}
-
-.rueda__productos,
-.rueda__flotantes-escena {
+.rueda__productos {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
+}
+
+/* Escritorio: los vecinos que asoman por la izquierda se desvanecen contra la
+   columna de texto en vez de pisarla (la JS fija dónde empieza y cuánto dura) */
+.rueda--escena .rueda__productos {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent var(--productos-izq, 0px),
+    #000 calc(var(--productos-izq, 0px) + var(--productos-fade, 0px))
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent var(--productos-izq, 0px),
+    #000 calc(var(--productos-izq, 0px) + var(--productos-fade, 0px))
+  );
 }
 
 .rueda__montaje {
@@ -771,141 +766,23 @@ html {
 }
 
 .rueda__montaje .rueda__foto {
-  box-shadow: var(--sombra-plato-grande);
+  /* sombra suave: el plato flota apenas sobre el fondo negro */
+  box-shadow: 0 0 0 1px rgb(243 235 225 / 0.1), 0 18px 40px -12px rgb(0 0 0 / 0.7);
   transition: filter var(--dur-2) var(--ease-out);
 }
 
-/* Los platos no activos se mantienen 100 % opacos; jerarquizan por escala y leve brillo menor */
+/* Los vecinos se asoman opacos pero atenuados: jerarquizan por escala y brillo menor */
 .rueda__montaje:not(.rueda__montaje--activo) .rueda__foto {
-  filter: brightness(0.74) saturate(0.92);
+  filter: brightness(0.55) saturate(0.85);
 }
 
-.rueda__montaje:not(.rueda__montaje--activo) .rueda__plato-texto {
-  fill: rgb(191 148 107 / 0.42);
+/* Solo el plato activo lleva su anillo de texto: los vecinos se asoman sin él */
+.rueda__montaje .rueda__plato-anillo {
+  transition: opacity var(--dur-2) var(--ease-out);
 }
 
-/* Ingredientes flotantes con sombra suave (drop-shadow) y flotación lenta en reposo */
-.rueda__flotante {
-  position: absolute;
-  z-index: 3;
-  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.5));
-  pointer-events: none;
-  user-select: none;
-}
-
-.rueda__flotante--estatico {
-  left: calc(50% + var(--x) * 56%);
-  top: calc(50% + var(--y) * 56%);
-  width: calc(var(--escala) * 18%);
-  translate: -50% -50%;
-}
-
-@media (max-width: 767.98px) {
-  .rueda__flotante--desktop {
-    display: none;
-  }
-
-  .rueda__flotante--estatico {
-    width: calc(var(--escala) * 16%);
-  }
-}
-
-.rueda__flotante--escena {
-  top: 0;
-  left: 0;
-}
-
-.rueda__flotante-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  animation: flotar-ingrediente var(--dur-flote, 7.4s) var(--ease-in-out) var(--demora-flote, 0s) infinite alternate;
-}
-
-@keyframes flotar-ingrediente {
-  from {
-    transform: translate3d(0, -4px, 0) rotate(-2deg);
-  }
-  to {
-    transform: translate3d(0, 5px, 0) rotate(2.5deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rueda__flotante-img {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
-/* Oscurece la pizarra detrás de la columna izquierda (debajo de los platos) para contraste AA */
-.rueda__oscuro {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    90deg,
-    rgb(11 8 6 / 0.92) 0%,
-    rgb(11 8 6 / 0.85) 34%,
-    rgb(11 8 6 / 0.42) 48%,
-    transparent 60%
-  );
-  pointer-events: none;
-}
-
-/* Pastilla flotante sutil junto al cursor (solo escritorio con puntero fino) */
-.rueda__pista-cursor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 6;
-  display: none;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border: 1px solid var(--c-pista-borde);
-  border-radius: var(--r-pill);
-  background-color: var(--c-pista-fondo);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.45);
-  color: var(--c-crema);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none;
+.rueda__montaje:not(.rueda__montaje--activo) .rueda__plato-anillo {
   opacity: 0;
-  scale: 0.96;
-  transition: opacity 180ms var(--ease-out), scale 180ms var(--ease-out);
-}
-
-.rueda__pista-icono {
-  width: 15px;
-  height: 11px;
-  flex-shrink: 0;
-  color: var(--c-caramelo-hover);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .rueda__pista-cursor {
-    display: inline-flex;
-  }
-
-  .rueda__pista-cursor--visible {
-    opacity: 1;
-    scale: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rueda__pista-cursor {
-    top: calc(var(--header-h) + var(--sp-7));
-    right: var(--gutter);
-    left: auto;
-    transform: none !important;
-    transition: opacity 120ms linear;
-  }
 }
 
 .rueda--animada .rueda__visual,
@@ -981,46 +858,14 @@ html {
   cursor: default;
 }
 
-/* Indicador inferior de ayuda con contraste AA garantizado sobre la pizarra */
-.rueda__indicador {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: 4px 12px;
-  border-radius: var(--r-pill);
-  background-color: rgb(11 8 6 / 0.72);
-  pointer-events: none;
-}
-
-.rueda__indicador-texto {
+/* Línea de ayuda: chica, sin fondo, en caramelo tenue (≈ 4.9:1 sobre carbón) */
+.rueda__ayuda {
+  margin: 0;
   font-size: var(--fs-xs);
-  font-weight: 600;
+  letter-spacing: 0.04em;
   text-align: center;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--c-crema);
-}
-
-.rueda__indicador-flechas {
-  width: 44px;
-  height: 22px;
-  color: var(--c-crema);
-  /* Vaivén corto: 3 vueltas (menos de 5 s, WCAG 2.2.2) */
-  animation: indicador-vaiven 1.5s var(--ease-in-out) 3;
-}
-
-@keyframes indicador-vaiven {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  30% {
-    transform: translateX(-8px);
-  }
-  70% {
-    transform: translateX(8px);
-  }
+  color: color-mix(in srgb, var(--c-caramelo-hover) 80%, var(--c-carbon));
+  pointer-events: none;
 }
 
 /* ---- Desktop: escena de 100svh (no fijada, scrollea con la página). Zonas: arriba la fila del título con "Ver toda la
@@ -1153,7 +998,7 @@ html {
 .rueda--escena .rueda__controles {
   position: absolute;
   top: 0;
-  left: 0;
+  left: max(0px, calc((100% - var(--max)) / 2)); /* alineada con la columna de texto */
   right: auto;
   flex-direction: row;
   align-items: center;
@@ -1195,19 +1040,14 @@ html {
   white-space: nowrap;
 }
 
-.rueda--escena .rueda__indicador {
+.rueda--escena .rueda__ayuda {
   position: absolute;
   z-index: 5;
-  bottom: clamp(8px, 1.8svh, 20px);
+  bottom: clamp(12px, 2.4svh, 24px);
   left: 73%;
   max-width: min(440px, 48vw);
   translate: -50% 0;
-}
-
-@media (max-height: 760px) {
-  .rueda--escena .rueda__indicador-flechas {
-    height: 18px;
-  }
+  white-space: nowrap;
 }
 
 /* ---- Mobile: altura natural, arrastre / swipe horizontal ---- */
@@ -1218,17 +1058,10 @@ html {
 
 .rueda--compacta .rueda__fondo {
   background-image: radial-gradient(
-    circle at 50% 32%,
-    color-mix(in srgb, var(--tono-rueda, #a87c56) 34%, transparent),
-    transparent 60%
+    circle at var(--lx, 50%) var(--ly, 32%),
+    color-mix(in srgb, var(--tono-rueda, #a87c56) 18%, transparent),
+    transparent 56%
   );
-}
-
-.rueda--compacta .rueda__oscuro {
-  inset: var(--oscuro-desde, 50%) 0 0 0;
-  background: linear-gradient(90deg, rgb(11 8 6 / 0.88), rgb(11 8 6 / 0.74) 55%, rgb(11 8 6 / 0.3));
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 72px);
-  mask-image: linear-gradient(to bottom, transparent, #000 72px);
 }
 
 .rueda--compacta .rueda__carrusel {
@@ -1237,7 +1070,7 @@ html {
 }
 
 .rueda__zona {
-  height: calc(var(--rueda-tamanio, 210px) * 1.54);
+  height: var(--rueda-zona, calc(var(--rueda-tamanio, 210px) * 1.1));
 }
 
 .rueda--compacta .rueda__lista {
@@ -1273,284 +1106,39 @@ html {
   width: 24px;
 }
 
-.rueda--compacta .rueda__indicador {
+.rueda--compacta .rueda__ayuda {
   margin-top: var(--sp-4);
 }
 
-/* === cinta === */
+/* === guarda === */
+/* Separador estático y sutil entre el hero y "La plancha": dos líneas finas en
+   caramelo de baja opacidad y, al centro, el nombre en versalitas chicas. */
 
-.landing main > .cinta {
-  position: relative;
-  padding-block: var(--sp-5);
-  border-block: 1px solid var(--c-linea);
-  overflow: hidden;
-}
-
-.cinta__texto {
+.guarda {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: var(--sp-2) var(--sp-4);
-  margin: 0;
-  padding-inline: var(--gutter);
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  color: var(--text);
-}
-
-.cinta__texto em {
-  font-style: italic;
-  color: var(--accent);
-}
-
-.cinta__icono {
-  flex: none;
-  width: 0.6em;
-  height: 0.6em;
-  color: var(--c-crema-2);
-}
-
-/* Sin loop el último ícono (cierre del ciclo) sobra */
-.cinta__icono--cierre {
-  display: none;
-}
-
-/* --- Loop (lo activa motion/cinta.ts solo sin reduced-motion) --- */
-
-.cinta--loop .cinta__ventana {
-  overflow: hidden;
-}
-
-.cinta--loop .cinta__pista {
-  display: flex;
-  width: max-content;
-  animation: cinta-loop 42s linear infinite;
-  will-change: transform;
-}
-
-.cinta--loop .cinta__texto {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  padding-inline: 0 var(--sp-4); /* = gap: las dos copias encastran sin salto */
-  white-space: nowrap;
-  font-size: var(--fs-2xl);
-}
-
-.cinta--loop .cinta__icono--cierre {
-  display: block;
-}
-
-.cinta--loop:hover .cinta__pista,
-.cinta--loop:focus-within .cinta__pista,
-.cinta--pausada .cinta__pista {
-  animation-play-state: paused;
-}
-
-@keyframes cinta-loop {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.cinta__pausa {
-  position: absolute;
-  z-index: 1;
-  right: var(--gutter);
-  bottom: var(--sp-2);
-  box-shadow: var(--sombra-1);
-}
-
-.cinta__pausa-icono {
-  width: 18px;
-  height: 18px;
-}
-
-.cinta__pausa[aria-pressed="false"] .cinta__pausa-icono--play,
-.cinta__pausa[aria-pressed="true"] .cinta__pausa-icono--pausa {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .landing main > .cinta {
-    padding-block: var(--sp-6);
-  }
-
-  .cinta--loop .cinta__texto {
-    font-size: var(--fs-hero);
-  }
-
-  .cinta__pausa {
-    top: 50%;
-    bottom: auto;
-    transform: translateY(-50%);
-  }
-
-  .cinta__pausa:active:not(:disabled) {
-    transform: translateY(-50%) scale(0.96);
-  }
-}
-
-@media (max-width: 767.98px) {
-  .landing main > .cinta.cinta--loop {
-    padding-bottom: calc(var(--sp-5) + 44px + var(--sp-2));
-  }
-}
-
-/* === armado === */
-
-.armado__grid {
-  display: grid;
-  gap: var(--sp-7);
-}
-
-.armado__visual {
-  position: relative;
-  overflow: hidden;
-  width: min(100%, 440px);
-  aspect-ratio: 4 / 5;
-  margin-inline: auto;
-  padding: 0;
-  border-radius: var(--r-xl);
-  background-color: var(--c-carbon-2);
-  border: 1px solid var(--c-linea);
-  box-shadow: var(--sombra-1);
-}
-
-.armado__burger-foto {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-}
-
-.armado__capas {
-  display: flex;
-  flex-direction: column;
   gap: var(--sp-4);
-  margin-top: var(--sp-6);
-  counter-reset: capa;
-}
-
-.capa {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: var(--sp-3);
-  padding-bottom: var(--sp-4);
-  border-bottom: 1px solid var(--c-linea);
-}
-
-.capa__num {
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.capa__nombre {
-  font-family: "Poppins", system-ui, sans-serif;
-  font-size: var(--fs-base);
-  font-weight: 600;
-}
-
-.capa__detalle {
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.capa__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-top: var(--sp-2);
-}
-
-.armado__tarjeta {
-  display: grid;
-  gap: var(--sp-5);
-  align-items: center;
-  margin-top: var(--sp-7);
-  padding: var(--sp-5);
-  border: 1px solid var(--c-linea-fuerte);
-  border-radius: var(--r-lg);
-  background-color: var(--surface);
-  box-shadow: var(--sombra-1);
-}
-
-.armado__tarjeta-media {
-  width: min(60vw, 240px);
-  aspect-ratio: 1;
+  max-width: var(--max);
+  height: 48px;
   margin-inline: auto;
-  border-radius: 50%;
-  background-color: var(--c-carbon-3);
-  box-shadow: var(--sombra-plato);
+  padding-inline: var(--gutter);
 }
 
-.armado__foto {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
+.guarda__linea {
+  flex: 1;
+  height: 1px;
+  background-color: rgb(191 148 107 / 0.28);
 }
 
-.armado__foto--placeholder {
-  padding: 20%;
-  object-fit: contain;
-}
-
-.armado__tarjeta-nombre {
-  font-size: var(--fs-xl);
-}
-
-.armado__tarjeta-precio {
-  margin-top: var(--sp-1);
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  color: var(--c-caramelo-hover);
-}
-
-.armado__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-}
-
-.armado__acciones .btn {
-  flex: 1 1 200px;
-}
-
-@media (min-width: 768px) {
-  .armado__tarjeta {
-    grid-template-columns: 220px minmax(0, 1fr);
-    padding: var(--sp-6);
-  }
-
-  .armado__tarjeta-media {
-    width: 220px;
-  }
-
-  .armado__acciones .btn {
-    flex: 0 0 auto;
-  }
-}
-
-@media (min-width: 1024px) {
-  .armado__grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: start;
-  }
-
-  .armado__visual {
-    position: sticky;
-    top: calc(var(--header-h) + var(--sp-5));
-    width: 100%;
-    max-width: 480px;
-  }
+.guarda__texto {
+  flex: none;
+  font-size: var(--fs-xs);
+  font-variant-caps: all-small-caps;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  line-height: 1;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--c-caramelo-hover) 78%, var(--c-carbon)); /* ≈ 4.7:1 */
 }
 
 /* === plancha === */

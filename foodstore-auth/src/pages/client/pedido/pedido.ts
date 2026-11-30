@@ -50,7 +50,6 @@ const el = {
 const RUTA_POR_DATO: Record<string, string> = {
   landing: RUTAS.landing,
   carta: RUTAS.carta,
-  armado: `${RUTAS.landing}#armado`,
   local: `${RUTAS.landing}#local`,
   "mis-pedidos": RUTAS.misPedidos,
 };

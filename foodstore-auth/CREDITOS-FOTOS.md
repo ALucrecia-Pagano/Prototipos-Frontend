@@ -31,19 +31,9 @@ Fotos de [Unsplash](https://unsplash.com) y [Pexels](https://www.pexels.com) (li
 | `napo-albahaca.webp` | Soheil Jalili | https://unsplash.com/photos/NbtYirq9-CU |
 | `hotdog-aleman.webp` | Wallace Castro (Pexels) | https://www.pexels.com/photo/36501070/ |
 | `brownie-helado.webp` | Gustavo Peres (Pexels) | https://www.pexels.com/photo/9500626/ |
-| `armado-burger.webp` | Alexander Startsev | https://unsplash.com/photos/ndNw_6QGR_c |
 | `drink-pina.webp`, `drink-mojito.webp`, `drink-frutos-rojos.webp` | Kobby Mendez | https://unsplash.com/photos/xBFTjrMIC0c |
 | `brasa-picante.webp` | Josh Eleazar (Pexels) | https://www.pexels.com/photo/35991523/ (se difuminó el texto impreso del papel) |
 | `doble-malbec.webp` | César O'Neill (Pexels) | https://www.pexels.com/photo/35628174/ |
 | `vegana.webp` | Peggy Anke (Pexels) | https://www.pexels.com/photo/6156277/ |
 | `papas-clasicas.webp` | Mitchell Luo | https://unsplash.com/photos/ChXHveqrb28 |
 | `bombas-papa.webp` | Rogério Souza (Pexels) | https://www.pexels.com/photo/17780794/ |
-
-## Imágenes generadas con IA
-
-Creadas con ChatGPT para esta demo (sin autor humano que acreditar).
-
-| Archivo | Uso |
-|---|---|
-| `src/assets/texturas/pizarra.webp` | Textura de pizarra de la tabla giratoria |
-| `src/assets/ingredientes/*.webp` | Ingredientes flotantes recortados (albahaca, ají, ajo) |

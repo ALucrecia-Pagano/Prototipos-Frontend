@@ -27,7 +27,6 @@ const email = getSession()?.email ?? "";
 const RUTA_POR_DATO: Record<string, string> = {
   landing: RUTAS.landing,
   carta: RUTAS.carta,
-  armado: `${RUTAS.landing}#armado`,
   local: `${RUTAS.landing}#local`,
 };
 document.querySelectorAll<HTMLAnchorElement>("a[data-ruta]").forEach((a) => {

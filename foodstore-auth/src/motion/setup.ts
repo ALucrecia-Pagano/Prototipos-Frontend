@@ -25,6 +25,9 @@ export const CONSULTAS = {
   reducir: "(prefers-reduced-motion: reduce)",
   desktop: "(min-width: 768px)",
   mobile: "(max-width: 767.98px)",
+  // Escena del hero (texto a la izquierda, plato a la derecha): apaisada. En
+  // tablet vertical el hero usa el diseño compacto (plato casi a todo el ancho).
+  escena: "(min-width: 768px) and (min-aspect-ratio: 1/1)",
 } as const;
 
 export interface CondicionesMovimiento {
@@ -32,6 +35,7 @@ export interface CondicionesMovimiento {
   readonly reducir: boolean;
   readonly desktop: boolean;
   readonly mobile: boolean;
+  readonly escena: boolean;
 }
 
 // Un único matchMedia compartido por todas las piezas animadas.

@@ -1,9 +1,8 @@
-import { urlIngrediente } from "../../assets/imagenes";
 import { buscarProducto, CATALOGO, CATEGORIAS, destacados } from "../../data/catalogo";
 import { TARJETAS_CATEGORIAS } from "../../data/apiladas";
 import { LOCAL } from "../../data/local";
 import { armarTarjetasCategorias, textoOpciones } from "../../domain/categoriasApiladas";
-import { formatearARS, precioUnitario } from "../../domain/dinero";
+import { formatearARS } from "../../domain/dinero";
 import { textoBienvenida } from "../../domain/sesion";
 import { tomarAvisoCarrito } from "../../store/avisoPendiente";
 import { carrito, sesion } from "../../store/instancias";
@@ -27,8 +26,8 @@ import {
 import { avisar, anunciar } from "../../ui/toast";
 import { getSession, tomarBienvenida } from "../../utils/localStorage";
 
-// Landing (E4): versión estática completa. Las animaciones de scroll (rueda,
-// cinta, armado, plancha, apiladas) llegan en E6–E8 sobre este mismo HTML.
+// Landing (E4): versión estática completa. Las animaciones (rueda, plancha,
+// apiladas) se montan en E6–E8 sobre este mismo HTML.
 
 const $ = <T extends Element>(sel: string): T | null => document.querySelector<T>(sel);
 
@@ -55,34 +54,14 @@ const FRASE_PLATO = "PLANCHA & HORNO · MENDOZA · ".repeat(3).trimEnd();
 const anilloPlatoHtml = (): string =>
   `<svg class="rueda__plato-anillo" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><g class="rueda__plato-anillo-giro"><text class="rueda__plato-texto" font-size="7.2" letter-spacing="3.5"><textPath href="#plato-anillo-camino" textLength="656" lengthAdjust="spacing">${escapar(FRASE_PLATO)}</textPath></text></g></svg>`;
 
-// Recortes decorativos estáticos alrededor del plato cuando queda el carrusel (reduced-motion).
-const RECORTES_ESTATICOS: readonly { id: string; x: number; y: number; escala: number; soloDesktop?: boolean }[] = [
-  { id: "albahaca", x: -0.82, y: -0.66, escala: 0.44 },
-  { id: "aji", x: 0.84, y: -0.62, escala: 0.4 },
-  { id: "ajo-dientes", x: -0.9, y: 0.34, escala: 0.34, soloDesktop: true },
-  { id: "hoja-albahaca", x: 0.9, y: 0.28, escala: 0.36, soloDesktop: true },
-  { id: "ajo-cabeza", x: 0.14, y: 0.94, escala: 0.36, soloDesktop: true },
-];
-
-const flotantesEstaticosHtml = (): string =>
-  RECORTES_ESTATICOS.map((r) => ({ r, url: urlIngrediente(r.id) }))
-    .filter((x): x is { r: (typeof RECORTES_ESTATICOS)[number]; url: string } => x.url !== null)
-    .map(
-      ({ r, url }) =>
-        `<span class="rueda__flotante rueda__flotante--estatico${r.soloDesktop ? " rueda__flotante--desktop" : ""}" aria-hidden="true" style="--x: ${r.x}; --y: ${r.y}; --escala: ${r.escala}"><img class="rueda__flotante-img" src="${url}" alt="" width="400" height="400" loading="lazy" decoding="async"></span>`
-    )
-    .join("");
-
 const slideRueda = (p: Producto, i: number, total: number): string => `
   <li class="rueda__slide" id="rueda-${p.id}" style="--tono: ${escapar(p.destacado?.tono ?? "#a87c56")}">
     <article class="rueda__producto" aria-roledescription="producto" aria-label="${i + 1} de ${total}">
       <div class="rueda__visual">
-        <svg class="rueda__plancha" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><use href="#svg-plancha"></use></svg>
         <div class="rueda__plato">
           ${anilloPlatoHtml()}
           ${imagenProducto(p, { clase: "rueda__foto", ancho: 800, alto: 800, prioridad: i === 0 })}
         </div>
-        ${flotantesEstaticosHtml()}
       </div>
       <div class="rueda__texto">
         <p class="rueda__contador num" aria-hidden="true">${dosDigitos(i + 1)} <span>— ${dosDigitos(total)}</span></p>
@@ -163,10 +142,6 @@ const montarRueda = (): CarruselRueda | null => {
       if (i !== actual) marcar(Math.min(productos.length - 1, Math.max(0, i)));
     });
   });
-  // Las imágenes de ingredientes que fallen se quitan sin dejar rastro.
-  lista.querySelectorAll<HTMLImageElement>(".rueda__flotante-img").forEach((img) => {
-    img.addEventListener("error", () => img.closest(".rueda__flotante")?.remove(), { once: true });
-  });
   marcar(0);
   const anuncio = $<HTMLElement>("#rueda-anuncio");
   const anunciar = (i: number): void => {
@@ -181,24 +156,6 @@ const montarRueda = (): CarruselRueda | null => {
       navegarAnimada = fn;
     },
   };
-};
-
-// --- 3.3 Armá tu burger: tarjeta final ---
-
-const montarArmado = (): void => {
-  const destino = $<HTMLElement>("#armado-tarjeta");
-  const p = buscarProducto("smash-clasica");
-  if (!destino || !p) return;
-  destino.innerHTML = `
-    <div class="armado__tarjeta-media">${imagenProducto(p, { clase: "armado__foto", ancho: 800, alto: 800 })}</div>
-    <div class="armado__tarjeta-info">
-      <h3 class="armado__tarjeta-nombre">${nombreConAcento(p)}</h3>
-      <p class="armado__tarjeta-precio num">${formatearARS(precioUnitario(p, p.tamanios[0].id, []) ?? p.precioBase)}</p>
-      <div class="armado__acciones">
-        <button type="button" class="btn btn--borde" data-abrir-ficha="${p.id}" aria-haspopup="dialog">Personalizarla</button>
-        <button type="button" class="btn btn--primario" data-agregar-rapido="${p.id}">Agregar al pedido${icono("flecha-derecha", "btn__flecha")}</button>
-      </div>
-    </div>`;
 };
 
 // --- 3.5 Categorías en tarjetas apiladas ---
@@ -376,7 +333,6 @@ if (mesa !== null) montarPanelMesa(mesa);
 montarHeader();
 const drawer = montarDrawerCarrito();
 const carruselRueda = montarRueda();
-montarArmado();
 montarCategorias();
 montarCarta();
 montarLocal();
@@ -414,19 +370,25 @@ if (anio) anio.textContent = String(new Date().getFullYear());
 // Con reduced-motion no se descargan y queda el carrusel estático de E4.
 
 let movimientoCargado = false;
+// El script inline de index.html oculta el carrusel estático mientras se monta la escena; pase lo que pase se libera.
+const liberarHero = (): void => document.documentElement.classList.remove("hero-pendiente");
+window.setTimeout(liberarHero, 6000);
 const cargarMovimiento = async (): Promise<void> => {
   if (movimientoCargado) return;
   movimientoCargado = true;
-  const [{ montarRuedaAnimada }, { montarParallaxArmado }, { montarCinta }, { montarPlancha }, { montarApiladas }] =
-    await Promise.all([
-      import("../../motion/rueda"),
-      import("../../motion/armado"),
-      import("../../motion/cinta"),
-      import("../../motion/contadores"),
-      import("../../motion/apiladas"),
-    ]);
-  montarParallaxArmado();
-  montarCinta();
+  try {
+    await montarMovimiento();
+  } finally {
+    liberarHero();
+  }
+};
+
+const montarMovimiento = async (): Promise<void> => {
+  const [{ montarRuedaAnimada }, { montarPlancha }, { montarApiladas }] = await Promise.all([
+    import("../../motion/rueda"),
+    import("../../motion/contadores"),
+    import("../../motion/apiladas"),
+  ]);
   montarPlancha();
   montarApiladas();
   if (!carruselRueda) return;

@@ -10,12 +10,6 @@ const FOTOS_PRODUCTOS = import.meta.glob<string>("./productos/*.webp", {
   import: "default",
 });
 
-const FOTOS_INGREDIENTES = import.meta.glob<string>("./ingredientes/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-
 export const PLACEHOLDER_PRODUCTO: string = placeholderUrl;
 
 const nombreDeArchivo = (ruta: string): string =>
@@ -47,15 +41,6 @@ const productos = crearResolverImagenes({
   placeholder: PLACEHOLDER_PRODUCTO,
 });
 
-const ingredientes = crearResolverImagenes({
-  archivos: FOTOS_INGREDIENTES,
-  alias: {},
-  placeholder: null,
-});
-
 export const urlProducto = (id: ImagenId): string => productos.url(id) ?? PLACEHOLDER_PRODUCTO;
 
 export const tieneFoto = (id: ImagenId): boolean => productos.tiene(id);
-
-// Ingredientes flotantes de la rueda: si todavía no hay archivo, no se dibujan.
-export const urlIngrediente = (id: ImagenId): string | null => ingredientes.url(id);
