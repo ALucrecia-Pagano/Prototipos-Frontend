@@ -4,28 +4,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap"
-        rel="stylesheet">
-    <title>Registro | Food Store</title>
-  <script type="module" crossorigin src="/Prototipos-Frontend/foodstore-demo/assets/registro-DP903pMZ.js"></script>
-  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-CAA0FSG_.js">
-  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-Bt1ECOcS.css">
+    <meta name="description" content="Creá tu cuenta en Food Store para pedir hamburguesas, pizzas y combos y seguir cada pedido en vivo.">
+    <link rel="icon" href="/Prototipos-Frontend/foodstore-demo/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/Prototipos-Frontend/foodstore-demo/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/Prototipos-Frontend/foodstore-demo/apple-touch-icon.png">
+    <meta name="theme-color" content="#0b0806">
+    <title>Registro | Food Store</title>
+  <script type="module" crossorigin src="/Prototipos-Frontend/foodstore-demo/assets/registro-BwuIXUYF.js"></script>
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-aiPG1bii.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/sesion-xq0-uvYg.js">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-0l08dhTl.css">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/auth-PqgbqaRm.css">
 </head>
 
 <body>
     <main class="auth">
+        <a id="link-volver" class="auth__volver" href="../../../../index.html"><span class="auth__volver-flecha" aria-hidden="true">←</span> <span data-volver-texto>Volver a la carta</span></a>
         <aside class="auth__hero auth__hero--registro" aria-hidden="true">
-            <img class="auth__hero-img" src="/Prototipos-Frontend/foodstore-demo/img/hero-parrilla.jpg" alt="" decoding="async">
+            <img class="auth__hero-img" src="/Prototipos-Frontend/foodstore-demo/img/hero-parrilla.jpg" alt="" width="1054" height="1400" fetchpriority="high" decoding="async">
             <div class="auth__hero-text">
                 <p class="auth__hero-tagline">Recién salido del fuego</p>
                 <p class="auth__hero-title">Sumate a <span class="auth__hero-accent">la mesa.</span></p>
             </div>
         </aside>
         <section class="auth__card">
-            <p class="auth__brand">Food <span class="auth__brand-accent">Store</span></p>
+            <a id="link-marca" class="auth__brand" href="../../../../index.html">Food <span class="auth__brand-accent">Store</span></a>
             <h1 class="auth__title">Crear cuenta</h1>
             <p class="auth__subtitle">Creá tu cuenta y empezá a pedir.</p>
             <form id="form-registro" class="auth__form" novalidate>
@@ -44,11 +47,11 @@
                         autocomplete="new-password">
                 </div>
                 <p id="mensaje" class="auth__message" aria-live="polite"></p>
-                <button type="submit" class="auth__button">Registrarme</button>
+                <button type="submit" class="auth__button btn btn--primario">Registrarme</button>
             </form>
-            <p class="auth__footer">¿Ya tenés cuenta? <a class="auth__link" href="../login/login.html">Ingresá</a></p>
+            <p class="auth__footer">¿Ya tenés cuenta? <a id="link-login" class="auth__link" href="../login/login.html">Ingresá</a></p>
         </section>
-    </main>
+    </main>
 </body>
 
 </html>

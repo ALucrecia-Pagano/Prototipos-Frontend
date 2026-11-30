@@ -33,6 +33,14 @@ const $ = <T extends Element>(sel: string): T | null => document.querySelector<T
 
 const reducirMovimiento = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Los módulos de movimiento (GSAP) se piden apenas arranca la landing, no
+// después de armar la carta: así llegan antes y el hero se libera antes (E12).
+// Con reduced-motion no se piden (se cargan solo si la preferencia cambia).
+const puedeAnimar = window.matchMedia("(prefers-reduced-motion: no-preference)");
+const importarMovimiento = () =>
+  Promise.all([import("../../motion/rueda"), import("../../motion/contadores"), import("../../motion/apiladas")]);
+let modulosMovimiento: ReturnType<typeof importarMovimiento> | null = puedeAnimar.matches ? importarMovimiento() : null;
+
 // --- Agregar al pedido (ficha y "+") ---
 
 const agregar = (nuevo: NuevoItem, p: Producto): void => {
@@ -383,23 +391,34 @@ const cargarMovimiento = async (): Promise<void> => {
   }
 };
 
-const montarMovimiento = async (): Promise<void> => {
-  const [{ montarRuedaAnimada }, { montarPlancha }, { montarApiladas }] = await Promise.all([
-    import("../../motion/rueda"),
-    import("../../motion/contadores"),
-    import("../../motion/apiladas"),
-  ]);
-  montarPlancha();
-  montarApiladas();
-  if (!carruselRueda) return;
-  const rueda = montarRuedaAnimada({
-    alCambiarPaso: (paso) => carruselRueda.marcar(paso),
-    alVolverAEstatico: (paso) => carruselRueda.ir(paso, true),
-    alAnunciar: (paso) => carruselRueda.anunciar(paso),
+// Cede el hilo principal entre piezas (E12): montar todo de una sola vez era una
+// tarea larga que demoraba la interacción en celulares lentos.
+const cederHilo = (): Promise<void> =>
+  new Promise((listo) => {
+    // Safari no tiene requestIdleCallback: ahí alcanza con un setTimeout.
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => listo(), { timeout: 1000 });
+    else setTimeout(listo, 0);
   });
-  carruselRueda.alNavegar((i) => rueda.irAPaso(i));
+
+const montarMovimiento = async (): Promise<void> => {
+  modulosMovimiento ??= importarMovimiento();
+  const [{ montarRuedaAnimada }, { montarPlancha }, { montarApiladas }] = await modulosMovimiento;
+  // Primero la rueda (es lo que se ve al cargar) y se libera el hero; la plancha
+  // y las apiladas están más abajo y solo usan transforms, así que pueden esperar.
+  if (carruselRueda) {
+    const rueda = montarRuedaAnimada({
+      alCambiarPaso: (paso) => carruselRueda.marcar(paso),
+      alVolverAEstatico: (paso) => carruselRueda.ir(paso, true),
+      alAnunciar: (paso) => carruselRueda.anunciar(paso),
+    });
+    carruselRueda.alNavegar((i) => rueda.irAPaso(i));
+  }
+  liberarHero();
+  await cederHilo();
+  montarPlancha();
+  await cederHilo();
+  montarApiladas();
 };
 
-const puedeAnimar = window.matchMedia("(prefers-reduced-motion: no-preference)");
 if (puedeAnimar.matches) void cargarMovimiento();
 else puedeAnimar.addEventListener("change", (e) => e.matches && void cargarMovimiento());

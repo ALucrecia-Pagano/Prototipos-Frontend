@@ -1,0 +1,1 @@
+const r="cliente",s=e=>{const o=(e.split("@")[0]??"").split(/[._+-]/).find(t=>t.length>0)??"";return o?o.charAt(0).toLocaleUpperCase("es")+o.slice(1).toLocaleLowerCase("es"):r},a=e=>typeof e.nombre=="string"&&e.nombre.trim()?e.nombre.trim():null,i=e=>`¡Hola, ${e}! Ya podés hacer tu pedido`;export{a,s as n,i as t};

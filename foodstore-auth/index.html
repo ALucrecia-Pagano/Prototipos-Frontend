@@ -3,19 +3,37 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Food Store: combos, hamburguesas, pizzas, nachos, pollo frito, hot dogs y papas en Mendoza. Demo de portfolio con datos ficticios." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Poppins:wght@400;500;600&display=swap"
-    rel="stylesheet" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0b0806" />
+  <link rel="preload" href="/src/assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/src/assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/src/assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/src/styles/fuentes.css" />
   <link rel="stylesheet" href="/src/styles/tokens.css" />
   <link rel="stylesheet" href="/src/styles/base.css" />
   <link rel="stylesheet" href="/src/styles/componentes.css" />
+  <link rel="stylesheet" href="/src/styles/sitio.css" />
   <link rel="stylesheet" href="/src/styles/landing.css" />
   <title>Food Store · Plancha &amp; Horno</title>
+  <link rel="canonical" href="https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_AR" />
+  <meta property="og:site_name" content="Food Store" />
+  <meta property="og:title" content="Food Store · Plancha &amp; Horno" />
+  <meta property="og:description" content="Food Store: combos, hamburguesas, pizzas, nachos, pollo frito, hot dogs y papas en Mendoza. Demo de portfolio con datos ficticios." />
+  <meta property="og:url" content="https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/" />
+  <meta property="og:image" content="https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/og-foodstore.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Food Store: hamburguesas, pizzas y combos a la plancha y al horno" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Food Store · Plancha &amp; Horno" />
+  <meta name="twitter:description" content="Food Store: combos, hamburguesas, pizzas, nachos, pollo frito, hot dogs y papas en Mendoza. Demo de portfolio con datos ficticios." />
+  <meta name="twitter:image" content="https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/og-foodstore.jpg" />
   <script>
     /* Hero: si se puede animar, el carrusel estático espera oculto (con su lugar reservado) a que se monte la escena */
     if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("hero-pendiente");

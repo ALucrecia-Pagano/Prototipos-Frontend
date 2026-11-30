@@ -1,0 +1,1 @@
+import{I as e,J as a,K as i}from"./toast-CRNrub0M.js";const c=(t,r)=>{i(t,a.avisoCarrito,{texto:r})},n=t=>{const r=e(t,a.avisoCarrito,o=>typeof o=="object"&&o!==null&&typeof o.texto=="string"?{texto:o.texto}:null);try{t.removeItem(a.avisoCarrito)}catch{}return r};export{c as d,n as t};

@@ -4,28 +4,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap"
-        rel="stylesheet">
-    <title>Inicio | Food Store</title>
+    <meta name="description" content="Tus pedidos en Food Store: los que están en curso, el historial y la opción de repetir un pedido.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/Prototipos-Frontend/foodstore-demo/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/Prototipos-Frontend/foodstore-demo/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/Prototipos-Frontend/foodstore-demo/apple-touch-icon.png">
+    <meta name="theme-color" content="#0b0806">
+    <title>Mis pedidos | Food Store</title>
     <style>body { visibility: hidden; }</style>
-  <script type="module" crossorigin src="/Prototipos-Frontend/foodstore-demo/assets/clientHome-CXywhA5w.js"></script>
-  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-CAA0FSG_.js">
-  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-Bt1ECOcS.css">
+  <script type="module" crossorigin src="/Prototipos-Frontend/foodstore-demo/assets/clientHome-Ce2bXVFo.js"></script>
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-aiPG1bii.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/auth-C9qSKbaF.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/toast-CRNrub0M.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/badgeEstado-B-X3Y52i.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/avisoPendiente-BEACy5xt.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/lineasCarrito-CgiaJkT6.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/sesion-xq0-uvYg.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/header-C4CS5stq.js">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-0l08dhTl.css">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/auth-BYiKnABY.css">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/misPedidos-DcHf-jFP.css">
 </head>
 
-<body>
-    <main class="panel">
-        <section class="panel__card">
-            <span class="panel__badge">Cliente</span>
-            <p class="panel__brand">Food Store</p>
-            <h1 class="panel__title">¡Hola de nuevo!</h1>
-            <p class="panel__text">Ingresaste como <span id="userEmail" class="panel__email"></span></p>
-            <button id="logoutButton" class="panel__button">Cerrar sesión</button>
+<body class="mis-pedidos-pagina">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <!-- Header igual al de la landing: los links de la nav llevan a sus secciones. -->
+    <header id="header" class="header">
+        <div class="header__barra">
+            <a class="header__logo" data-ruta="landing" href="../../../../index.html">Food <em>Store</em></a>
+            <nav class="header__nav" aria-label="Principal">
+                <ul>
+                    <li><a data-ruta="carta" href="../../../../index.html#carta">Carta</a></li>
+                    <li><a data-ruta="local" href="../../../../index.html#local">El local</a></li>
+                </ul>
+            </nav>
+            <div class="header__acciones">
+                <span class="header__usuario" data-usuario hidden></span>
+                <a class="btn btn--texto header__acceso" data-acceso aria-current="page" href="./home.html">Mis pedidos</a>
+                <button type="button" class="btn btn--texto header__salir" data-salir hidden>Cerrar sesión</button>
+                <a class="btn btn--borde header__pedido" data-pedido data-ir-checkout href="../../checkout/checkout.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 4.5h2.4l1.9 9.2a1.5 1.5 0 0 0 1.47 1.2h7.9a1.5 1.5 0 0 0 1.45-1.12L20.5 7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>
+                    <span class="header__pedido-texto">Tu pedido</span>
+                    <span class="header__contador num" data-contador>0</span><span class="visually-hidden" data-contador-texto> productos</span>
+                </a>
+                <button id="abrir-menu" type="button" class="btn btn--icono header__menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-mobile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <dialog id="menu-mobile" class="menu-mobile" aria-label="Menú">
+        <div class="menu-mobile__cabecera">
+            <span class="header__logo" aria-hidden="true">Food <em>Store</em></span>
+            <button type="button" class="btn btn--icono" data-cerrar-menu aria-label="Cerrar menú">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <nav aria-label="Principal (mobile)">
+            <ul class="menu-mobile__nav">
+                <li><a data-ruta="carta" href="../../../../index.html#carta">Carta</a></li>
+                <li><a data-ruta="local" href="../../../../index.html#local">El local</a></li>
+            </ul>
+        </nav>
+        <div class="menu-mobile__acciones">
+            <p class="menu-mobile__usuario" data-usuario hidden></p>
+            <a class="btn btn--borde" data-acceso aria-current="page" href="./home.html">Mis pedidos</a>
+            <button type="button" class="btn btn--texto" data-salir hidden>Cerrar sesión</button>
+        </div>
+    </dialog>
+
+    <main id="contenido" class="mp contenedor">
+        <div class="mp__encabezado">
+            <a class="mp__volver" data-ruta="carta" href="../../../../index.html#carta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg>
+                Volver a la carta
+            </a>
+            <p class="eyebrow">Tu historial</p>
+            <h1 class="mp__titulo" id="mp-titulo" tabindex="-1">Mis <em>pedidos</em></h1>
+            <p class="mp__bajada">Del más nuevo al más viejo. Tocá uno para ver qué pediste, seguirlo o volver a pedirlo.</p>
+        </div>
+
+        <!-- Sin pedidos -->
+        <section id="mp-vacio" class="mp__vacio vacio" aria-labelledby="mp-vacio-titulo" hidden>
+            <span class="vacio__icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 15h18M5 15V9.5A2.5 2.5 0 0 1 7.5 7h9A2.5 2.5 0 0 1 19 9.5V15M8 19h8"/></svg>
+            </span>
+            <h2 id="mp-vacio-titulo" class="vacio__titulo">Todavía no pediste nada</h2>
+            <p class="vacio__texto">La plancha ya está caliente. Elegí algo de la carta y tu primer pedido aparece acá.</p>
+            <a class="btn btn--primario" data-ruta="carta" href="../../../../index.html#carta">Ver la carta</a>
         </section>
-    </main>
+
+        <ol id="mp-lista" class="mp__lista" aria-labelledby="mp-titulo" hidden></ol>
+    </main>
 </body>
 
 </html>

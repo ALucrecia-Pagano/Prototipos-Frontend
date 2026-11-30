@@ -3,19 +3,304 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/Prototipos-Frontend/foodstore-demo/vite.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap"
-    rel="stylesheet" />
-  <title>Food Store</title>
-  <script type="module" crossorigin src="/Prototipos-Frontend/foodstore-demo/assets/main-CAA0FSG_.js"></script>
-  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-Bt1ECOcS.css">
+  <meta name="description" content="Food Store: combos, hamburguesas, pizzas, nachos, pollo frito, hot dogs y papas en Mendoza. Demo de portfolio con datos ficticios." />
+  <link rel="icon" href="/Prototipos-Frontend/foodstore-demo/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/Prototipos-Frontend/foodstore-demo/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/Prototipos-Frontend/foodstore-demo/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0b0806" />
+  <link rel="preload" href="/Prototipos-Frontend/foodstore-demo/assets/poppins-400-cpxAROuN.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/Prototipos-Frontend/foodstore-demo/assets/poppins-600-zEkxB9Mr.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/Prototipos-Frontend/foodstore-demo/assets/playfair-display-BOwq7MWX.woff2" as="font" type="font/woff2" crossorigin />
+  <title>Food Store · Plancha &amp; Horno</title>
+  <link rel="canonical" href="https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_AR" />
+  <meta property="og:site_name" content="Food Store" />
+  <meta property="og:title" content="Food Store · Plancha &amp; Horno" />
+  <meta property="og:description" content="Food Store: combos, hamburguesas, pizzas, nachos, pollo frito, hot dogs y papas en Mendoza. Demo de portfolio con datos ficticios." />
+  <meta property="og:url" content="https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/" />
+  <meta property="og:image" content="https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/og-foodstore.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Food Store: hamburguesas, pizzas y combos a la plancha y al horno" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Food Store · Plancha &amp; Horno" />
+  <meta name="twitter:description" content="Food Store: combos, hamburguesas, pizzas, nachos, pollo frito, hot dogs y papas en Mendoza. Demo de portfolio con datos ficticios." />
+  <meta name="twitter:image" content="https://alucrecia-pagano.github.io/Prototipos-Frontend/foodstore-demo/og-foodstore.jpg" />
+  <script>
+    /* Hero: si se puede animar, el carrusel estático espera oculto (con su lugar reservado) a que se monte la escena */
+    if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("hero-pendiente");
+  </script>
+  <script type="module" crossorigin src="/Prototipos-Frontend/foodstore-demo/assets/index-C8YdcXTn.js"></script>
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-aiPG1bii.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/auth-C9qSKbaF.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/toast-CRNrub0M.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/sesion-xq0-uvYg.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/avisoPendiente-BEACy5xt.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/lineasCarrito-CgiaJkT6.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/header-C4CS5stq.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/panelMesa-Dt865DeG.js">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-0l08dhTl.css">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/auth-BYiKnABY.css">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/index-CQE2p-V8.css">
 </head>
 
-<body>
+<body class="landing">
+  <a class="saltar" href="#carta">Saltar a la carta</a>
+
+  <!-- Símbolo SVG compartido: camino del anillo de texto circular de cada plato -->
+  <svg class="visually-hidden" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="plato-anillo-camino" d="M120 120m-106 0a106 106 0 1 1 212 0a106 106 0 1 1-212 0" />
+    </defs>
+  </svg>
+
+  <!-- 3.0 Header -->
+  <header id="header" class="header">
+    <div class="header__barra">
+      <a class="header__logo" href="#rueda">Food <em>Store</em></a>
+      <nav class="header__nav" aria-label="Principal">
+        <ul>
+          <li><a href="#carta">Carta</a></li>
+          <li><a href="#local">El local</a></li>
+        </ul>
+      </nav>
+      <div class="header__acciones">
+        <span class="header__usuario" data-usuario hidden></span>
+        <a class="btn btn--texto header__acceso" data-acceso href="src/pages/auth/login/login.html">Ingresar</a>
+        <button type="button" class="btn btn--texto header__salir" data-salir hidden>Cerrar sesión</button>
+        <a class="btn btn--borde header__pedido" data-pedido data-ir-checkout href="src/pages/checkout/checkout.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 4.5h2.4l1.9 9.2a1.5 1.5 0 0 0 1.47 1.2h7.9a1.5 1.5 0 0 0 1.45-1.12L20.5 7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>
+          <span class="header__pedido-texto">Tu pedido</span>
+          <span class="header__contador num" data-contador>0</span><span class="visually-hidden" data-contador-texto> productos</span>
+        </a>
+        <button id="abrir-menu" type="button" class="btn btn--icono header__menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-mobile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menú mobile (3.0) -->
+  <dialog id="menu-mobile" class="menu-mobile" aria-label="Menú">
+    <div class="menu-mobile__cabecera">
+      <span class="header__logo" aria-hidden="true">Food <em>Store</em></span>
+      <button type="button" class="btn btn--icono" data-cerrar-menu aria-label="Cerrar menú">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <nav aria-label="Principal (mobile)">
+      <ul class="menu-mobile__nav">
+        <li><a href="#carta">Carta</a></li>
+        <li><a href="#local">El local</a></li>
+      </ul>
+    </nav>
+    <div class="menu-mobile__acciones">
+      <p class="menu-mobile__usuario" data-usuario hidden></p>
+      <a class="btn btn--borde" data-acceso href="src/pages/auth/login/login.html">Ingresar</a>
+      <button type="button" class="btn btn--texto" data-salir hidden>Cerrar sesión</button>
+    </div>
+  </dialog>
+
+  <main id="contenido">
+    <!-- 3.1 Hero: la rueda (estática = carrusel de E4; motion/rueda.ts monta la rueda gigante) -->
+    <section id="rueda" class="rueda" aria-labelledby="rueda-titulo">
+      <div class="contenedor rueda__intro">
+        <div class="rueda__intro-texto">
+          <p class="eyebrow">Plancha &amp; Horno · Mendoza</p>
+          <h1 id="rueda-titulo" class="rueda__titulo">Los <em>destacados</em> de la casa</h1>
+        </div>
+        <a class="btn btn--borde rueda__ver-carta" href="#carta" data-ver-carta>Ver toda la carta <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="rueda__carrusel" role="region" aria-roledescription="carrusel" aria-label="Destacados de la casa">
+        <ol id="rueda-lista" class="rueda__lista" aria-label="Productos destacados"></ol>
+        <p id="rueda-anuncio" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+        <div class="contenedor rueda__controles">
+          <button id="rueda-anterior" type="button" class="btn btn--borde rueda__flecha" aria-controls="rueda-lista">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg>
+            <span class="rueda__flecha-texto">Anterior</span>
+          </button>
+          <ol id="rueda-puntos" class="rueda__puntos" aria-label="Elegir producto destacado"></ol>
+          <button id="rueda-siguiente" type="button" class="btn btn--borde rueda__flecha" aria-controls="rueda-lista">
+            <span class="rueda__flecha-texto">Siguiente</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.2 Guarda: separador estático y sutil entre el hero y "La plancha" (decorativo) -->
+    <div class="guarda" aria-hidden="true">
+      <span class="guarda__linea"></span>
+      <span class="guarda__texto">Plancha &amp; Horno · Mendoza</span>
+      <span class="guarda__linea"></span>
+    </div>
+
+    <!-- 3.4 La plancha: cifras finales en el HTML; motion/contadores.ts las anima
+         (número animado aria-hidden, valor final accesible) y ata el orbe al scroll -->
+    <section id="plancha" class="plancha" aria-labelledby="plancha-titulo">
+      <div class="plancha__orbe" aria-hidden="true"></div>
+      <div class="contenedor plancha__contenido">
+        <h2 id="plancha-titulo" class="plancha__titulo">Hecho en la <em>plancha</em>, no en la góndola</h2>
+        <p class="lead plancha__texto">Pan fermentado despacio, carne picada a la mañana y una plancha de hierro que no se apaga en toda la noche.</p>
+        <dl class="plancha__cifras">
+          <div class="cifra"><dt class="cifra__etiqueta">de plancha</dt><dd class="cifra__valor num">280 °C</dd></div>
+          <div class="cifra"><dt class="cifra__etiqueta">de fermentación del pan</dt><dd class="cifra__valor num">48 h</dd></div>
+          <div class="cifra"><dt class="cifra__etiqueta">carne picada en el día</dt><dd class="cifra__valor num">100 %</dd></div>
+          <div class="cifra"><dt class="cifra__etiqueta">promedio de entrega</dt><dd class="cifra__valor num">25 min</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3.5 Categorías en tarjetas apiladas: sticky por CSS (solo sin reduced-motion);
+         motion/apiladas.ts suma escala, oscurecido y parallax con scrub -->
+    <section id="categorias" class="categorias" aria-labelledby="categorias-titulo">
+      <div class="contenedor">
+        <h2 id="categorias-titulo" class="titulo-seccion">Elegí por <em>antojo</em></h2>
+        <ol id="categorias-lista" class="apiladas"></ol>
+      </div>
+    </section>
+
+    <!-- 3.6 Carta completa (sección clara) -->
+    <section id="carta" class="carta tema-claro" aria-labelledby="carta-titulo">
+      <div class="contenedor">
+        <h2 id="carta-titulo" class="titulo-seccion" tabindex="-1">La <em>carta</em></h2>
+        <p class="lead">Todo lo que sale de la plancha y del horno. Tocá un producto para elegir tamaño y extras, o sumalo directo con el +.</p>
+        <ul id="carta-filtros" class="carta__filtros" aria-label="Filtrar por categoría"></ul>
+        <p id="carta-estado" class="carta__estado"></p>
+        <ul id="carta-grilla" class="carta__grilla" aria-label="Productos"></ul>
+      </div>
+    </section>
+
+    <!-- 3.8 Drawer del carrito: <dialog id="drawer-carrito"> llega en E5; hasta entonces "Tu pedido" va al checkout -->
+
+    <!-- 3.9 El local -->
+    <section id="local" class="local" aria-labelledby="local-titulo">
+      <div class="contenedor local__grid">
+        <div class="local__info">
+          <h2 id="local-titulo" class="titulo-seccion">El <em>local</em></h2>
+          <dl class="local__datos">
+            <div><dt>Dirección</dt><dd data-local="direccion"></dd></div>
+            <div><dt>Horario</dt><dd data-local="horario"></dd></div>
+            <div><dt>Teléfono</dt><dd data-local="telefono"></dd></div>
+            <div><dt>Envío</dt><dd data-local="envio"></dd></div>
+            <div><dt>Redes <span class="local__ficticio">(ficticias)</span></dt><dd data-local="redes"></dd></div>
+          </dl>
+          <h3 class="local__subtitulo">Zonas de delivery</h3>
+          <ul class="local__zonas" data-local="zonas"></ul>
+          <div class="local__acciones">
+            <a class="btn btn--primario local__cta" href="#carta">Pedí ahora</a>
+            <a class="btn btn--borde local__cta" href="#reservar">Reservá una mesa</a>
+          </div>
+        </div>
+        <div class="local__pasos">
+          <h3 class="local__subtitulo">Cómo funciona</h3>
+          <ol class="pasos">
+            <li class="paso"><span class="paso__num num" aria-hidden="true">1</span><p><strong>Elegí</strong> de la carta y ajustá tamaño y extras.</p></li>
+            <li class="paso"><span class="paso__num num" aria-hidden="true">2</span><p><strong>Decidí</strong> si va por delivery, lo retirás o comés en el local.</p></li>
+            <li class="paso"><span class="paso__num num" aria-hidden="true">3</span><p><strong>Confirmá</strong> con tu cuenta (el pago es simulado).</p></li>
+            <li class="paso"><span class="paso__num num" aria-hidden="true">4</span><p><strong>Seguí</strong> tu pedido en vivo hasta que llega.</p></li>
+          </ol>
+        </div>
+
+        <!-- E11: reserva de demo. Las opciones de día y hora salen de data/local.ts. -->
+        <div class="reserva" id="reservar" role="region" aria-labelledby="reserva-titulo">
+          <div class="reserva__principal">
+            <div class="reserva__encabezado">
+              <h3 id="reserva-titulo" class="reserva__titulo" tabindex="-1">Reservá tu <em>mesa</em></h3>
+              <p class="reserva__aviso"><span class="reserva__aviso-marca">Demo</span> No se envía nada: la reserva no llega a ningún lado.</p>
+            </div>
+
+            <form class="reserva__form" id="reserva-form" novalidate>
+              <div class="campo">
+                <label class="campo__label" for="reserva-dia">Día</label>
+                <select class="campo__input" id="reserva-dia" name="dia" aria-describedby="error-reserva-dia"></select>
+                <p class="campo__error" id="error-reserva-dia"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__label" for="reserva-hora">Hora</label>
+                <select class="campo__input" id="reserva-hora" name="hora" aria-describedby="error-reserva-hora"></select>
+                <p class="campo__error" id="error-reserva-hora"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__label" for="reserva-personas">Personas</label>
+                <select class="campo__input" id="reserva-personas" name="personas" aria-describedby="error-reserva-personas"></select>
+                <p class="campo__error" id="error-reserva-personas"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__label" for="reserva-nombre">A nombre de</label>
+                <input class="campo__input" id="reserva-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="error-reserva-nombre">
+                <p class="campo__error" id="error-reserva-nombre"></p>
+              </div>
+              <div class="campo reserva__campo-ancho">
+                <label class="campo__label" for="reserva-celular">Celular <span class="campo__opcional">(opcional)</span></label>
+                <input class="campo__input" id="reserva-celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="ayuda-reserva-celular error-reserva-celular">
+                <p class="campo__ayuda" id="ayuda-reserva-celular">Por si hay que avisarte algo de la mesa.</p>
+                <p class="campo__error" id="error-reserva-celular"></p>
+              </div>
+              <button type="submit" class="btn btn--primario reserva__enviar">Reservar mesa</button>
+            </form>
+
+            <div class="reserva__ok" id="reserva-ok" hidden>
+              <p class="reserva__ok-texto" id="reserva-ok-texto" tabindex="-1"></p>
+              <p class="reserva__ok-detalle" id="reserva-ok-detalle"></p>
+              <button type="button" class="btn btn--borde" id="reserva-otra">Hacer otra reserva</button>
+            </div>
+          </div>
+
+          <aside class="reserva__info" aria-label="Horarios y dirección">
+            <h4 class="reserva__info-titulo">Horarios</h4>
+            <p data-local="horario"></p>
+            <p class="reserva__info-detalle" data-local="franjas"></p>
+            <h4 class="reserva__info-titulo">Dirección</h4>
+            <p data-local="direccion"></p>
+            <p class="reserva__info-detalle">Si venís con QR de mesa, desde la carta podés llamar al mozo.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3.10 Footer -->
+  <footer id="footer" class="footer">
+    <div class="contenedor footer__grid">
+      <div>
+        <a class="header__logo" href="#rueda">Food <em>Store</em></a>
+        <p class="footer__aviso"><strong>Demo ficticia:</strong> no se procesan pedidos ni pagos reales.</p>
+        <p class="footer__horario"><span class="footer__etiqueta">Horario</span> <span data-local="horario"></span></p>
+      </div>
+      <nav aria-label="Pie de página">
+        <ul class="footer__links">
+          <li><a href="#carta">Carta</a></li>
+          <li><a href="#local">El local</a></li>
+          <li><a href="src/pages/client/home/home.html">Mis pedidos</a></li>
+          <li><a href="https://github.com/ALucrecia-Pagano/Prototipos-Frontend/blob/main/foodstore-auth/CREDITOS-FOTOS.md" rel="noopener">Créditos de fotos</a></li>
+        </ul>
+      </nav>
+      <div class="footer__demo">
+        <p class="footer__demo-titulo">Cuentas de prueba</p>
+        <p>Cliente: <span class="footer__cred">cliente@foodstore.demo / cliente123</span></p>
+        <p>Admin: <span class="footer__cred">admin@foodstore.com / admin123</span></p>
+      </div>
+    </div>
+    <div class="contenedor footer__pie">
+      <p class="footer__credito">Demo de portfolio de Amanda Pagano ·
+        <a href="https://github.com/ALucrecia-Pagano" rel="noopener">GitHub</a> ·
+        <a href="https://www.linkedin.com/in/amanda-pagano-dev" rel="noopener">LinkedIn</a> ·
+        <a href="https://github.com/ALucrecia-Pagano/Prototipos-Frontend/tree/main/foodstore-auth" rel="noopener">Código</a>
+      </p>
+      <p class="footer__copy">© <span id="footer-anio">2026</span> Food Store · Plancha &amp; Horno (ficticio)</p>
+    </div>
+  </footer>
+
+  <button id="volver-arriba" type="button" class="btn btn--icono volver-arriba" aria-label="Volver arriba" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></svg>
+  </button>
+
+  <!-- 3.7 Ficha de producto: el contenido lo arma fichaProducto.ts -->
+  <dialog id="ficha" class="ficha" aria-labelledby="ficha-titulo"></dialog>
+
 </body>
 
 </html>

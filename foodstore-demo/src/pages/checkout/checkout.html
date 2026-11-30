@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Confirmá tu pedido en Food Store: delivery, retiro en el local o comer en la mesa.">
+    <link rel="icon" href="/Prototipos-Frontend/foodstore-demo/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/Prototipos-Frontend/foodstore-demo/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/Prototipos-Frontend/foodstore-demo/apple-touch-icon.png">
+    <meta name="theme-color" content="#0b0806">
+    <title>Tu pedido | Food Store</title>
+  <script type="module" crossorigin src="/Prototipos-Frontend/foodstore-demo/assets/checkout-DaJKzDvO.js"></script>
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-aiPG1bii.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/toast-CRNrub0M.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/lineasCarrito-CgiaJkT6.js">
+  <link rel="modulepreload" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/sesion-xq0-uvYg.js">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/main-0l08dhTl.css">
+  <link rel="stylesheet" crossorigin href="/Prototipos-Frontend/foodstore-demo/assets/checkout-BR3D0WD8.css">
+</head>
+
+<body>
+    <!-- Checkout (E5): resumen editable, entrega en tres modos (D19), pago simulado y confirmación. -->
+    <header class="co-barra">
+        <div class="co-barra__interior">
+            <a class="co-barra__logo" id="link-marca" href="../../../index.html">Food <em>Store</em></a>
+            <p class="co-barra__sesion" id="estado-sesion"></p>
+        </div>
+    </header>
+
+    <main id="contenido" class="co">
+        <div class="co__encabezado">
+            <a class="co__volver" id="link-volver" href="../../../index.html#carta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg>
+                Volver a la carta
+            </a>
+            <h1 class="co__titulo" id="co-titulo" tabindex="-1">Tu <em>pedido</em></h1>
+            <p class="co__demo"><strong>Demo ficticia:</strong> no se procesan pedidos ni pagos reales.</p>
+        </div>
+
+        <p id="aviso" class="co__aviso" role="status" hidden></p>
+
+        <!-- Estado vacío -->
+        <section id="co-vacio" class="co__vacio" hidden aria-labelledby="co-vacio-titulo">
+            <span class="vacio__icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 15h18M5 15V9.5A2.5 2.5 0 0 1 7.5 7h9A2.5 2.5 0 0 1 19 9.5V15M8 19h8"/></svg>
+            </span>
+            <h2 id="co-vacio-titulo" class="vacio__titulo">La plancha está esperando</h2>
+            <p class="vacio__texto">Tu pedido está vacío. Elegí algo de la carta y lo preparamos al toque.</p>
+            <a class="btn btn--borde" id="ver-carta" href="../../../index.html#carta">Ver la carta</a>
+        </section>
+
+        <form id="form-checkout" class="co__grilla" novalidate hidden>
+            <!-- Resumen -->
+            <section class="co__bloque co__resumen" aria-labelledby="resumen-titulo">
+                <h2 id="resumen-titulo" class="co__subtitulo" tabindex="-1">Resumen</h2>
+                <div id="lineas"></div>
+                <div id="totales"></div>
+                <p id="anuncio-total" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+            </section>
+
+            <div class="co__datos">
+                <!-- Entrega -->
+                <section class="co__bloque" aria-labelledby="entrega-titulo">
+                    <h2 id="entrega-titulo" class="co__subtitulo">Entrega</h2>
+                    <fieldset class="modos">
+                        <legend class="visually-hidden">¿Cómo querés recibir tu pedido?</legend>
+                        <label class="modo">
+                            <input type="radio" name="modo" value="delivery">
+                            <span class="modo__texto"><strong>Delivery</strong><span>Te lo llevamos</span></span>
+                        </label>
+                        <label class="modo">
+                            <input type="radio" name="modo" value="retiro">
+                            <span class="modo__texto"><strong>Retiro</strong><span>Pasás por el local</span></span>
+                        </label>
+                        <label class="modo">
+                            <input type="radio" name="modo" value="local">
+                            <span class="modo__texto"><strong>Comer acá</strong><span>En una mesa del salón</span></span>
+                        </label>
+                    </fieldset>
+
+                    <div class="co__campos">
+                        <div class="campo">
+                            <label class="campo__label" for="nombre">Nombre</label>
+                            <input class="campo__input" id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" aria-describedby="error-nombre">
+                            <p class="campo__error" id="error-nombre"></p>
+                        </div>
+
+                        <div class="campo" data-solo="delivery retiro">
+                            <label class="campo__label" for="telefono">Teléfono de contacto</label>
+                            <input class="campo__input" id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="ayuda-telefono error-telefono">
+                            <p class="campo__ayuda" id="ayuda-telefono">Te avisamos por acá si pasa algo con tu pedido.</p>
+                            <p class="campo__error" id="error-telefono"></p>
+                        </div>
+
+                        <div class="campo" data-solo="delivery">
+                            <label class="campo__label" for="direccion">Dirección</label>
+                            <input class="campo__input" id="direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle y número" aria-describedby="error-direccion">
+                            <p class="campo__error" id="error-direccion"></p>
+                        </div>
+
+                        <div class="campo" data-solo="delivery">
+                            <label class="campo__label" for="zona">Zona</label>
+                            <select class="campo__input" id="zona" name="zona" aria-describedby="error-zona"></select>
+                            <p class="campo__error" id="error-zona"></p>
+                        </div>
+
+                        <div class="campo" data-solo="delivery">
+                            <label class="campo__label" for="referencia">Referencia <span class="campo__opcional">(opcional)</span></label>
+                            <input class="campo__input" id="referencia" name="referencia" type="text" maxlength="80" placeholder="Portón verde, timbre 2…">
+                        </div>
+
+                        <p class="co__info" data-solo="retiro" id="info-retiro"></p>
+
+                        <div class="campo" data-solo="local" id="campo-mesa">
+                            <label class="campo__label" for="mesa">Número de mesa</label>
+                            <select class="campo__input campo__input--corto" id="mesa" name="mesa" aria-describedby="ayuda-mesa error-mesa">
+                                <option value="">Elegí tu mesa</option>
+                            </select>
+                            <p class="campo__ayuda" id="ayuda-mesa">Está en el QR de tu mesa.</p>
+                            <p class="campo__error" id="error-mesa"></p>
+                        </div>
+                        <p class="co__mesa" data-solo="local" id="mesa-fija" hidden></p>
+                    </div>
+                </section>
+
+                <!-- Pago -->
+                <section class="co__bloque" aria-labelledby="pago-titulo">
+                    <h2 id="pago-titulo" class="co__subtitulo">Pago</h2>
+                    <fieldset class="pagos" aria-describedby="pago-demo">
+                        <legend class="visually-hidden">Método de pago</legend>
+                        <label class="pago"><input type="radio" name="pago" value="efectivo"> Efectivo</label>
+                        <label class="pago"><input type="radio" name="pago" value="tarjeta"> Tarjeta</label>
+                        <label class="pago"><input type="radio" name="pago" value="transferencia"> Transferencia</label>
+                    </fieldset>
+                    <p class="campo__ayuda" id="pago-demo">Es una demo: no se cobra nada ni se piden datos de tarjeta.</p>
+
+                    <div class="campo co__nota">
+                        <label class="campo__label" for="nota">Nota para la cocina <span class="campo__opcional">(opcional)</span></label>
+                        <textarea class="campo__input" id="nota" name="nota" maxlength="200" rows="3" placeholder="Bien cocida, sin sal…" aria-describedby="nota-restante"></textarea>
+                        <p class="campo__ayuda"><span id="nota-restante">200</span> caracteres disponibles</p>
+                    </div>
+                </section>
+
+                <!-- Acciones -->
+                <div class="co__acciones">
+                    <button type="submit" class="btn btn--primario co__confirmar" id="confirmar">
+                        Confirmar pedido<span class="btn__sep" aria-hidden="true">·</span><span class="btn__precio" id="confirmar-total"></span>
+                    </button>
+                    <a class="btn btn--borde" id="seguir" href="../../../index.html#carta">Seguir pidiendo</a>
+                    <button type="button" class="btn btn--texto co__cancelar" id="cancelar">Cancelar pedido</button>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <dialog id="dialogo-cancelar" class="dialogo" aria-labelledby="cancelar-titulo" aria-describedby="cancelar-texto">
+        <div class="dialogo__cabecera">
+            <h2 id="cancelar-titulo" class="dialogo__titulo">¿Cancelar el pedido?</h2>
+        </div>
+        <div class="dialogo__cuerpo">
+            <p id="cancelar-texto">Vamos a vaciar tu pedido y volver a la carta. Esto no se puede deshacer.</p>
+        </div>
+        <div class="dialogo__pie">
+            <button type="button" class="btn btn--borde" data-cancelar-no autofocus>No, seguir con mi pedido</button>
+            <button type="button" class="btn btn--texto co__peligro" data-cancelar-si>Sí, cancelar pedido</button>
+        </div>
+    </dialog>
+
+</body>
+
+</html>
